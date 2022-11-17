@@ -1,0 +1,641 @@
+# Copyright (c) 2022 HeRo Developers
+# Author: Leonhard Hesse
+# Created: September 2022
+
+from collections import OrderedDict
+import datetime
+import logging
+import math
+import os
+import time
+from configparser import ConfigParser
+from enum import Enum
+from threading import Lock
+from typing import Callable
+
+import numpy as np
+from rpi_ws281x import Color, PixelStrip
+
+import config.default_user_config as default_user_config
+import config.ledstrip_config as ledstrip_config
+import screenWifi
+import time2Word
+from repeatableTimer import RepeatableTimer
+
+WORKING_DIR = os.path.dirname(__file__)
+CONFIG_FILE_PATH = WORKING_DIR + "/config/saved_user_config.ini"
+
+class WifiMode(Enum):
+    ACCESS_POINT = 0
+    CLIENT = 1
+    UNKNOWN = 5
+
+def roundTimeUpDown(x, base=5):
+    return base * round(x/base)
+
+def roundTimeUp(x, base=5):
+    return base * int(math.ceil(x/base))
+
+def getMatrixFromTime(time) -> np.ndarray:
+    myHour = int(time.hour % 12)
+    myMinutes = int(roundTimeUp(time.minute) / 5)
+    minsExact = time.minute % 5
+    if (myMinutes >= 5):
+        myHour = (myHour + 1) % 12
+    if (myMinutes == 12):
+        myMinutes = 0
+
+    timeArray: np.ndarray
+
+    # special case "GENAU EIN UHR"
+    if (myHour == 1 and myMinutes == 0 and minsExact == 0):
+        timeArray = time2Word.m_combine(time2Word.oneOclockFull, time2Word.lst_timeMinutes[myMinutes], time2Word.exact)
+    # special case "EIN UHR"
+    elif (myHour == 1 and myMinutes == 0):
+        timeArray = time2Word.m_combine(time2Word.oneOclockFull, time2Word.lst_timeMinutes[myMinutes], time2Word.itIs)
+    # special case "GENAU"
+    elif (minsExact == 0):
+        timeArray = time2Word.m_combine(time2Word.lst_timeHours[myHour], time2Word.lst_timeMinutes[myMinutes], time2Word.exact)
+    # normal case
+    else: 
+        timeArray = time2Word.m_combine(time2Word.lst_timeHours[myHour], time2Word.lst_timeMinutes[myMinutes], time2Word.itIs) 
+
+    return timeArray
+
+class WordClock:
+    def __init__(self) -> None:
+        # Thread synchronization locks
+        self.__lock_brightness = Lock()
+        self.__lock_updateFront = Lock()
+        self.__lock_updateBack = Lock()
+        self.__lock_writeConfig = Lock()
+
+        # read saved user configuration
+        self.__saved_userConfig = ConfigParser()
+        self.__saved_userConfig.read(CONFIG_FILE_PATH)
+        # when user config is empty load default values
+        if (not self.__saved_userConfig.has_section("SETTINGS")): self.restoreDefaultConfig()
+
+        # current wifi mode
+        self.__curWifiMode = WifiMode.UNKNOWN
+        # timer for updating wifi screen
+        self.__timerWifiScreen: RepeatableTimer = NotImplemented
+        # Encoder HMI manipulator callback
+        self.__userMenuManipulaterCallback: Callable
+
+        # LED matrix cache
+        self.__curPixelMatrix = time2Word.default
+        # LED current auto brightness value
+        self.__curAutoBrightness: int = self.__saved_userConfig.getint('FRONT', 'Brightness')
+
+        # LED current front status
+        self.__curFrontStatus: bool = self.__saved_userConfig.getboolean('FRONT', 'Status')
+        # LED current front brightness
+        self.__curFrontBrightness: int = self.__saved_userConfig.getint('FRONT', 'Brightness')
+        # LED current front color
+        self.__curFrontColor: int = self.__saved_userConfig.getint('FRONT', 'Color')
+        # LED current back status
+        self.__curBackStatus: bool = self.__saved_userConfig.getboolean('BACK', 'Status')
+        # LED current back brightness
+        self.__curBackBrightness: int = self.__saved_userConfig.getint('BACK', 'Brightness')
+        # LED current back color
+        self.__curBackColor:int = self.__saved_userConfig.getint('BACK', 'Color')
+
+        # Create NeoPixel object with appropriate configuration
+        self.__frontStrip = PixelStrip (   ledstrip_config.LED_FRONT_COUNT, ledstrip_config.LED_FRONT_PIN, ledstrip_config.LED_FREQ_HZ, 
+                                            ledstrip_config.LED_DMA, ledstrip_config.LED_INVERT, self.__curFrontBrightness, 
+                                            ledstrip_config.LED_FRONT_PWM_CHANNEL, ledstrip_config.LED_STRIP )
+        
+        self.__backStrip = PixelStrip (   ledstrip_config.LED_BACK_COUNT, ledstrip_config.LED_BACK_PIN, ledstrip_config.LED_FREQ_HZ, 
+                                            ledstrip_config.LED_DMA, ledstrip_config.LED_INVERT, self.__curBackBrightness, 
+                                            ledstrip_config.LED_BACK_PWM_CHANNEL, ledstrip_config.LED_STRIP )
+        
+        self.__frontStrip.begin()
+        self.__backStrip.begin()
+
+    def restoreDefaultConfig(self):
+        self.__saved_userConfig.add_section("SETTINGS")
+        self.__saved_userConfig.set('SETTINGS', 'SyncBrightness', str(default_user_config.CONFIG_DEFAULT_SYNC_BRIGHTNESS))
+        self.__saved_userConfig.set('SETTINGS', 'SyncColor', str(default_user_config.CONFIG_DEFAULT_SYNC_COLOR))
+
+        self.__saved_userConfig.add_section("FRONT")
+        self.__saved_userConfig.set('FRONT', 'Status', str(default_user_config.CONFIG_DEFAULT_LED_FRONT_STATUS))
+        self.__saved_userConfig.set('FRONT', 'ActiveAutoBright', str(default_user_config.CONFIG_DEFAULT_FRONT_AUTO_BRIGHTNESS))
+        self.__saved_userConfig.set('FRONT', 'Brightness', str(default_user_config.CONFIG_DEFAULT_LED_BRIGHTNESS))
+        self.__saved_userConfig.set('FRONT', 'BrightOffset', str(default_user_config.CONFIG_DEFAULT_FRONT_BRIGHTNESS_OFFSETT))
+        self.__saved_userConfig.set('FRONT', 'Color', str(default_user_config.CONFIG_DEFAULT_LED_FRONT_COLOR))
+
+        self.__saved_userConfig.add_section("BACK")
+        self.__saved_userConfig.set('BACK', 'Status', str(default_user_config.CONFIG_DEFAULT_LED_BACK_STATUS))
+        self.__saved_userConfig.set('BACK', 'ActiveAutoBright', str(default_user_config.CONFIG_DEFAULT_BACK_AUTO_BRIGHTNESS))
+        self.__saved_userConfig.set('BACK', 'Brightness', str(default_user_config.CONFIG_DEFAULT_LED_BRIGHTNESS))
+        self.__saved_userConfig.set('BACK', 'BrightOffset', str(default_user_config.CONFIG_DEFAULT_BACK_BRIGHTNESS_OFFSETT))
+        self.__saved_userConfig.set('BACK', 'Color', str(default_user_config.CONFIG_DEFAULT_LED_BACK_COLOR))
+
+        # update config file
+        self.updateConfigFile()
+        
+    def updateConfigFile(self):
+        self.__lock_writeConfig.acquire()
+
+        with open(CONFIG_FILE_PATH, 'w') as file:
+            self.__saved_userConfig.write(file)
+
+        self.__lock_writeConfig.release()
+
+    def getCurrentConfig(self) -> OrderedDict:
+
+        #dataList: list = []
+        dataDict: OrderedDict = OrderedDict()
+
+        # SETTINGS
+        dataDict["SyncBright"] = str(self.__saved_userConfig.getboolean('SETTINGS', 'SyncBrightness'))
+        dataDict["SyncColor"] = str(self.__saved_userConfig.getboolean('SETTINGS', 'SyncColor'))
+        # FRONT
+        dataDict["FrontStatus"] = str(self.__curFrontStatus)
+        dataDict["FrontAutoBright"] = str(self.__saved_userConfig.getboolean('FRONT', 'ActiveAutoBright'))
+        dataDict["FrontBright"] = str(self.__curFrontBrightness)
+        dataDict["FrontBrightOffset"] = str(self.__saved_userConfig.getint('FRONT', 'BrightOffset') + 128)
+        dataDict["FrontColor"] = self.__getHexStringFromColor(self.__curFrontColor)
+        dataDict["FrontColorW"] = str((self.__curFrontColor >> 24 & 0xff) == 0xff)
+        # BACK
+        dataDict["BackStatus"] = str(self.__curBackStatus)
+        dataDict["BackAutoBright"] = str(self.__saved_userConfig.getboolean('BACK', 'ActiveAutoBright'))
+        dataDict["BackBright"] = str(self.__curBackBrightness)
+        dataDict["BackBrightOffset"] = str(self.__saved_userConfig.getint('BACK', 'BrightOffset') + 128)
+        dataDict["BackColor"] = self.__getHexStringFromColor(self.__curBackColor)
+        dataDict["BackColorW"] = str((self.__curBackColor >> 24 & 0xff) == 0xff)
+        
+        #dataList.append(dataDict)
+
+        return dataDict
+
+    def initUserMenu(self, manipulatorCalback) -> None:
+        self.__userMenuManipulaterCallback = manipulatorCalback
+
+    def updateFront(self) -> None:
+        self.__lock_updateFront.acquire()
+
+        if (self.__curFrontStatus and self.__curWifiMode is not WifiMode.UNKNOWN):
+            ## convert pixel matrix to one dimentional array ##
+            # get number of rows
+            rows = 10
+            # get number of columns
+            columns = 11
+
+            # create pixel array
+            pixelArray = np.array([0]*rows*columns)
+            # run column by column through the matrix
+            k = 0
+            for i in range( 0, columns, 1 ):
+                if (i % 2) == 0: # column number is even
+                    for j in range( rows - 1, -1, -1):
+                        pixelArray[k] = self.__curPixelMatrix[j][i]
+                        k += 1
+                else: # column number is odd
+                    for j in range( 0, rows, 1):
+                        pixelArray[k] = self.__curPixelMatrix[j][i]
+                        k += 1
+
+            # set led strip pixels from pixel array
+            for i in range( 0, pixelArray.size, 1 ):
+                if ( pixelArray[i] ):
+                    self.__frontStrip.setPixelColor(i, self.__curFrontColor)
+                else:
+                    self.__frontStrip.setPixelColor(i, Color(0,0,0,0))
+
+            # set brightness
+            self.__frontStrip.setBrightness(self.__curFrontBrightness)
+        
+        # Front LED is switched off
+        else:
+            # switch leds off
+            self.__frontStrip.setBrightness(0)
+
+        # write data to led strip
+        self.__frontStrip.show()
+
+        self.__lock_updateFront.release()
+
+    def clearFront(self):
+        self.__curPixelMatrix = time2Word.default
+        self.updateFront()
+
+    def updateBack(self) -> None:
+        self.__lock_updateBack.acquire() 
+
+        if (self.__curBackStatus and self.__curWifiMode is not WifiMode.UNKNOWN):
+            # set color
+            for i in range( 0, ledstrip_config.LED_BACK_COUNT, 1):
+                self.__backStrip.setPixelColor(i, self.__curBackColor)
+            # set brightness
+            self.__backStrip.setBrightness(self.__curBackBrightness)
+        # Back LED is switched off
+        else:
+            # switch leds off
+            self.__backStrip.setBrightness(0)
+
+        # write data to led strip
+        self.__backStrip.show()
+
+        self.__lock_updateBack.release()
+
+    def updateTime(self) -> None:
+        if (self.__curWifiMode == WifiMode.CLIENT):
+            timeMatrix = getMatrixFromTime(datetime.datetime.now())
+            if (not np.array_equal(self.__curPixelMatrix, timeMatrix)):
+                self.__curPixelMatrix = timeMatrix
+                self.updateFront() 
+
+    def setBrightness(self, userInput, frontBack: str) -> None:
+        self.__lock_brightness.acquire() 
+
+        userInput = self.__brightnessToRange(userInput)
+
+        # auto brightness and sync on
+        if (self.__saved_userConfig.getboolean('FRONT', 'ActiveAutoBright') and self.__saved_userConfig.getboolean('SETTINGS', 'SyncBrightness')):
+            # logic: 0 => -128; 128 =>0; 255 => 127
+            inputScaled = round(((128 - userInput) * -1) / 4) 
+            userBrightness = self.__curAutoBrightness + inputScaled
+            self.__curFrontBrightness = self.__brightnessToRange(userBrightness)
+            self.__curBackBrightness = self.__brightnessToRange(userBrightness)
+            # set config
+            self.__saved_userConfig.set('FRONT', 'BrightOffset', str(inputScaled))
+            self.__saved_userConfig.set('BACK', 'BrightOffset', str(inputScaled))
+        
+        # no auto brightness and sync on
+        elif (not self.__saved_userConfig.getboolean('FRONT', 'ActiveAutoBright') and self.__saved_userConfig.getboolean('SETTINGS', 'SyncBrightness')):
+            self.__curFrontBrightness = userInput
+            self.__curBackBrightness = userInput
+            # set config
+            self.__saved_userConfig.set('FRONT', 'Brightness', str(userInput))
+            self.__saved_userConfig.set('BACK', 'Brightness', str(userInput))
+
+        # auto brightness on/off and no sync
+        elif (not self.__saved_userConfig.getboolean('SETTINGS', 'SyncBrightness')):
+            if (frontBack == "FRONT"): 
+                if (self.__saved_userConfig.getboolean('FRONT', 'ActiveAutoBright')):
+                    # logic: 0 => -128; 128 =>0; 255 => 127
+                    inputScaled = round(((128 - userInput) * -1) / 4) 
+                    self.__saved_userConfig.set('FRONT', 'BrightOffset', str(inputScaled))
+                    userBrightness = self.__curAutoBrightness + inputScaled
+                    self.__curFrontBrightness = self.__brightnessToRange(userBrightness)
+
+                    # DEBUG
+                    # print("UserBrightnessFront: ", userBrightness)
+
+                else:
+                    self.__curFrontBrightness = userInput
+                    self.__saved_userConfig.set('FRONT', 'Brightness', str(userInput))  
+
+            # BACK
+            else:
+                if (self.__saved_userConfig.getboolean('BACK', 'ActiveAutoBright')):
+                    # logic: 0 => -32; 128 =>0; 255 => 32
+                    inputScaled = round(((128 - userInput) * -1) / 4) 
+                    self.__saved_userConfig.set('BACK', 'BrightOffset', str(inputScaled))
+                    userBrightness = self.__curAutoBrightness + inputScaled
+                    self.__curBackBrightness = self.__brightnessToRange(userBrightness)
+
+                else:
+                    self.__curBackBrightness = userInput
+                    self.__saved_userConfig.set('BACK', 'Brightness', str(userInput))  
+
+        self.updateFront()
+        self.updateBack()
+
+        # update config file
+        self.updateConfigFile()
+
+        # DEBUG
+        # print("AutoBrightness: ", self.__curAutoBrightness)
+        # print("Color FRONT: ", self.__DEBUG_getColorRGBW("FRONT"))
+        # print("Brightness FRONT: ", self.__curFrontBrightness)
+        # print("Color BACK: ", self.__DEBUG_getColorRGBW("BACK"))
+        # print("Brightness BACK: ", self.__curBackBrightness)
+
+        self.__lock_brightness.release()
+    
+    def setAutoBrightness(self, autoBrightness, frontBack: str) -> None:
+        self.__lock_brightness.acquire()
+
+        if (frontBack == "FRONT"):
+
+            if (self.__saved_userConfig.getboolean('FRONT', 'ActiveAutoBright')):
+                self.__curAutoBrightness = autoBrightness
+                userBrightness = self.__curAutoBrightness + self.__saved_userConfig.getint('FRONT', 'BrightOffset')
+                self.__curFrontBrightness = self.__brightnessToRange(userBrightness)
+
+                self.updateFront()
+
+        else:
+            if (self.__saved_userConfig.getboolean('BACK', 'ActiveAutoBright')):
+                userBrightness = self.__curAutoBrightness + self.__saved_userConfig.getint('BACK', 'BrightOffset')
+                self.__curBackBrightness = self.__brightnessToRange(userBrightness)
+
+            self.updateBack()
+
+        self.__lock_brightness.release()
+
+    def adjustBrightness(self, adjustValue: int, frontBack: str) -> None:
+        self.__lock_brightness.acquire()
+
+        # auto brightness and sync on
+        if (self.__saved_userConfig.getboolean('FRONT', 'ActiveAutoBright') and self.__saved_userConfig.getboolean('SETTINGS', 'SyncBrightness')):
+            # check if offset is in rage
+            brightnessOffset = self.__saved_userConfig.getint('FRONT', 'BrightOffset')
+            if ((brightnessOffset + adjustValue)  <= 128 and (brightnessOffset + adjustValue)  >= -128):
+                brightnessOffset += adjustValue
+                userBrightness = self.__curAutoBrightness + brightnessOffset
+                self.__curFrontBrightness = self.__brightnessToRange(userBrightness)
+                self.__curBackBrightness = self.__brightnessToRange(userBrightness)
+                # set config
+                self.__saved_userConfig.set('FRONT', 'BrightOffset', str(brightnessOffset))
+                self.__saved_userConfig.set('BACK', 'BrightOffset', str(brightnessOffset))
+        
+        # no auto brightness and sync on
+        elif (not self.__saved_userConfig.getboolean('FRONT', 'ActiveAutoBright') and self.__saved_userConfig.getboolean('SETTINGS', 'SyncBrightness')):
+            brightness = self.__curFrontBrightness + adjustValue
+            self.__curFrontBrightness = self.__brightnessToRange(brightness)
+            self.__curBackBrightness = self.__brightnessToRange(brightness)
+            # set config
+            self.__saved_userConfig.set('FRONT', 'Brightness', str(brightness))
+            self.__saved_userConfig.set('BACK', 'Brightness', str(brightness))
+
+        # auto brightness on/off and no sync
+        elif (not self.__saved_userConfig.getboolean('SETTINGS', 'SyncBrightness')):
+            if (frontBack == "FRONT"):
+                # auto brightness
+                if (self.__saved_userConfig.getboolean('FRONT', 'ActiveAutoBright')):
+                    brightnessOffsetFront = self.__saved_userConfig.getint('FRONT', 'BrightOffset')
+                    if ((brightnessOffsetFront + adjustValue) <= 128 and (brightnessOffsetFront + adjustValue) >= -128):
+                        brightnessOffsetFront += adjustValue
+                        userBrightness = self.__curAutoBrightness + brightnessOffsetFront
+                        self.__curFrontBrightness = self.__brightnessToRange(userBrightness)
+                        # set config
+                        self.__saved_userConfig.set('FRONT', 'BrightOffset', str(brightnessOffsetFront))
+                # no auto brightness
+                else:
+                    brightness = self.__curFrontBrightness + adjustValue
+                    self.__curFrontBrightness = self.__brightnessToRange(brightness)
+                    # set config
+                    self.__saved_userConfig.set('FRONT', 'Brightness', str(brightness))
+                
+            # BACK
+            else:
+                # auto brightness
+                if (self.__saved_userConfig.getboolean('BACK', 'ActiveAutoBright')):
+                    brightnessOffsetBack = self.__saved_userConfig.getint('BACK', 'BrightOffset')
+                    if ((brightnessOffsetBack + adjustValue) <= 128 and (brightnessOffsetBack + adjustValue) >= -128):
+                        brightnessOffsetBack += adjustValue
+                        userBrightness = self.__curAutoBrightness + brightnessOffsetBack
+                        self.__curBackBrightness = self.__brightnessToRange(userBrightness)
+                        # set config
+                        self.__saved_userConfig.set('BACK', 'BrightOffset', str(brightnessOffsetBack))
+                # no auto brightness
+                else:
+                    brightness = self.__curBackBrightness + adjustValue
+                    self.__curBackBrightness = self.__brightnessToRange(brightness)
+                    # set config
+                    self.__saved_userConfig.set('BACK', 'Brightness', str(brightness))
+                
+        self.updateFront()
+        self.updateBack()
+
+        # update config file
+        self.updateConfigFile()
+
+        self.__lock_brightness.release()
+
+    def getBrightnessUserOffset(self, frontBack: str) -> int:
+        if (frontBack == "FRONT"):
+            return self.__saved_userConfig.getint('FRONT', 'BrightOffset')
+        else:
+            return self.__saved_userConfig.getint('BACK', 'BrightOffset')
+
+    def getCurBrightness(self, frontBack: str) -> int:
+        if (frontBack == "FRONT"):
+            return self.__curFrontBrightness
+        else:
+            return self.__curBackBrightness
+
+    def autoBrightnessIsActive(self) -> bool:
+        if (self.__saved_userConfig.getboolean('FRONT', 'ActiveAutoBright') or self.__saved_userConfig.getboolean('BACK', 'ActiveAutoBright')): return True
+        else: return False
+
+    def setColor(self, part: str, color: int, wwKeep: bool, storeColor: bool = True) -> None:
+        # color sync is on
+        if (self.__saved_userConfig.getboolean('SETTINGS', 'SyncColor')):
+            curColor = 0
+            if (part == "FRONT"): curColor = self.__curFrontColor
+            elif (part == "BACK"): curColor = self.__curBackColor
+            if (wwKeep): color = self.__setColorOnly(curColor, color)
+            self.__curFrontColor = color
+            self.__curBackColor = color
+            if (storeColor):
+                self.__saved_userConfig.set('FRONT', 'Color', str(color))
+                self.__saved_userConfig.set('BACK', 'Color', str(color))
+            self.updateFront()
+            self.updateBack()
+
+        else:
+            if (part == "FRONT"):
+                if (wwKeep): color = self.__setColorOnly(self.__curFrontColor, color)
+                self.__curFrontColor = color
+                if (storeColor): self.__saved_userConfig.set('FRONT', 'Color', str(color))
+                self.updateFront()
+
+            elif (part == "BACK"):
+                if (wwKeep): color = self.__setColorOnly(self.__curBackColor, color)
+                self.__curBackColor = color
+                if (storeColor): self.__saved_userConfig.set('BACK', 'Color', str(color))
+                self.updateBack()
+
+        # update config file
+        if (storeColor): self.updateConfigFile()
+
+    def menuBlink(self, part: str, setting: str) -> None:
+        self.__lock_brightness.acquire()
+
+        if (part == "FRONT"):
+            storeColor = self.__curFrontColor
+            storeBrightness = self.__curFrontBrightness
+            self.__curFrontBrightness = 0
+            self.updateFront()
+            time.sleep(0.2)
+            self.__curFrontBrightness = storeBrightness
+            self.__curFrontColor = storeColor
+            self.updateFront()
+        elif (part == "BACK"):
+            storeBrightness = self.__curBackBrightness
+            self.__curBackBrightness = 0
+            self.updateBack()
+            time.sleep(0.2)
+            self.__curBackBrightness = storeBrightness
+            self.updateBack()
+
+        self.__lock_brightness.release()
+
+
+    # SETTINGS
+
+    def updateWifiScreen(self):
+        self.__curPixelMatrix = screenWifi.getNextScreen()
+        self.updateFront()
+
+    def getWifiMode(self) -> WifiMode:
+        return self.__curWifiMode
+
+    def setWifiMode(self, mode: WifiMode):
+        # only update on change
+        if (self.__curWifiMode != mode):
+            # DEBUG
+            logging.debug("WORDCLOCK: Wifi Mode Changed")
+            self.__curWifiMode = mode
+            if (mode == WifiMode.CLIENT):
+                # stop wifi screen
+                if (self.__timerWifiScreen is not NotImplemented): self.__timerWifiScreen.cancel()
+                # cleare front
+                self.clearFront()
+                # restore last led state and color
+                self.__curFrontStatus = self.__saved_userConfig.getboolean('FRONT', 'Status')
+                self.__curBackStatus = self.__saved_userConfig.getboolean('BACK', 'Status')
+                self.setColor("FRONT", self.__saved_userConfig.getint('FRONT', 'Color'), False)
+                self.setColor("BACK", self.__saved_userConfig.getint('BACK', 'Color'), False)
+
+            elif (mode == WifiMode.ACCESS_POINT):
+                # start wifi screen
+                if (self.__timerWifiScreen is NotImplemented or (self.__timerWifiScreen is not NotImplemented and not self.__timerWifiScreen.is_alive())):
+                    # save current led state and color
+                    self.__saved_userConfig.set('FRONT', 'Status', str(self.__curFrontStatus))
+                    self.__saved_userConfig.set('BACK', 'Status', str(self.__curBackStatus))
+                    self.__saved_userConfig.set('FRONT', 'Color', str(self.__curFrontColor))
+                    self.__saved_userConfig.set('BACK', 'Color', str(self.__curBackColor))
+                    # update config file
+                    self.updateConfigFile()
+                    # cleare front
+                    self.clearFront()
+                    # set wifi screen specific color
+                    self.setColor("FRONT", Color(0, 255, 0, 255), False, False)
+                    self.power("BACK", False, False)
+                    # start new timer
+                    self.__timerWifiScreen = RepeatableTimer(0.65, self.updateWifiScreen)
+                    self.__timerWifiScreen.start()
+
+
+    def power(self, part: str, powerOn: bool, storeState: bool = True):
+        if (part == "FRONT"):
+            self.__curFrontStatus = powerOn
+            self.updateFront()
+            # save current led state
+            if (storeState): self.__saved_userConfig.set('FRONT', 'Status', str(self.__curFrontStatus))
+            
+        elif (part == "BACK"):
+            self.__curBackStatus = powerOn
+            self.updateBack()
+            # save current led state
+            if (storeState): self.__saved_userConfig.set('BACK', 'Status', str(self.__curBackStatus))
+
+        # only used from encoder to set clock to "sleep"
+        # special: save current LED state befor changing to make it possible to restore them on wakeup
+        elif (part == "BOTH"):
+            # save current led state
+            if (storeState): self.__saved_userConfig.set('FRONT', 'Status', str(self.__curFrontStatus))
+            if (storeState): self.__saved_userConfig.set('BACK', 'Status', str(self.__curBackStatus))
+            # switch off leds front and back -> "SLEEP"
+            self.__curFrontStatus = powerOn
+            self.__curBackStatus = powerOn
+            self.updateFront()
+            self.updateBack()
+
+        self.__userMenuManipulaterCallback()
+        # update config file
+        if (storeState): self.updateConfigFile()
+
+    def getCurPowerState(self, part: str) -> bool:
+        if (part == "FRONT"): return self.__curFrontStatus
+        else: return self.__curBackStatus
+    
+    def wakeupClock(self):
+        if (self.clockIsSleeping()):
+            # restore last led state
+            self.__curFrontStatus = self.__saved_userConfig.getboolean('FRONT', 'Status')
+            self.__curBackStatus = self.__saved_userConfig.getboolean('BACK', 'Status')
+            self.updateFront()
+            self.updateBack()
+
+    def clockIsSleeping(self) -> bool:
+        if (not self.__curFrontStatus and not self.__curBackStatus): return True
+        else: return False
+
+    def changeSettings(self, setting: str, value: bool):
+        if (setting == "SyncBright"):
+            self.__saved_userConfig.set('SETTINGS', 'SyncBrightness', str(value))
+            self.adjustBrightness(0, "FRONT")
+            self.adjustBrightness(0, "BACK")
+        elif (setting == "SyncColor"):
+            self.__saved_userConfig.set('SETTINGS', 'SyncColor', str(value))
+            self.setColor("FRONT", self.__curFrontColor, True)
+        elif (setting == "PowerFront"):
+            self.power("FRONT", value)
+        elif (setting == "PowerBack"):
+            self.power("BACK", value)
+        # update config file
+        self.updateConfigFile()
+
+    def powerWwChannel(self, part: str, powerOn: bool):
+        if (part == "FRONT"):
+            if (powerOn): 
+                newColor = self.__curFrontColor 
+                # print("Color Front: ", newColor)
+                newColor |= (0xff << 24)
+                # print("Color Front: ", newColor)
+            else: 
+                newColor = self.__curFrontColor
+                # print("Color Front: ", newColor) 
+                newColor &= ~(0xff << 24)
+                # print("Color Front: ", newColor)
+            self.setColor("FRONT", newColor, False)
+        elif (part == "BACK"):
+            if (powerOn): 
+                newColor = self.__curBackColor 
+                newColor |= (0xff << 24)
+            else: 
+                newColor = self.__curBackColor 
+                newColor &= ~(0xff << 24)
+            self.setColor("BACK", newColor, False)
+
+
+    # HELPER
+
+    def __brightnessToRange(self, brightness: int) -> int:
+        if (brightness < ledstrip_config.LED_BRIGHTNESS_MIN): return ledstrip_config.LED_BRIGHTNESS_MIN
+        elif (brightness > ledstrip_config.LED_BRIGHTNESS_MAX): return ledstrip_config.LED_BRIGHTNESS_MAX
+        else: return brightness
+
+    def __getColorOnly(self, color: int) -> int:
+        return color & 0xffffff
+
+    def __getWwOnly(self, color: int) -> int:
+        return color & (0xff << 24)
+
+    def __setColorOnly(self, oldColor: int, color: int) -> int:
+        newColor = self.__getWwOnly(oldColor)
+        newColor |= (color & 0xffffff)
+        return newColor
+
+    def __setWwOnly(self, oldColor: int, color: int) -> int:
+        newColor = self.__getColorOnly(oldColor)
+        newColor |= (color & (0xff << 24))
+        return newColor
+
+    def __getHexStringFromColor(self, color:int) -> str:
+        # build hex string
+        hexStr = "#" + f'{(color >> 16 & 0xff):0>2X}' + f'{(color >> 8 & 0xff):0>2X}' + f'{(color & 0xff):0>2X}'
+        return hexStr
+
+    def __DEBUG_getColorRGBW(self, part: str) -> str:
+        if (part == "FRONT"): colorDic = self.__frontStrip.getPixelColorRGBW(1)
+        else: colorDic = self.__backStrip.getPixelColorRGBW(10)
+        colorStr = "R: %s G: %s B: %s W: %s " % (getattr(colorDic, 'r'), getattr(colorDic, 'g'), getattr(colorDic, 'b'), getattr(colorDic, 'w'))
+        return colorStr

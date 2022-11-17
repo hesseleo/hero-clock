@@ -1,0 +1,151 @@
+# Copyright (c) 2022 HeRo Developers
+# Author: Leonhard Hesse
+# Created: September 2022
+
+import colorsys
+from enum import Enum
+
+from rpi_ws281x import Color
+
+from wordclock import WordClock
+
+
+class ClockMenu():
+
+    class MenuItem(Enum):
+        FRONT_COLOR = 1
+        FRONT_BRIGHT = 2
+        BACK_COLOR = 3
+        BACK_BRIGHT = 4
+
+    NUMBER_OF_ITEMS = 4
+    BRIGHTNESS_STEPS = 5
+    COLOR_STEPS = 50
+
+    HMI_START_COLOR = Color(0,0,0,255)
+
+    def __init__(self, WordClock: WordClock) -> None:
+        self.wordClock = WordClock
+        self.activeItem = self.MenuItem.FRONT_COLOR
+        self.activeFrontColorStep = 0
+        self.activeBackColorStep = 0
+
+        self.wordClock.initUserMenu(self.adjustCurrentActiveMenu)
+
+    def handleRotation(self, clockwise: bool) -> None:
+
+        if (self.activeItem is self.MenuItem.FRONT_BRIGHT):
+
+            rotationValue = self.BRIGHTNESS_STEPS
+            if clockwise: rotationValue *= -1
+
+            self.wordClock.adjustBrightness(rotationValue, "FRONT")
+
+        elif (self.activeItem is self.MenuItem.FRONT_COLOR):
+
+            if (clockwise): # Clockwise
+                if ((self.activeFrontColorStep + 1) > self.COLOR_STEPS):
+                    self.activeFrontColorStep = 0
+                else:
+                    self.activeFrontColorStep += 1
+            else:   #Counterclockweise
+                if ((self.activeFrontColorStep - 1) < 0):
+                    self.activeFrontColorStep = self.COLOR_STEPS
+                else:
+                    self.activeFrontColorStep -= 1
+
+            if (self.activeFrontColorStep == 0):
+                self.wordClock.setColor("FRONT", self.HMI_START_COLOR, False)
+            else:
+                self.wordClock.setColor("FRONT", self.generateNextColor(self.activeFrontColorStep * (1.0 / self.COLOR_STEPS)), False)
+
+        elif (self.activeItem is self.MenuItem.BACK_BRIGHT):
+
+            rotationValue = self.BRIGHTNESS_STEPS
+            if clockwise: rotationValue *= -1
+
+            self.wordClock.adjustBrightness(rotationValue, "BACK")
+
+        elif (self.activeItem is self.MenuItem.BACK_COLOR):
+
+            if clockwise: # Clockwise
+                if ((self.activeBackColorStep + 1) > self.COLOR_STEPS):
+                    self.activeBackColorStep = 0
+                else:
+                    self.activeBackColorStep += 1
+            else:   #Counterclockweise
+                if ((self.activeBackColorStep - 1) < 0):
+                    self.activeBackColorStep = self.COLOR_STEPS
+                else:
+                    self.activeBackColorStep -= 1
+
+            if (self.activeBackColorStep == 0):
+                self.wordClock.setColor("BACK", self.HMI_START_COLOR, False)
+            else:
+                self.wordClock.setColor("BACK", self.generateNextColor(self.activeBackColorStep * (1.0 / self.COLOR_STEPS)), False)
+
+    def generateNextColor(self, hue) -> int:
+        (r, g, b) = colorsys.hsv_to_rgb(hue, 1.0, 1.0)
+        R, G, B = int(255 * r), int(255 * g), int(255 * b)
+        return Color(R, G, B, 0)
+
+    def handleButtonPressed(self) -> None:
+        # get current led state
+        curFrontState = self.wordClock.getCurPowerState("FRONT")
+        curBackState = self.wordClock.getCurPowerState("BACK")
+
+        # wakeup clock if currently switched off
+        if (self.wordClock.clockIsSleeping()): 
+            self.wordClock.wakeupClock()
+            if (curFrontState):
+                self.activeItem = self.MenuItem.FRONT_COLOR
+            else:
+                self.activeItem = self.MenuItem.BACK_COLOR
+        else:
+            # switch to next menu item
+            # only front is active
+            if (curFrontState and not curBackState):
+                if (self.activeItem.value < self.MenuItem.FRONT_BRIGHT.value):
+                    self.activeItem = self.MenuItem(self.activeItem.value + 1)
+                else:
+                    self.activeItem = self.MenuItem.FRONT_COLOR
+
+            # only back is active
+            elif (curBackState and not curFrontState):
+                if (self.activeItem.value < self.MenuItem.BACK_BRIGHT.value):
+                    self.activeItem = self.MenuItem(self.activeItem.value + 1)
+                else:
+                    self.activeItem = self.MenuItem.BACK_COLOR
+
+            # front and back are active
+            else:
+                if (self.activeItem.value < self.NUMBER_OF_ITEMS):
+                    self.activeItem = self.MenuItem(self.activeItem.value + 1)
+                else:
+                    self.activeItem = self.MenuItem.FRONT_COLOR
+
+            # user feedback
+            if (self.activeItem == self.MenuItem.FRONT_BRIGHT):
+                self.wordClock.menuBlink("FRONT", "BRIGHT")
+            elif (self.activeItem == self.MenuItem.FRONT_COLOR):
+                self.wordClock.menuBlink("FRONT", "COLOR")
+            elif (self.activeItem == self.MenuItem.BACK_BRIGHT):
+                self.wordClock.menuBlink("BACK", "BRIGHT")
+            elif (self.activeItem == self.MenuItem.BACK_COLOR):
+                self.wordClock.menuBlink("BACK", "COLOR")
+        
+        # DEBUG
+        # print ("Active Menu Item: ", self.activeItem.name)
+
+    def handleButtonOnHold(self) -> None:
+        # wakeup clock if currently switched off
+        if (self.wordClock.clockIsSleeping()): 
+            self.wordClock.wakeupClock()
+        # power off clock
+        else: self.wordClock.power("BOTH", False)
+
+    def adjustCurrentActiveMenu(self):
+        # get current led state
+        curFrontState = self.wordClock.getCurPowerState("FRONT")
+        if (curFrontState): self.activeItem = self.MenuItem.FRONT_COLOR
+        else: self.activeItem = self.MenuItem.BACK_COLOR

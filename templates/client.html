@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<head>
+   <title>HeRoClock_Client</title>
+   <meta charset="utf-8"/>
+</head>
+
+<meta name="viewport" content="initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<style>
+
+   .slidecontainer {
+      width: 100%; 
+   }
+
+   .slider {
+      -webkit-appearance: none;  /* Override default CSS styles */
+      appearance: none;
+      width: 100%; /* Full-width */
+      height: 25px; /* Specified height */
+      background: #d3d3d3; /* Grey background */
+      outline: none; /* Remove outline */
+      opacity: 0.7; /* Set transparency (for mouse-over effects on hover) */
+      -webkit-transition: .2s; /* 0.2 seconds transition on hover */
+      transition: opacity .2s;
+   }
+
+   .slider::-webkit-slider-thumb {
+      -webkit-appearance: none; /* Override default look */
+      appearance: none;
+      width: 40px; /* Set a specific slider handle width */
+      height: 40px; /* Slider handle height */
+      background: rgb(3, 51, 53);   /* Green background */
+      cursor: pointer; /* Cursor on hover */
+   }
+
+   .slider::-moz-range-thumb {
+      width: 25px; /* Set a specific slider handle width */
+      height: 25px; /* Slider handle height */
+      background: rgb(3, 51, 53);   /* Green background */
+      cursor: pointer; /* Cursor on hover */
+   }
+   
+   
+   
+</style>
+
+<div class="content">
+   <h1 style="color: aliceblue; margin-bottom: 30px;">HeRoClock Client</h1> 
+   
+   <body class="container" style="text-align:center; background-color:rgb(9, 81, 83);">
+
+      <div>
+         <h2 style="color: aliceblue; margin-bottom: 10px; margin-top: 30px;">Front
+            <input type="checkbox" id="fcPower" name="fcPower" checked></h2> 
+         <input type="color" id="frontColor" name="frontColor" value="#000000">
+         <label for="warmWhite" style="margin-left: 30px; margin-right: 5px;">Warm White:</label>
+         <input type="checkbox" id="fcWarmWhite" name="fcWarmWhite" checked>
+      </div>
+      
+      <div class="slidecontainer">
+         <h3 style="color: aliceblue; margin-bottom: 10px;">Brightness</h3> 
+         <input type="range" min="0" max="255" value="128" class="slider" id="bightnessSliderFront">
+         <p>Value: <span id="valueBrightFront"></span></p>
+      </div>
+      
+      <div>
+         <h2 style="color: aliceblue; margin-bottom: 10px; margin-top: 30px;">Back
+            <input type="checkbox" id="bcPower" name="bcPower" checked></h2> 
+         <input type="color" id="backColor" name="backColor" value="#000000" disabled>
+         <label for="warmWhite" style="margin-left: 30px; margin-right: 5px;">Warm White:</label>
+         <input type="checkbox" id="bcWarmWhite" name="bcWarmWhite" checked disabled>
+      </div>
+
+      <div class="slidecontainer">
+         <h3 style="color: aliceblue; margin-bottom: 10px;">Brightness</h3> 
+         <input type="range" min="0" max="255" value="128" class="slider" id="bightnessSliderBack" disabled>
+         <p>Value: <span id="valueBrightBack"></span></p>
+      </div>
+
+      <div>
+         <h2 style="color: aliceblue; margin-bottom: 10px; margin-top: 30px;">Settings</h2> 
+         <label for="syncBrightness" style="margin-left: 30px; margin-right: 5px;">Sync Brightness:</label>
+         <input type="checkbox" id="syncBright" name="syncBright" checked>
+      </div>
+
+      <div>
+         <label for="syncColor" style="margin-left: 30px; margin-right: 5px;">Sync Color:</label>
+         <input type="checkbox" id="syncColor" name="syncColor" checked>
+      </div>
+
+      <script>
+
+         /* ***** current HeRoClock configuration
+         # SETTINGS #
+         ["SyncBright"]:[str(boolean)]
+         ["SyncColor"]:[str(boolean)]
+         # FRONT #
+         ["FrontStatus"]:[str(boolean]
+         ["FrontAutoBright"]:[str(boolean)]
+         ["FrontBright"]:[str(integer]
+         ["FrontBrightOffset"]:[str(integer)]
+         ["FrontColorR"]:[str(integer)]
+         ["FrontColorG"]:[str(integer)]
+         ["FrontColorB"]:[str(integer)]
+         ["FrontColorW"]:[str(boolean)]
+         # BACK #
+         ["BackStatus"]:[str(boolean]
+         ["BackAutoBright"]:[str(boolean)]
+         ["BackBright"]:[str(integer]
+         ["BackBrightOffset"]:[str(integer)]
+         ["BackColorR"]:[str(integer)]
+         ["BackColorG"]:[str(integer)]
+         ["BackColorB"]:[str(integer)]
+         ["BackColorW"]:[str(boolean)]
+         */
+         
+         var cb_frontStatus = document.getElementById("fcPower")
+         cb_frontStatus.onchange = function() {
+            data = { 
+               "setting" : "PowerFront",
+               "value" : this.checked
+            }
+            let url = "http://heroclock:5000/setsettings";
+            openConnection(url)
+            sendData(data)
+         }
+
+         var sl_frontBright = document.getElementById("bightnessSliderFront");
+         var lb_frontBright = document.getElementById("valueBrightFront");
+         lb_frontBright.innerHTML = sl_frontBright.value;
+         sl_frontBright.oninput = function() {
+            lb_frontBright.innerHTML = this.value;
+            data = { 
+               "part"   : "FRONT",
+               "bright" : this.value
+            }
+            let url = "http://heroclock:5000/setbrightness";
+            openConnection(url)
+            sendData(data)
+         }
+
+         var cb_backStatus = document.getElementById("bcPower")
+         cb_backStatus.onchange = function() {
+            data = { 
+               "setting" : "PowerBack",
+               "value" : this.checked
+            }
+            let url = "http://heroclock:5000/setsettings";
+            openConnection(url)
+            sendData(data)
+         }
+
+         var sl_backBright = document.getElementById("bightnessSliderBack");
+         var lb_backBright = document.getElementById("valueBrightBack");
+         lb_backBright.innerHTML = sl_backBright.value;
+         sl_backBright.oninput = function() {
+            lb_backBright.innerHTML = this.value;
+            data = { 
+               "part"   : "BACK",
+               "bright" : this.value
+            }
+            let url = "http://heroclock:5000/setbrightness";
+            openConnection(url)
+            sendData(data)
+         }
+
+         var cpick_frontColor = document.getElementById("frontColor");
+         cpick_frontColor.addEventListener("input", updateFrontColor, false);
+         function updateFrontColor(event) {         
+            data = {"fc": event.target.value}
+            let url = "http://heroclock:5000/setfrontcolor";
+            openConnection(url)
+            sendData(data)
+         }
+
+         var cb_frontWhite= document.getElementById("fcWarmWhite")
+         cb_frontWhite.onchange = function() {
+            data = { 
+               "part" : "FRONT",
+               "value" : this.checked
+            }
+            let url = "http://heroclock:5000/setwwchannel";
+            openConnection(url)
+            sendData(data)
+         }
+
+         var cpick_backColor = document.getElementById("backColor");
+         cpick_backColor.addEventListener("input", updateBackColor, false);
+         function updateBackColor(event) {
+            data = {"bc": event.target.value}
+            let url = "http://heroclock:5000/setbackcolor";
+            openConnection(url)
+            sendData(data)
+         }
+
+         var cb_backWhite = document.getElementById("bcWarmWhite")
+         cb_backWhite.onchange = function() {
+            data = { 
+               "part" : "BACK",
+               "value" : this.checked
+            }
+            let url = "http://heroclock:5000/setwwchannel";
+            openConnection(url)
+            sendData(data)
+         }
+
+         var cb_syncBright = document.getElementById("syncBright")
+         cb_syncBright.onchange = function() {
+
+            if (this.checked) {
+               sl_backBright.disabled = true
+            } else {
+               sl_backBright.disabled = false
+            }
+            data = { 
+               "setting" : "SyncBright",
+               "value" : this.checked
+            }
+            let url = "http://heroclock:5000/setsettings";
+            openConnection(url)
+            sendData(data)
+         }
+
+         var cb_syncColor = document.getElementById("syncColor")
+         cb_syncColor.onchange = function() {
+
+            if (this.checked) {
+               cpick_backColor.disabled = true
+               cb_backWhite.disabled = true
+            } else {
+               cpick_backColor.disabled = false
+               cb_backWhite.disabled = false
+            }
+
+            data = { 
+               "setting" : "SyncColor",
+               "value" : this.checked
+            }
+            let url = "http://heroclock:5000/setsettings";
+            openConnection(url)
+            sendData(data)
+         }
+
+         let xhr_post = new XMLHttpRequest();
+
+         function openConnection(url){
+            // open a connection
+            xhr_post.open("POST", url);
+            // Set the request header i.e. which type of content you are sending
+            xhr_post.setRequestHeader("Content-Type", "application/json");
+         }
+
+         function sendData(data){
+            console.log("SENDDATA")
+            var dataStr = JSON.stringify(data);
+            xhr_post.send(dataStr)
+         }
+
+         updateConfig()
+         function updateConfig(){
+            let xhr_get = new XMLHttpRequest();
+            xhr_get.withCredentials = true;
+            let url = "http://heroclock:5000//getCurConfig";
+            xhr_get.open("GET", url);
+            xhr_get.setRequestHeader("Content-Type", "application/json");
+            xhr_get.send( null );
+            
+            xhr_get.addEventListener("readystatechange", function() {
+               if(this.readyState === 4) {
+                  curConfigList = JSON.parse(JSON.parse(this.responseText))   
+                  updateControlElements(curConfigList)   
+               }
+            })
+         }
+
+         function updateControlElements(curConfigList){
+            // DEBUG
+            console.log("SyncBright: " + curConfigList["SyncBright"])
+            console.log("SyncColor: " + curConfigList["SyncColor"])
+            console.log("FrontStatus: " + curConfigList["FrontStatus"])
+            console.log("FrontAutoBright: " + curConfigList["FrontAutoBright"])
+            console.log("FrontBright: " + curConfigList["FrontBright"])
+            console.log("FrontBrightOffset: " + curConfigList["FrontBrightOffset"])
+            console.log("FrontColor: " + curConfigList["FrontColor"])
+            console.log("FrontColorW: " + curConfigList["FrontColorW"])
+            console.log("BackStatus: " + curConfigList["BackStatus"])
+            console.log("BackAutoBright: " + curConfigList["BackAutoBright"])
+            console.log("BackBright: " + curConfigList["BackBright"])
+            console.log("BackBrightOffset: " + curConfigList["BackBrightOffset"])
+            console.log("BackColor: " + curConfigList["BackColor"])
+            console.log("BackColorW: " + curConfigList["BackColorW"])
+
+            /* parse values from list */
+            // SETTINGS
+            var bool_syncBright = (curConfigList["SyncBright"] === "True")
+            var bool_syncColor = (curConfigList["SyncColor"] === "True")
+
+            // FRONT
+            var bool_frontStatus = (curConfigList["FrontStatus"] === "True")
+            var bool_frontAutoBright = (curConfigList["FrontAutoBright"] === "True")
+            var int_frontBright = parseInt(curConfigList["FrontBright"])
+            var int_frontBrightOffset = parseInt(curConfigList["FrontBrightOffset"])
+            var str_frontColor = curConfigList["FrontColor"]
+            var bool_frontColorW = (curConfigList["FrontColorW"] === "True")
+
+            // BACK
+            var bool_backStatus = (curConfigList["BackStatus"] === "True")
+            var bool_backAutoBright = (curConfigList["BackAutoBright"] === "True")
+            var int_backBright = parseInt(curConfigList["BackBright"])
+            var int_backBrightOffset = parseInt(curConfigList["BackBrightOffset"])
+            var str_backColor = curConfigList["BackColor"]
+            var bool_backColorW = (curConfigList["BackColorW"] === "True")
+
+            /* update control elements */
+            // SETTINGS
+            cb_syncBright.checked = bool_syncBright
+            cb_syncBright.onchange()
+            cb_syncColor.checked = bool_syncColor
+            cb_syncColor.onchange()
+
+            // FRONT
+            cb_frontStatus.checked = bool_frontStatus
+            cb_frontWhite.checked = bool_frontColorW
+            cpick_frontColor.value = str_frontColor
+            if (bool_frontAutoBright) {
+               sl_frontBright.value = int_frontBrightOffset
+            } else {
+               sl_frontBright.value = int_frontBright
+            }
+            lb_frontBright.innerHTML = sl_frontBright.value
+
+            // BACK
+            cb_backStatus.checked = bool_backStatus
+            cb_backWhite.checked = bool_backColorW
+            cpick_backColor.value = str_backColor
+            if (bool_backAutoBright) {
+               sl_backBright.value = int_backBrightOffset
+            } else {
+               sl_backBright.value = int_backBright
+            }
+            lb_backBright.innerHTML = sl_backBright.value
+         }
+
+      </script>
+      
+   </body>
+</div>
+</html>

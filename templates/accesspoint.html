@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<head>
+   <title>HeRoClock_AP</title>
+   <meta charset="utf-8"/>
+</head>
+
+<meta name="viewport" content="initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<style>
+   
+</style>
+
+<div class="content">
+   <h1 style="color: aliceblue; margin-bottom: 30px;">HeRoClock AccessPoint</h1> 
+   
+   <body class="container" style="text-align:center; background-color:rgb(9, 81, 83);">
+
+      <div>
+         <h2 style="color: aliceblue; margin-bottom: 10px; margin-top: 30px;">Wifi Settings</h2> 
+
+         <label for="SSID">SSID:</label>
+         <input type="text" id="SSID" name="SSID"><br><br>
+         <label for="password">Password:</label>
+         <input type="password" id="password" name="password"><br><br>
+         <button type="button" id="btnConnect">Connect</button>
+
+      </div>
+      
+      <script>
+
+         var txt_ssid = document.getElementById("SSID");
+         var txt_password = document.getElementById("password");
+
+         var btn_connect = document.getElementById("btnConnect");
+         btn_connect.addEventListener("click", function() {
+            data = { 
+               "ssid"      : txt_ssid.value,
+               "password"  : txt_password.value
+            }
+            let url = "http://heroclock:5000/addWifi";
+            openConnection(url)
+            sendData(data)
+         });
+
+         let xhr_post = new XMLHttpRequest();
+
+         function openConnection(url){
+            // open a connection
+            xhr_post.open("POST", url);
+            // Set the request header i.e. which type of content you are sending
+            xhr_post.setRequestHeader("Content-Type", "application/json");
+         }
+
+         function sendData(data){
+            console.log("SENDDATA")
+            var dataStr = JSON.stringify(data);
+            xhr_post.send(dataStr)
+         }
+         
+      </script>
+      
+   </body>
+</div>
+</html>

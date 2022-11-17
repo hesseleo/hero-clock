@@ -1,0 +1,321 @@
+# Copyright (c) 2022 HeRo Developers
+# Author: Leonhard Hesse
+# Created: September 2022
+
+import json
+import logging
+import os
+import shutil
+import subprocess
+import threading
+import time
+
+from flask import Flask, abort, jsonify, render_template, request
+from HeRo.KY040 import Encoder
+from rpi_ws281x import Color
+
+from connectWifi import connectNewWifi
+import config.wordclock_config as wordclock_config
+from autoBrightness import AutoBrightness
+from hmiMenu import ClockMenu
+from repeatableTimer import RepeatableTimer
+from wordclock import WifiMode, WordClock
+
+# LOGGING ########################################################################
+WORKING_DIR = os.path.dirname(__file__)
+logging.basicConfig(
+        filename = WORKING_DIR + "/herolog.log", 
+        level = logging.DEBUG, 
+        format = "%(asctime)s - %(name)s - %(levelname)s - %(message)s", 
+        datefmt = "%H:%M:%S")
+
+# WORDCLOCK ######################################################################
+wordClock = WordClock()
+
+# LIGHTSENSOR ####################################################################
+lightSensor = AutoBrightness(wordClock)
+
+# WEBSERVER #####################################################################
+app = Flask(__name__)
+
+@app.route('/')
+def render_mainPage():
+    curWifiMode = wordClock.getWifiMode()
+    if (curWifiMode == WifiMode.CLIENT):
+        return render_template('client.html')
+        #return render_template('accesspoint.html')
+    elif (curWifiMode == WifiMode.ACCESS_POINT):
+        return render_template('accesspoint.html')
+    else:
+        return render_template('error.html')
+
+@app.route('/setsettings', methods=['POST'])
+def setSettings():
+    if not request.json:
+        abort(400)
+
+    setting = str(request.json['setting'])
+    value = bool(request.json['value'])
+
+    wordClock.changeSettings(setting, value)
+
+    # make a result to respond the api request
+    result = {
+        'setting': request.json['setting'],
+        'value': request.json['value']
+    }
+    return jsonify({'result': result}), 201 
+
+@app.route('/setbrightness', methods=['POST'])
+def setBrightness():
+    if not request.json:
+        abort(400)
+
+    part = str(request.json['part'])
+    brightness = int(request.json['bright'])
+
+    if (part == "FRONT"):
+        wordClock.setBrightness(brightness, "FRONT")
+    elif (part == "BACK"):
+        wordClock.setBrightness(brightness, "BACK")
+
+    # make a result to respond the api request
+    result = {
+        'part': request.json['bright'],
+        'bright': request.json['bright']
+    }
+    return jsonify({'result': result}), 201 
+
+@app.route('/setwwchannel', methods=['POST'])
+def setWwChannel():
+    if not request.json:
+        abort(400)
+
+    part = str(request.json['part'])
+    value = bool(request.json['value'])
+
+    wordClock.powerWwChannel(part, value)
+
+    # make a result to respond the api request
+    result = {
+        'part': request.json['part'],
+        'value': request.json['value']
+    }
+    return jsonify({'result': result}), 201 
+
+@app.route('/setfrontcolor', methods=['POST'])
+def setFrontColor():
+    if not request.json:
+        abort(400)
+
+    fcStr = request.json['fc']
+    fcInts = tuple(int((fcStr.lstrip('#'))[i:i+2], 16) for i in (0, 2, 4))
+    frontColor = Color(fcInts[0], fcInts[1], fcInts[2], 0)
+
+    wordClock.setColor("FRONT", frontColor, True)
+
+    # make a result to respond the api request
+    result = {
+        'fc': request.json['fc']
+    }
+    return jsonify({'result': result}), 201 
+
+@app.route('/setbackcolor', methods=['POST'])
+def setBackColor():
+    if not request.json:
+        abort(400)
+
+    bcStr = request.json['bc']
+    bcInts = tuple(int((bcStr.lstrip('#'))[i:i+2], 16) for i in (0, 2, 4))
+    backColor = Color(bcInts[0], bcInts[1], bcInts[2], 0)
+
+    wordClock.setColor("BACK", backColor, True)
+
+    # make a result to respond the api request
+    result = {
+        'bc': request.json['bc']
+    }
+    return jsonify({'result': result}), 201 
+
+@app.route('/getCurConfig', methods=['GET'])
+def getData():
+    return jsonify(json.dumps(wordClock.getCurrentConfig())), 200
+
+@app.route('/addWifi', methods=['POST'])
+def addWifi():
+    if not request.json:
+        abort(400)
+
+    ssid = str(request.json['ssid'])
+    password = str(request.json['password'])
+
+    # DEBUG
+    print("CALL: connectNewWifi")
+
+    connectNewWifi(ssid, password)
+
+    # make a result to respond the api request
+    result = {
+        'ssid': request.json['ssid'],
+        'password': request.json['password']
+    }
+    return jsonify({'result': result}), 201 
+
+# ENCODER ########################################################################
+# create user menu for HMI
+userMenu = ClockMenu(wordClock)
+
+# create variable to store timer for detecting button on hold
+timer_buttonOnHold: threading.Timer
+
+def encoderRotationCallback(clockwise: bool):
+    userMenu.handleRotation(clockwise)
+
+    # DEBUG
+    # if clockwise:
+    #     print ("ENCODER: Clockwise")
+    # else:
+    #     print ("ENCODER: Counterclockwise")
+
+def encoderButtonPressedCallback(pressed: bool):
+    global timer_buttonOnHold 
+    if pressed:
+        # create new timer for detecting button on hold
+        timer_buttonOnHold = threading.Timer(wordclock_config.BUTTON_HOLD_DELAY_S, encoderButtonOnHold)
+        timer_buttonOnHold.start()
+
+        # DEBUG
+        # print ("ENCODER: Button pressed")
+        
+    else:
+        # button was released befor timer has finished
+        if (not timer_buttonOnHold.finished.is_set()):
+            timer_buttonOnHold.cancel()
+            userMenu.handleButtonPressed()
+
+        # DEBUG
+        # print ("ENCODER: Button released")
+
+def encoderButtonOnHold():
+    # DEBUG
+    # print ("ENCODER: Button on hold")
+
+    userMenu.handleButtonOnHold()
+        
+encoder = Encoder(  wordclock_config.PIN_CLK, wordclock_config.PIN_DT, wordclock_config.PIN_BUTTON, 
+                    encoderRotationCallback, encoderButtonPressedCallback, "BCM" )
+
+# AUTOHOTSPOT ########################################################################
+
+PATH_AUTOHOTSPOT_SERVICE = "/etc/systemd/system/autohotspot.service"
+
+def activateAutohotspotService():
+    # check if autohotspot service already exists
+    if (not os.path.isfile(PATH_AUTOHOTSPOT_SERVICE)):
+        # create autohotspot service
+        shutil.copy("autohotspot/autohotspot.service", PATH_AUTOHOTSPOT_SERVICE)
+        # copy autohotspot script
+        shutil.copy("autohotspot/autohotspot", "/usr/bin/autohotspot")
+        # disable service autostart
+        subprocess.run(["sudo", "systemctl", "disable", "hostapd.service"])
+        subprocess.run(["sudo", "systemctl", "disable", "dnsmasq.service"])
+        subprocess.run(["sudo", "systemctl", "disable", "autohotspot.service"])
+
+def runAutohotspotService():
+    # start autohotspot service
+    subprocess.run(["sudo", "systemctl", "start", "autohotspot.service"])
+
+    # wait for autohotspot to finish
+    time.sleep(10)
+
+    # switch either we have a hotspot or wifi connection
+    result = subprocess.run(["systemctl", "is-active", "hostapd"], capture_output=True, text=True)
+    resultStr = ''.join(e for e in result.stdout if e.isalnum())
+
+    # DEBUG
+    logging.debug("AUTOHOTSPOT: hostapd " + resultStr)
+
+    if (resultStr == "active"): 
+        wordClock.setWifiMode(WifiMode.ACCESS_POINT)
+
+        # DEBUG
+        logging.debug("AUTOHOTSPOT: Set AP Mode")
+
+    elif (resultStr == "inactive"): 
+        wordClock.setWifiMode(WifiMode.CLIENT)
+
+        # DEBUG
+        logging.debug("AUTOHOTSPOT: Set Clinet Mode")
+
+        # stop timer for autohotspot
+        timer_autohotspot.cancel()
+
+        # DEBUG
+        logging.info("AUTOHOTSPOT: Stop autohotspot")
+
+# create timer for autohotspot
+timer_autohotspot = RepeatableTimer(10, runAutohotspotService)
+
+def startup():
+    # start autohotspot service
+    activateAutohotspotService()
+
+    # run autohotspot service
+    runAutohotspotService()
+
+# wordclock main program
+if __name__ == '__main__':
+    # log application start
+    logging.info("APPLICATION: START")
+
+    # runs startup procedure
+    startup()
+
+    # start timer for autohotspot
+    timer_autohotspot.start()
+
+    # start webserver
+    threading.Thread(target=lambda: app.run(host="0.0.0.0", port=5000, debug=True, use_reloader=False)).start()
+
+    # create and start timer for update led matrix within fix interval
+    timer_updateClock = RepeatableTimer(wordclock_config.UPDATE_INTERVAL_S, wordClock.updateTime)
+    timer_updateClock.start()
+
+    # start auto brightness
+    threading.Thread(target=lambda: lightSensor.run()).start()
+
+    # print "menu"
+    print('Press Ctrl-C to quit.')
+    print('Set Brightness: b 0-255')
+    print('Set FrontColor: fc 0-255-210-0')
+    print('Set BackColor: bc 255-128-0-0')
+    print('Get Bightness: gb')
+
+    # TESTING
+    wordClock.updateBack()
+
+    # run forever
+    while True:
+        inputStr = input(">>> ")
+
+        if(inputStr.split(' ')[0]== 'b'):
+            brightness = int(inputStr.split(' ')[1])
+            wordClock.setBrightness(brightness, "FRONT")
+        elif (inputStr.split(' ')[0] == 'fc'):
+            rgbw = inputStr.split(' ')[1]
+            r = int(rgbw.split('-')[0])
+            g = int(rgbw.split('-')[1])
+            b = int(rgbw.split('-')[2])
+            w = int(rgbw.split('-')[3])
+            wordClock.setColor("FRONT", Color(r,g,b,w), False)
+        elif (inputStr.split(' ')[0]== 'bc'):
+            rgbw = inputStr.split(' ')[1]
+            r = int(rgbw.split('-')[0])
+            g = int(rgbw.split('-')[1])
+            b = int(rgbw.split('-')[2])
+            w = int(rgbw.split('-')[3])
+            wordClock.setColor("BACK", Color(r,g,b,w), False)
+        else:
+            print('command not supported.')
+        
+        time.sleep(1)       
