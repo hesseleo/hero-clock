@@ -103,28 +103,3 @@ Datei darf nur source-directory /etc/network/interfaces.d enthalten
 ```
 sudo nano /etc/network/interfaces
 ```
-8. Service file erstellen
-```
-sudo nano /etc/systemd/system/autohotspot.service
-```
-9. Service konfigurieren
-```
-[Unit]
-Description=Automatically generates an internet Hotspot when a valid ssid is not in range
-After=multi-user.target
-[Service]
-Type=simple
-RemainAfterExit=yes
-ExecStart=/home/hero/autohotspot
-[Install]
-WantedBy=multi-user.target
-```
-10. Service aktivieren
-```
-sudo systemctl enable autohotspot.service
-```
-11. Testing
-Service starten und output lesen
-```
-sudo systemctl start autohotspot.service; sudo systemctl status autohotspot.service
-```
