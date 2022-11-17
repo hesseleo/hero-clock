@@ -35,6 +35,7 @@ sudo apt-get install python3-numpy
 ```
 sudo pip3 install adafruit-circuitpython-tsl2591
 ```
+Enable I2C using raspi-config
 ## Programstart (WIP)
 ```
 sudo python3 main.py 
