@@ -12,7 +12,7 @@ def connectNewWifi(str_SSID, str_Password):
     str_network = result.stdout
 
     # DEBUG
-    print("New Network:\n", str_network)
+    logging.debug("CONNECT WIFI: New Network:\n", str_network)
     
     # open wpa_supplicant config file
     text_file = open("/etc/wpa_supplicant/wpa_supplicant.conf", "w")
@@ -23,7 +23,7 @@ def connectNewWifi(str_SSID, str_Password):
     text_file.close()
 
     # DEBUG
-    print("New Network set in wpa_supplicant")
+    logging.debug("CONNECT WIFI: New Network set in wpa_supplicant")
 
     # reconfigure wifi
     result = subprocess.run(["sudo", "wpa_cli", "-i", "wlan0", "reconfigure"], capture_output=True, text=True)
