@@ -248,7 +248,7 @@ def runAutohotspotService():
         logging.debug("AUTOHOTSPOT: Set Clinet Mode")
 
         # stop timer for autohotspot
-        #timer_autohotspot.cancel()
+        timer_autohotspot.cancel()
 
         # DEBUG
         logging.info("AUTOHOTSPOT: Stop autohotspot")
