@@ -6,6 +6,10 @@
 sudo apt-get update
 sudo apt-get upgrade
 ```
+### Zusammenfassung Installation aller Bibliotheken
+```
+sudo apt-get install git && sudo apt-get install build-essential python3-dev python3-pip unzip wget scons swig && wget https://github.com/jgarff/rpi_ws281x/archive/master.zip && unzip master.zip && cd rpi_ws281x-master && sudo scons && sudo pip install rpi_ws281x && sudo pip install flask && sudo apt-get install python3-numpy && sudo pip3 install adafruit-circuitpython-tsl2591 && sudo pip install git+https://github.com/LeoH1310/HeRo_KY-040.git && sudo apt-get install hostapd && sudo apt-get install dnsmasq && sudo systemctl unmask hostapd && sudo systemctl disable hostapd && sudo systemctl disable dnsmasq
+```
 ### Installation git
 ```
 sudo apt-get install git
@@ -31,6 +35,7 @@ sudo apt-get install python3-numpy
 ```
 sudo pip3 install adafruit-circuitpython-tsl2591
 ```
+Enable I2C using raspi-config
 ## Programstart (WIP)
 ```
 sudo python3 main.py 
@@ -58,7 +63,7 @@ sudo nano /etc/hostapd/hostapd.conf
 #2.4GHz setup wifi 80211 b,g,n
 interface=wlan0
 driver=nl80211
-ssid=HeRoTestHotspot
+ssid=HeRoClock
 hw_mode=g
 channel=8
 wmm_enabled=0
@@ -98,29 +103,4 @@ dhcp-range=10.0.0.50,10.0.0.150,12h
 Datei darf nur source-directory /etc/network/interfaces.d enthalten
 ```
 sudo nano /etc/network/interfaces
-```
-8. Service file erstellen
-```
-sudo nano /etc/systemd/system/autohotspot.service
-```
-9. Service konfigurieren
-```
-[Unit]
-Description=Automatically generates an internet Hotspot when a valid ssid is not in range
-After=multi-user.target
-[Service]
-Type=simple
-RemainAfterExit=yes
-ExecStart=/home/hero/autohotspot
-[Install]
-WantedBy=multi-user.target
-```
-10. Service aktivieren
-```
-sudo systemctl enable autohotspot.service
-```
-11. Testing
-Service starten und output lesen
-```
-sudo systemctl start autohotspot.service; sudo systemctl status autohotspot.service
 ```
