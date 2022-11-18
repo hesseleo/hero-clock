@@ -22,7 +22,7 @@ def connectNewWifi(str_SSID, str_Password):
     # DEBUG
     logging.debug("CONNECT WIFI: New Network set in wpa_supplicant")
 
-    # reconfigure wifi
+    # reboot system
     result = subprocess.run(["sudo", "reboot"], capture_output=True, text=True)
     if (result.stdout != ""): logging.debug("CONNECT WIFI:" + result.stdout)
     if (result.stderr != ""): logging.error("CONNECT WIFI:" + result.stderr)
