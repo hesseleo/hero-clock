@@ -216,10 +216,27 @@ def activateAutohotspotService():
         shutil.copy("autohotspot/autohotspot.service", PATH_AUTOHOTSPOT_SERVICE)
         # copy autohotspot script
         shutil.copy("autohotspot/autohotspot", "/usr/bin/autohotspot")
+        # make the script executable 
+        subprocess.run(["sudo", "chmod", "+x", "/usr/bin/autohotspot"])
         # disable service autostart
         subprocess.run(["sudo", "systemctl", "disable", "hostapd.service"])
         subprocess.run(["sudo", "systemctl", "disable", "dnsmasq.service"])
         subprocess.run(["sudo", "systemctl", "disable", "autohotspot.service"])
+
+PATH_AUTOSTART_SERVICE = "/etc/systemd/system/heroclockstartup.service"
+
+def activateAutostart():
+     # check if autostart service already exists
+    if (not os.path.isfile(PATH_AUTOSTART_SERVICE)):
+        # create autostarat service
+        shutil.copy("autostart/heroclockstartup.service", PATH_AUTOSTART_SERVICE)
+        # copy autohoautostarat script
+        shutil.copy("autostart/heroclockstartup", "/usr/bin/heroclockstartup")
+        # make the script executable 
+        subprocess.run(["sudo", "chmod", "+x", "/usr/bin/heroclockstartup"])
+        # enable service autostart
+        subprocess.run(["sudo", "systemctl", "disable", "heroclockstartup.service"])
+
 
 def runAutohotspotService():
     # start autohotspot service
@@ -257,8 +274,9 @@ def runAutohotspotService():
 timer_autohotspot = RepeatableTimer(10, runAutohotspotService)
 
 def startup():
-    # start autohotspot service
+    # install and activate autohotspot service
     activateAutohotspotService()
+    # init autostart on system boot
 
     # run autohotspot service
     runAutohotspotService()

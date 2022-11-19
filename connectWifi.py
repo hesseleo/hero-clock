@@ -1,4 +1,6 @@
-# test how to connect to new wifi b given SSID and password
+# Copyright (c) 2022 HeRo Developers
+# Author: Leonhard Hesse
+# Created: September 2022
 
 import logging
 import subprocess

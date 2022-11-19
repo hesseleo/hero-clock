@@ -1,0 +1,10 @@
+#!/bin/bash
+
+# Copyright (c) 2022 HeRo Developers
+# Author: Leonhard Hesse
+# Created: September 2022
+
+# script to start the HeRoClock on system boot
+
+sudo python3 /home/HeRoClock/main.py
+echo "HeRoClock started"
