@@ -235,7 +235,7 @@ def activateAutostart():
         # make the script executable 
         subprocess.run(["sudo", "chmod", "+x", "/usr/bin/heroclockstartup"])
         # enable service autostart
-        subprocess.run(["sudo", "systemctl", "disable", "heroclockstartup.service"])
+        subprocess.run(["sudo", "systemctl", "enable", "heroclockstartup.service"])
 
 
 def runAutohotspotService():
