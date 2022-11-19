@@ -152,7 +152,10 @@ def addWifi():
     # DEBUG
     print("CALL: connectNewWifi")
 
+    # add the new wifi ond reboot the system delayd 
+    # to give time for api response and setting the front led
     connectNewWifi(ssid, password)
+    wordClock.setWifiScreenFinished()
 
     # make a result to respond the api request
     result = {

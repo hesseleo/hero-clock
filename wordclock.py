@@ -522,6 +522,14 @@ class WordClock:
                     self.__timerWifiScreen = RepeatableTimer(0.65, self.updateWifiScreen)
                     self.__timerWifiScreen.start()
 
+    def setWifiScreenFinished(self):
+        # stop wifi screen
+        if (self.__timerWifiScreen is not NotImplemented): self.__timerWifiScreen.cancel()
+        # set front to complete wifi symbol
+        self.__curPixelMatrix = screenWifi.wifi3
+        self.updateFront()
+
+
 
     def power(self, part: str, powerOn: bool, storeState: bool = True):
         if (part == "FRONT"):
