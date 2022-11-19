@@ -1,5 +1,7 @@
 # WordClock_Test
 
+## Start HeRoClock on system boot
+Service is automatically installd on first use
 ## Vorbereitungen
 ### Raspberry
 ```
