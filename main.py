@@ -277,7 +277,7 @@ def startup():
     # install and activate autohotspot service
     activateAutohotspotService()
     # init autostart on system boot
-
+    activateAutostart()
     # run autohotspot service
     runAutohotspotService()
 
