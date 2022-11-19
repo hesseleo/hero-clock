@@ -25,7 +25,7 @@ def connectNewWifi(str_SSID, str_Password):
     logging.debug("CONNECT WIFI: New Network set in wpa_supplicant")
 
     # reboot system delayed by 2 seconds
-    result = subprocess.run("sleep 2 &&  sudo reboot", shell=True)
+    result = subprocess.Popen("sleep 2 &&  sudo reboot", shell=True)
 
 def setToDefault():
     # open wpa_supplicant config file
