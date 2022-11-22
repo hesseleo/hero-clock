@@ -546,8 +546,6 @@ class WordClock:
         self.__curPixelMatrix = screenWifi.wifi3
         self.updateFront()
 
-
-
     def power(self, part: str, powerOn: bool, storeState: bool = True):
         if (part == "FRONT"):
             self.__curFrontStatus = powerOn
@@ -607,6 +605,10 @@ class WordClock:
             self.power("BACK", value)
         elif (setting == "CustomItIs"):
             self.__customItIs = value
+
+            # DEBUG
+            print("costumItIs set to:", value)
+
             self.__saved_userConfig.set('CUSTOM', 'ItIs', str(self.__customItIs))
             self.updateTime()
         elif (setting == "CustomExact"):
