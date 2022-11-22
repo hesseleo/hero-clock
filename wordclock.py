@@ -592,9 +592,6 @@ class WordClock:
         else: return False
 
     def changeSettings(self, setting: str, value: bool):
-        # DEBUG
-        print("changeSettings called. Setting: " + setting + " value: " + str(value))
-
         if (setting == "SyncBright"):
             self.__saved_userConfig.set('SETTINGS', 'SyncBrightness', str(value))
             self.adjustBrightness(0, "FRONT")
@@ -608,10 +605,6 @@ class WordClock:
             self.power("BACK", value)
         elif (setting == "CustomItIs"):
             self.__customItIs = value
-
-            # DEBUG
-            print("costumItIs set to:", value)
-
             self.__saved_userConfig.set('CUSTOM', 'ItIs', str(self.__customItIs))
             self.updateTime()
         elif (setting == "CustomExact"):
