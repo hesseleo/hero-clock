@@ -87,6 +87,21 @@
          <input type="checkbox" id="syncColor" name="syncColor" checked>
       </div>
 
+      <div>
+         <label for="cb_isIs" style="margin-left: 30px; margin-right: 5px;">"ES IST":</label>
+         <input type="checkbox" id="cb_isIs" name="cb_isIs" checked>
+      </div>
+
+      <div>
+         <label for="cb_exact" style="margin-left: 30px; margin-right: 5px;">"GENAU":</label>
+         <input type="checkbox" id="cb_exact" name="cb_exact" checked>
+      </div>
+
+      <div>
+         <label for="cb_twenty" style="margin-left: 30px; margin-right: 5px;">"ZWANZIG VOR/NACH":</label>
+         <input type="checkbox" id="cb_twenty" name="cb_twenty" checked>
+      </div>
+
       <script>
 
          /* ***** current HeRoClock configuration
@@ -240,6 +255,42 @@
             sendData(data)
          }
 
+         var cb_itIs = document.getElementById("cb_itIs")
+         cb_itIs.onchange = function() {
+
+            data = { 
+               "setting" : "CustomItIs",
+               "value" : this.checked
+            }
+            let url = "http://heroclock:5000/setsettings";
+            openConnection(url)
+            sendData(data)
+         }
+
+         var cb_exact = document.getElementById("cb_exact")
+         cb_exact.onchange = function() {
+
+            data = { 
+               "setting" : "CustomExact",
+               "value" : this.checked
+            }
+            let url = "http://heroclock:5000/setsettings";
+            openConnection(url)
+            sendData(data)
+         }
+
+         var cb_twenty = document.getElementById("cb_twenty")
+         cb_twenty.onchange = function() {
+
+            data = { 
+               "setting" : "CustomTwenty",
+               "value" : this.checked
+            }
+            let url = "http://heroclock:5000/setsettings";
+            openConnection(url)
+            sendData(data)
+         }
+
          let xhr_post = new XMLHttpRequest();
 
          function openConnection(url){
@@ -250,7 +301,6 @@
          }
 
          function sendData(data){
-            console.log("SENDDATA")
             var dataStr = JSON.stringify(data);
             xhr_post.send(dataStr)
          }

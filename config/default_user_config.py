@@ -18,3 +18,7 @@ CONFIG_DEFAULT_LED_FRONT_COLOR = Color(0, 0, 0, 255) # warm white is default
 CONFIG_DEFAULT_LED_BACK_COLOR = Color(0, 0, 0, 255)  # warm white is default
 CONFIG_DEFAULT_LED_FRONT_STATUS = True  # switch front LED on and off
 CONFIG_DEFAULT_LED_BACK_STATUS = True   # switch back LED on and off
+# Front customization
+CONFIG_DEFAULT_CUSTOM_ITIS = True
+CONFIG_DEFAULT_CUSTOM_EXACT = True
+CONFIG_DEFAULT_CUSTOM_TWENTY = True

@@ -36,32 +36,6 @@ def roundTimeUpDown(x, base=5):
 def roundTimeUp(x, base=5):
     return base * int(math.ceil(x/base))
 
-def getMatrixFromTime(time) -> np.ndarray:
-    myHour = int(time.hour % 12)
-    myMinutes = int(roundTimeUp(time.minute) / 5)
-    minsExact = time.minute % 5
-    if (myMinutes >= 5):
-        myHour = (myHour + 1) % 12
-    if (myMinutes == 12):
-        myMinutes = 0
-
-    timeArray: np.ndarray
-
-    # special case "GENAU EIN UHR"
-    if (myHour == 1 and myMinutes == 0 and minsExact == 0):
-        timeArray = time2Word.m_combine(time2Word.oneOclockFull, time2Word.lst_timeMinutes[myMinutes], time2Word.exact)
-    # special case "EIN UHR"
-    elif (myHour == 1 and myMinutes == 0):
-        timeArray = time2Word.m_combine(time2Word.oneOclockFull, time2Word.lst_timeMinutes[myMinutes], time2Word.itIs)
-    # special case "GENAU"
-    elif (minsExact == 0):
-        timeArray = time2Word.m_combine(time2Word.lst_timeHours[myHour], time2Word.lst_timeMinutes[myMinutes], time2Word.exact)
-    # normal case
-    else: 
-        timeArray = time2Word.m_combine(time2Word.lst_timeHours[myHour], time2Word.lst_timeMinutes[myMinutes], time2Word.itIs) 
-
-    return timeArray
-
 class WordClock:
     def __init__(self) -> None:
         # Thread synchronization locks
@@ -74,7 +48,7 @@ class WordClock:
         self.__saved_userConfig = ConfigParser()
         self.__saved_userConfig.read(CONFIG_FILE_PATH)
         # when user config is empty load default values
-        if (not self.__saved_userConfig.has_section("SETTINGS")): self.restoreDefaultConfig()
+        if (not self.__saved_userConfig.has_section("SETTINGS")): self.__restoreDefaultConfig()
 
         # current wifi mode
         self.__curWifiMode = WifiMode.UNKNOWN
@@ -86,7 +60,7 @@ class WordClock:
         # LED matrix cache
         self.__curPixelMatrix = time2Word.default
         # LED current auto brightness value
-        self.__curAutoBrightness: int = self.__saved_userConfig.getint('FRONT', 'Brightness')
+        self.__curAutoBrightness: int = 0
 
         # LED current front status
         self.__curFrontStatus: bool = self.__saved_userConfig.getboolean('FRONT', 'Status')
@@ -101,6 +75,13 @@ class WordClock:
         # LED current back color
         self.__curBackColor:int = self.__saved_userConfig.getint('BACK', 'Color')
 
+        # LED front customization "ES IST"
+        self.__customItIs: bool = self.__saved_userConfig.getboolean('CUSTOM', 'ItIs')
+        # LED front customization "GENAU"
+        self.__customExact: bool = self.__saved_userConfig.getboolean('CUSTOM', 'Exact')
+        # LED front customization "ZWANZIG NACH" oder "ZEHN VOR"
+        self.__customTwenty: bool = self.__saved_userConfig.getboolean('CUSTOM', 'Twnty')
+
         # Create NeoPixel object with appropriate configuration
         self.__frontStrip = PixelStrip (   ledstrip_config.LED_FRONT_COUNT, ledstrip_config.LED_FRONT_PIN, ledstrip_config.LED_FREQ_HZ, 
                                             ledstrip_config.LED_DMA, ledstrip_config.LED_INVERT, self.__curFrontBrightness, 
@@ -113,7 +94,7 @@ class WordClock:
         self.__frontStrip.begin()
         self.__backStrip.begin()
 
-    def restoreDefaultConfig(self):
+    def __restoreDefaultConfig(self):
         self.__saved_userConfig.add_section("SETTINGS")
         self.__saved_userConfig.set('SETTINGS', 'SyncBrightness', str(default_user_config.CONFIG_DEFAULT_SYNC_BRIGHTNESS))
         self.__saved_userConfig.set('SETTINGS', 'SyncColor', str(default_user_config.CONFIG_DEFAULT_SYNC_COLOR))
@@ -132,16 +113,52 @@ class WordClock:
         self.__saved_userConfig.set('BACK', 'BrightOffset', str(default_user_config.CONFIG_DEFAULT_BACK_BRIGHTNESS_OFFSETT))
         self.__saved_userConfig.set('BACK', 'Color', str(default_user_config.CONFIG_DEFAULT_LED_BACK_COLOR))
 
+        self.__saved_userConfig.add_section("CUSTOM")
+        self.__saved_userConfig.set('CUSTOM', 'ItIs', str(default_user_config.CONFIG_DEFAULT_CUSTOM_ITIS))
+        self.__saved_userConfig.set('CUSTOM', 'Exact', str(default_user_config.CONFIG_DEFAULT_CUSTOM_EXACT))
+        self.__saved_userConfig.set('CUSTOM', 'Twenty', str(default_user_config.CONFIG_DEFAULT_CUSTOM_TWENTY))
+
         # update config file
-        self.updateConfigFile()
+        self.__updateConfigFile()
         
-    def updateConfigFile(self):
+    def __updateConfigFile(self):
         self.__lock_writeConfig.acquire()
 
         with open(CONFIG_FILE_PATH, 'w') as file:
             self.__saved_userConfig.write(file)
 
         self.__lock_writeConfig.release()
+
+    def __getMatrixFromTime(self, time) -> np.ndarray:
+        myHour = int(time.hour % 12)
+        myMinutes = int(roundTimeUp(time.minute) / 5)
+        minsExact = time.minute % 5
+        if (myMinutes >= 5): myHour = (myHour + 1) % 12
+        if (myMinutes == 12): myMinutes = 0
+
+        # set array for minutes
+        timeArrayMinutes: np.ndarray = time2Word.lst_timeMinutes[myMinutes]
+
+        # Front customication
+        # twenty past hour -> ten before half hour+
+        if (myMinutes == 4 and not self.__customTwenty): 
+            timeArrayMinutes = time2Word.tenBeforeHalfHour
+            myHour = (myHour + 1) % 12
+        # tewnty before hour -> ten past half hour+
+        if (myMinutes == 8 and not self.__customTwenty): 
+            timeArrayMinutes = time2Word.tenPastHalfHour
+        # addons "ES IST" and "GENAU"
+        timeArrayAddon: np.ndarray = time2Word.default
+        if (minsExact == 0 and self.__customExact): timeArrayAddon = time2Word.exact
+        elif (self.__customItIs): timeArrayAddon = time2Word.itIs
+
+        # set array for hour
+        timeArrayHour: np.ndarray = time2Word.default
+        # special case "EIN UHR"
+        if (myHour == 1 and myMinutes == 0): timeArrayHour = time2Word.oneOclockFull
+        else: timeArrayHour = time2Word.lst_timeHours[myHour]
+
+        return time2Word.m_combine(timeArrayHour, timeArrayMinutes, timeArrayAddon)
 
     def getCurrentConfig(self) -> OrderedDict:
 
@@ -165,8 +182,10 @@ class WordClock:
         dataDict["BackBrightOffset"] = str(self.__saved_userConfig.getint('BACK', 'BrightOffset') + 128)
         dataDict["BackColor"] = self.__getHexStringFromColor(self.__curBackColor)
         dataDict["BackColorW"] = str((self.__curBackColor >> 24 & 0xff) == 0xff)
-        
-        #dataList.append(dataDict)
+        # CUSTOM
+        dataDict['CustomItIs'] = str(self.__customItIs)
+        dataDict['CustomExact'] = str(self.__customExact)
+        dataDict['CustomTwenty'] = str(self.__customTwenty)
 
         return dataDict
 
@@ -178,9 +197,7 @@ class WordClock:
 
         if (self.__curFrontStatus and self.__curWifiMode is not WifiMode.UNKNOWN):
             ## convert pixel matrix to one dimentional array ##
-            # get number of rows
             rows = 10
-            # get number of columns
             columns = 11
 
             # create pixel array
@@ -242,7 +259,7 @@ class WordClock:
 
     def updateTime(self) -> None:
         if (self.__curWifiMode == WifiMode.CLIENT):
-            timeMatrix = getMatrixFromTime(datetime.datetime.now())
+            timeMatrix = self.__getMatrixFromTime(datetime.datetime.now())
             if (not np.array_equal(self.__curPixelMatrix, timeMatrix)):
                 self.__curPixelMatrix = timeMatrix
                 self.updateFront() 
@@ -305,7 +322,7 @@ class WordClock:
         self.updateBack()
 
         # update config file
-        self.updateConfigFile()
+        self.__updateConfigFile()
 
         # DEBUG
         # print("AutoBrightness: ", self.__curAutoBrightness)
@@ -403,7 +420,7 @@ class WordClock:
         self.updateBack()
 
         # update config file
-        self.updateConfigFile()
+        self.__updateConfigFile()
 
         self.__lock_brightness.release()
 
@@ -452,7 +469,7 @@ class WordClock:
                 self.updateBack()
 
         # update config file
-        if (storeColor): self.updateConfigFile()
+        if (storeColor): self.__updateConfigFile()
 
     def menuBlink(self, part: str, setting: str) -> None:
         self.__lock_brightness.acquire()
@@ -512,7 +529,7 @@ class WordClock:
                     self.__saved_userConfig.set('FRONT', 'Color', str(self.__curFrontColor))
                     self.__saved_userConfig.set('BACK', 'Color', str(self.__curBackColor))
                     # update config file
-                    self.updateConfigFile()
+                    self.__updateConfigFile()
                     # cleare front
                     self.clearFront()
                     # set wifi screen specific color
@@ -558,7 +575,7 @@ class WordClock:
 
         self.__userMenuManipulaterCallback()
         # update config file
-        if (storeState): self.updateConfigFile()
+        if (storeState): self.__updateConfigFile()
 
     def getCurPowerState(self, part: str) -> bool:
         if (part == "FRONT"): return self.__curFrontStatus
@@ -588,8 +605,21 @@ class WordClock:
             self.power("FRONT", value)
         elif (setting == "PowerBack"):
             self.power("BACK", value)
+        elif (setting == "CustomItIs"):
+            self.__customItIs = value
+            self.__saved_userConfig.set('CUSTOM', 'ItIs', str(self.__customItIs))
+            self.updateTime()
+        elif (setting == "CustomExact"):
+            self.__customExact = value 
+            self.__saved_userConfig.set('CUSTOM', 'Exact', str(self.__customExact))
+            self.updateTime()
+        elif (setting == "CustomTwenty"):
+            self.__customTwenty = value
+            self.__saved_userConfig.set('CUSTOM', 'Twenty', str(self.__customTwenty))
+            self.updateTime()
+
         # update config file
-        self.updateConfigFile()
+        self.__updateConfigFile()
 
     def powerWwChannel(self, part: str, powerOn: bool):
         if (part == "FRONT"):
