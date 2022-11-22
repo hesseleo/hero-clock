@@ -80,7 +80,7 @@ class WordClock:
         # LED front customization "GENAU"
         self.__customExact: bool = self.__saved_userConfig.getboolean('CUSTOM', 'Exact')
         # LED front customization "ZWANZIG NACH" oder "ZEHN VOR"
-        self.__customTwenty: bool = self.__saved_userConfig.getboolean('CUSTOM', 'Twnty')
+        self.__customTwenty: bool = self.__saved_userConfig.getboolean('CUSTOM', 'Twenty')
 
         # Create NeoPixel object with appropriate configuration
         self.__frontStrip = PixelStrip (   ledstrip_config.LED_FRONT_COUNT, ledstrip_config.LED_FRONT_PIN, ledstrip_config.LED_FREQ_HZ, 
