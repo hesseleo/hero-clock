@@ -363,9 +363,20 @@
             /* update control elements */
             // SETTINGS
             cb_syncBright.checked = bool_syncBright
-            cb_syncBright.onchange()
+            if (cb_syncBright.checked) {
+               sl_backBright.disabled = true
+            } else {
+               sl_backBright.disabled = false
+            }
+            
             cb_syncColor.checked = bool_syncColor
-            cb_syncColor.onchange()
+            if (cb_syncColor.checked) {
+               cpick_backColor.disabled = true
+               cb_backWhite.disabled = true
+            } else {
+               cpick_backColor.disabled = false
+               cb_backWhite.disabled = false
+            }
 
             // FRONT
             cb_frontStatus.checked = bool_frontStatus
