@@ -143,19 +143,6 @@
             sendData(data)
          }
 
-         var cb_autoBrightFront = document.getElementById("cbAutoBrightFront")
-         cb_autoBrightFront.onchange = function() {
-            data = { 
-               "setting" : "FrontAutoBright",
-               "value" : this.checked
-            }
-            let url = "http://heroclock:5000/setSettings";
-            openConnection(url)
-            sendData(data)
-            // update screen delayed
-            setTimeout(updateConfig, 100)
-         }
-
          var sl_frontBright = document.getElementById("bightnessSliderFront");
          var lb_frontBright = document.getElementById("valueBrightFront");
          lb_frontBright.innerHTML = sl_frontBright.value;
@@ -168,6 +155,23 @@
             let url = "http://heroclock:5000/setBrightness";
             openConnection(url)
             sendData(data)
+         }
+
+         var cb_autoBrightFront = document.getElementById("cbAutoBrightFront")
+         cb_autoBrightFront.onchange = function() {
+            data = { 
+               "setting" : "FrontAutoBright",
+               "value" : this.checked
+            }
+            let url = "http://heroclock:5000/setSettings";
+            openConnection(url)
+            sendData(data)
+            if (this.checked) {
+               sl_frontBright.setValue[-128,128]
+            }
+
+            // update screen delayed
+            //setTimeout(updateConfig, 100)
          }
 
          var cb_backStatus = document.getElementById("bcPower")
