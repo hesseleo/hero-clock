@@ -152,7 +152,8 @@
             let url = "http://heroclock:5000/setSettings";
             openConnection(url)
             sendData(data)
-            updateConfig()
+            // update screen delayed
+            setTimeout(updateConfig, 200)
          }
 
          var sl_frontBright = document.getElementById("bightnessSliderFront");
@@ -189,7 +190,8 @@
             let url = "http://heroclock:5000/setSettings";
             openConnection(url)
             sendData(data)
-            updateConfig()
+            // update screen delayed
+            setTimeout(updateConfig, 200)
          }
 
          var sl_backBright = document.getElementById("bightnessSliderBack");
