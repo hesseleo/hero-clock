@@ -270,8 +270,6 @@ class WordClock:
     def setBrightness(self, userInput, frontBack: str) -> None:
         self.__lock_brightness.acquire() 
 
-        userInput = self.__brightnessToRange(userInput)
-
         # auto brightness and sync on
         if (self.__saved_userConfig.getboolean('FRONT', 'ActiveAutoBright') and self.__saved_userConfig.getboolean('SETTINGS', 'SyncBrightness')):
             userBrightness = self.__curAutoBrightness + userInput
@@ -283,6 +281,7 @@ class WordClock:
         
         # no auto brightness and sync on
         elif (not self.__saved_userConfig.getboolean('FRONT', 'ActiveAutoBright') and self.__saved_userConfig.getboolean('SETTINGS', 'SyncBrightness')):
+            userInput = self.__brightnessToRange(userInput)
             self.__curFrontBrightness = userInput
             self.__curBackBrightness = userInput
             # set config
@@ -302,6 +301,7 @@ class WordClock:
                     print("UserOffsetFront set to: " + str(userInput))
 
                 else:
+                    userInput = self.__brightnessToRange(userInput)
                     self.__curFrontBrightness = userInput
                     self.__saved_userConfig.set('FRONT', 'Brightness', str(userInput))  
 
@@ -314,9 +314,10 @@ class WordClock:
                     self.__saved_userConfig.set('BACK', 'BrightOffset', str(userInput))
 
                     # DEBUG
-                    print("UserOffsetFront set to: " + str(userInput))
+                    print("UserOffsetBack set to: " + str(userInput))
 
                 else:
+                    userInput = self.__brightnessToRange(userInput)
                     self.__curBackBrightness = userInput
                     self.__saved_userConfig.set('BACK', 'Brightness', str(userInput))  
 
