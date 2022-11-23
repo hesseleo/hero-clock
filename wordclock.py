@@ -298,7 +298,7 @@ class WordClock:
                     self.__saved_userConfig.set('FRONT', 'BrightOffset', str(userInput))
 
                     # DEBUG
-                    print("UserOffsetFront set to: " + str(userInput))
+                    #print("UserOffsetFront set to: " + str(userInput))
 
                 else:
                     userInput = self.__brightnessToRange(userInput)
@@ -314,7 +314,7 @@ class WordClock:
                     self.__saved_userConfig.set('BACK', 'BrightOffset', str(userInput))
 
                     # DEBUG
-                    print("UserOffsetBack set to: " + str(userInput))
+                    #print("UserOffsetBack set to: " + str(userInput))
 
                 else:
                     userInput = self.__brightnessToRange(userInput)
