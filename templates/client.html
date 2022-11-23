@@ -167,7 +167,8 @@
             openConnection(url)
             sendData(data)
             if (this.checked) {
-               sl_frontBright.setValue[-128,128]
+               sl_frontBright.min = -128
+               sl_frontBright.max = 128
             }
 
             // update screen delayed
