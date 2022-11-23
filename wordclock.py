@@ -299,7 +299,7 @@ class WordClock:
                     self.__saved_userConfig.set('FRONT', 'BrightOffset', str(userInput))
 
                     # DEBUG
-                    # print("UserBrightnessFront: ", userBrightness)
+                    print("UserOffsetFront set to: " + str(userInput))
 
                 else:
                     self.__curFrontBrightness = userInput
@@ -308,11 +308,13 @@ class WordClock:
             # BACK
             else:
                 if (self.__saved_userConfig.getboolean('BACK', 'ActiveAutoBright')):
-                    # logic: 0 => -32; 128 =>0; 255 => 32
-                    inputScaled = round(((128 - userInput) * -1) / 4) 
-                    self.__saved_userConfig.set('BACK', 'BrightOffset', str(inputScaled))
-                    userBrightness = self.__curAutoBrightness + inputScaled
+                    userBrightness = self.__curAutoBrightness + userInput
                     self.__curBackBrightness = self.__brightnessToRange(userBrightness)
+                    # set config
+                    self.__saved_userConfig.set('BACK', 'BrightOffset', str(userInput))
+
+                    # DEBUG
+                    print("UserOffsetFront set to: " + str(userInput))
 
                 else:
                     self.__curBackBrightness = userInput
