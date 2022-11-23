@@ -58,6 +58,8 @@
       
       <div class="slidecontainer">
          <h3 style="color: aliceblue; margin-bottom: 10px;">Brightness</h3> 
+         <label for="cbAutoBrightFront" style="margin-left: 30px; margin-right: 5px;">Auto Brightness:</label>
+         <input type="checkbox" id="cbAutoBrightFront" name="cbAutoBrightFront" checked>
          <input type="range" min="0" max="255" value="128" class="slider" id="bightnessSliderFront">
          <p>Value: <span id="valueBrightFront"></span></p>
       </div>
@@ -72,6 +74,8 @@
 
       <div class="slidecontainer">
          <h3 style="color: aliceblue; margin-bottom: 10px;">Brightness</h3> 
+         <label for="cbAutoBrightBack" style="margin-left: 30px; margin-right: 5px;">Auto Brightness:</label>
+         <input type="checkbox" id="cbAutoBrightBack" name="cbAutoBrightBack" checked>
          <input type="range" min="0" max="255" value="128" class="slider" id="bightnessSliderBack" disabled>
          <p>Value: <span id="valueBrightBack"></span></p>
       </div>
@@ -139,6 +143,17 @@
             sendData(data)
          }
 
+         var cb_autoBrightFront = document.getElementById("cbAutoBrightFront")
+         cb_autoBrightFront.onchange = function() {
+            data = { 
+               "setting" : "FrontAutoBright",
+               "value" : this.checked
+            }
+            let url = "http://heroclock:5000/setSettings";
+            openConnection(url)
+            sendData(data)
+         }
+
          var sl_frontBright = document.getElementById("bightnessSliderFront");
          var lb_frontBright = document.getElementById("valueBrightFront");
          lb_frontBright.innerHTML = sl_frontBright.value;
@@ -157,6 +172,17 @@
          cb_backStatus.onchange = function() {
             data = { 
                "setting" : "PowerBack",
+               "value" : this.checked
+            }
+            let url = "http://heroclock:5000/setSettings";
+            openConnection(url)
+            sendData(data)
+         }
+
+         var cb_autoBrightBack = document.getElementById("cbAutoBrightBack")
+         cb_autoBrightBack.onchange = function() {
+            data = { 
+               "setting" : "BackAutoBright",
                "value" : this.checked
             }
             let url = "http://heroclock:5000/setSettings";
@@ -375,6 +401,7 @@
 
             // FRONT
             cb_frontStatus.checked = bool_frontStatus
+            cb_autoBrightFront.checked = bool_frontAutoBright
             cb_frontWhite.checked = bool_frontColorW
             cpick_frontColor.value = str_frontColor
             if (bool_frontAutoBright) {
@@ -386,6 +413,7 @@
 
             // BACK
             cb_backStatus.checked = bool_backStatus
+            cb_autoBrightBack.checked = bool_backAutoBright
             cb_backWhite.checked = bool_backColorW
             cpick_backColor.value = str_backColor
             if (bool_backAutoBright) {

@@ -603,6 +603,12 @@ class WordClock:
             self.power("FRONT", value)
         elif (setting == "PowerBack"):
             self.power("BACK", value)
+        elif (setting == "FrontAutoBright"):
+            self.__saved_userConfig.set('FRONT', 'ActiveAutoBright', str(value))
+            self.adjustBrightness(0, "FRONT")
+        elif (setting == "BackAutoBright"):
+            self.__saved_userConfig.set('BACK', 'ActiveAutoBright', str(value))
+            self.adjustBrightness(0, "BACK")
         elif (setting == "CustomItIs"):
             self.__customItIs = value
             self.__saved_userConfig.set('CUSTOM', 'ItIs', str(self.__customItIs))
