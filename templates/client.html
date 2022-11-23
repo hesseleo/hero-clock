@@ -166,15 +166,6 @@
             let url = "http://heroclock:5000/setSettings";
             openConnection(url)
             sendData(data)
-            if (this.checked) {
-               sl_frontBright.min = -100
-               sl_frontBright.max = 100
-               //lb_frontBright.innerHTML = sl_frontBright.value;
-            } else {
-               sl_frontBright.min = 0
-               sl_frontBright.max = 255
-            }
-
             // update screen delayed
             setTimeout(updateConfig, 100)
          }
@@ -190,19 +181,6 @@
             sendData(data)
          }
 
-         var cb_autoBrightBack = document.getElementById("cbAutoBrightBack")
-         cb_autoBrightBack.onchange = function() {
-            data = { 
-               "setting" : "BackAutoBright",
-               "value" : this.checked
-            }
-            let url = "http://heroclock:5000/setSettings";
-            openConnection(url)
-            sendData(data)
-            // update screen delayed
-            setTimeout(updateConfig, 100)
-         }
-
          var sl_backBright = document.getElementById("bightnessSliderBack");
          var lb_backBright = document.getElementById("valueBrightBack");
          lb_backBright.innerHTML = sl_backBright.value;
@@ -215,6 +193,19 @@
             let url = "http://heroclock:5000/setBrightness";
             openConnection(url)
             sendData(data)
+         }
+
+         var cb_autoBrightBack = document.getElementById("cbAutoBrightBack")
+         cb_autoBrightBack.onchange = function() {
+            data = { 
+               "setting" : "BackAutoBright",
+               "value" : this.checked
+            }
+            let url = "http://heroclock:5000/setSettings";
+            openConnection(url)
+            sendData(data)
+            // update screen delayed
+            setTimeout(updateConfig, 100)
          }
 
          var cpick_frontColor = document.getElementById("frontColor");
@@ -423,6 +414,14 @@
                sl_frontBright.value = int_frontBright
             }
             lb_frontBright.innerHTML = sl_frontBright.value
+            // change slider range
+            if (bool_frontAutoBright) {
+               sl_frontBright.min = -100
+               sl_frontBright.max = 100
+            } else {
+               sl_frontBright.min = 0
+               sl_frontBright.max = 255
+            }
 
             // BACK
             cb_backStatus.checked = bool_backStatus
@@ -435,6 +434,14 @@
                sl_backBright.value = int_backBright
             }
             lb_backBright.innerHTML = sl_backBright.value
+            // change slider range
+            if (bool_backAutoBright) {
+               sl_backBright.min = -100
+               sl_backBright.max = 100
+            } else {
+               sl_backBright.min = 0
+               sl_backBright.max = 255
+            }
 
             // Custom
             cb_itIs.checked = bool_customItIs
