@@ -42,7 +42,7 @@ class WordClock:
         self.__lock_brightness = Lock()
         self.__lock_updateFront = Lock()
         self.__lock_updateBack = Lock()
-        self.__lock_writeConfig = Lock()
+        self.__lock_AccessConfig = Lock()
 
         # read saved user configuration
         self.__saved_userConfig = ConfigParser()
@@ -122,12 +122,12 @@ class WordClock:
         self.__updateConfigFile()
         
     def __updateConfigFile(self):
-        self.__lock_writeConfig.acquire()
+        self.__lock_AccessConfig.acquire()
 
         with open(CONFIG_FILE_PATH, 'w') as file:
             self.__saved_userConfig.write(file)
 
-        self.__lock_writeConfig.release()
+        self.__lock_AccessConfig.release()
 
     def __getMatrixFromTime(self, time) -> np.ndarray:
         myHour = int(time.hour % 12)
@@ -162,7 +162,8 @@ class WordClock:
 
     def getCurrentConfig(self) -> OrderedDict:
 
-        #dataList: list = []
+        self.__lock_AccessConfig.acquire()
+
         dataDict: OrderedDict = OrderedDict()
 
         # SETTINGS
@@ -186,6 +187,8 @@ class WordClock:
         dataDict['CustomItIs'] = str(self.__customItIs)
         dataDict['CustomExact'] = str(self.__customExact)
         dataDict['CustomTwenty'] = str(self.__customTwenty)
+
+        self.__lock_AccessConfig.release()
 
         return dataDict
 
