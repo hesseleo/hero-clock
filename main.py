@@ -11,6 +11,7 @@ import threading
 import time
 
 from flask import Flask, abort, jsonify, render_template, request
+from waitress import serve
 from HeRo.KY040 import Encoder
 from rpi_ws281x import Color
 
@@ -275,7 +276,8 @@ def startup():
     # start auto brightness
     threading.Thread(target=lambda: lightSensor.run()).start()
     # start webserver
-    threading.Thread(target=lambda: app.run(host="0.0.0.0", port=5000, debug=False, use_reloader=False)).start()
+    serve(app, host="0.0.0.0", port=5000)
+    #threading.Thread(target=lambda: app.run(host="0.0.0.0", port=5000, debug=False, use_reloader=False)).start()
 
 # wordclock main program
 if __name__ == '__main__':
