@@ -275,7 +275,7 @@ def startup():
     # start auto brightness
     threading.Thread(target=lambda: lightSensor.run()).start()
     # start webserver
-    threading.Thread(target=lambda: app.run(host="0.0.0.0", port=5000, debug=True, use_reloader=False)).start()
+    threading.Thread(target=lambda: app.run(host="0.0.0.0", port=5000, debug=False, use_reloader=False)).start()
 
 # wordclock main program
 if __name__ == '__main__':
