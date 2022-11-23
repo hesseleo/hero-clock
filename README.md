@@ -28,6 +28,7 @@ wget https://github.com/jgarff/rpi_ws281x/archive/master.zip && unzip master.zip
 ### Bibliothek für Webserver
 ```
 sudo pip install flask
+sudo pip install waitress
 ```
 ### Bibliothek für n-Dimensinale Arrays
 ```
