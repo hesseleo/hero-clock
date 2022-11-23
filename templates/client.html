@@ -410,18 +410,14 @@
             cpick_frontColor.value = str_frontColor
             if (bool_frontAutoBright) {
                sl_frontBright.value = int_frontBrightOffset
-            } else {
-               sl_frontBright.value = int_frontBright
-            }
-            lb_frontBright.innerHTML = sl_frontBright.value
-            // change slider range
-            if (bool_frontAutoBright) {
                sl_frontBright.min = -100
                sl_frontBright.max = 100
             } else {
+               sl_frontBright.value = int_frontBright
                sl_frontBright.min = 0
                sl_frontBright.max = 255
             }
+            lb_frontBright.innerHTML = sl_frontBright.value
 
             // BACK
             cb_backStatus.checked = bool_backStatus
@@ -429,19 +425,15 @@
             cb_backWhite.checked = bool_backColorW
             cpick_backColor.value = str_backColor
             if (bool_backAutoBright) {
+               sl_backBright.min = -100
+               sl_backBright.max = 100
                sl_backBright.value = int_backBrightOffset
             } else {
                sl_backBright.value = int_backBright
-            }
-            lb_backBright.innerHTML = sl_backBright.value
-            // change slider range
-            if (bool_backAutoBright) {
-               sl_backBright.min = -100
-               sl_backBright.max = 100
-            } else {
                sl_backBright.min = 0
                sl_backBright.max = 255
             }
+            lb_backBright.innerHTML = sl_backBright.value
 
             // Custom
             cb_itIs.checked = bool_customItIs

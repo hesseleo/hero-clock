@@ -593,37 +593,57 @@ class WordClock:
 
     def changeSettings(self, setting: str, value: bool):
         if (setting == "SyncBright"):
+            # update config file
             self.__saved_userConfig.set('SETTINGS', 'SyncBrightness', str(value))
+            self.__updateConfigFile()
+            # update LEDs
             self.adjustBrightness(0, "FRONT")
             self.adjustBrightness(0, "BACK")
         elif (setting == "SyncColor"):
+            # update config file
             self.__saved_userConfig.set('SETTINGS', 'SyncColor', str(value))
+            self.__updateConfigFile()
+            # update LEDs
             self.setColor("FRONT", self.__curFrontColor, True)
         elif (setting == "PowerFront"):
+            # update LEDs
             self.power("FRONT", value)
         elif (setting == "PowerBack"):
+            # update LEDs
             self.power("BACK", value)
         elif (setting == "FrontAutoBright"):
+            # update config file
             self.__saved_userConfig.set('FRONT', 'ActiveAutoBright', str(value))
+            self.__updateConfigFile()
+            # update LEDs
             self.adjustBrightness(0, "FRONT")
         elif (setting == "BackAutoBright"):
+            # update config file
             self.__saved_userConfig.set('BACK', 'ActiveAutoBright', str(value))
+            self.__updateConfigFile()
+            # update LEDs
             self.adjustBrightness(0, "BACK")
         elif (setting == "CustomItIs"):
+            # update config file   
+            self.__saved_userConfig.set('CUSTOM', 'ItIs', str(value))
+            self.__updateConfigFile()
+            # update LEDs
             self.__customItIs = value
-            self.__saved_userConfig.set('CUSTOM', 'ItIs', str(self.__customItIs))
             self.updateTime()
         elif (setting == "CustomExact"):
+            # update config file
+            self.__saved_userConfig.set('CUSTOM', 'Exact', str(value))
+            self.__updateConfigFile()
+            # update LEDs
             self.__customExact = value 
-            self.__saved_userConfig.set('CUSTOM', 'Exact', str(self.__customExact))
             self.updateTime()
         elif (setting == "CustomTwenty"):
+            # update config file
+            self.__saved_userConfig.set('CUSTOM', 'Twenty', str(value))
+            self.__updateConfigFile()
+            # update LEDs
             self.__customTwenty = value
-            self.__saved_userConfig.set('CUSTOM', 'Twenty', str(self.__customTwenty))
             self.updateTime()
-
-        # update config file
-        self.__updateConfigFile()
 
     def powerWwChannel(self, part: str, powerOn: bool):
         if (part == "FRONT"):
