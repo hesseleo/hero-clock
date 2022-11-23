@@ -167,12 +167,16 @@
             openConnection(url)
             sendData(data)
             if (this.checked) {
-               sl_frontBright.min = -128
-               sl_frontBright.max = 128
+               sl_frontBright.min = -100
+               sl_frontBright.max = 100
+               //lb_frontBright.innerHTML = sl_frontBright.value;
+            } else {
+               sl_frontBright.min = 0
+               sl_frontBright.max = 255
             }
 
             // update screen delayed
-            //setTimeout(updateConfig, 100)
+            setTimeout(updateConfig, 100)
          }
 
          var cb_backStatus = document.getElementById("bcPower")

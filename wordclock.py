@@ -173,14 +173,14 @@ class WordClock:
         dataDict["FrontStatus"] = str(self.__curFrontStatus)
         dataDict["FrontAutoBright"] = str(self.__saved_userConfig.getboolean('FRONT', 'ActiveAutoBright'))
         dataDict["FrontBright"] = str(self.__curFrontBrightness)
-        dataDict["FrontBrightOffset"] = str(self.__saved_userConfig.getint('FRONT', 'BrightOffset') + 128)
+        dataDict["FrontBrightOffset"] = str(self.__saved_userConfig.getint('FRONT', 'BrightOffset'))
         dataDict["FrontColor"] = self.__getHexStringFromColor(self.__curFrontColor)
         dataDict["FrontColorW"] = str((self.__curFrontColor >> 24 & 0xff) == 0xff)
         # BACK
         dataDict["BackStatus"] = str(self.__curBackStatus)
         dataDict["BackAutoBright"] = str(self.__saved_userConfig.getboolean('BACK', 'ActiveAutoBright'))
         dataDict["BackBright"] = str(self.__curBackBrightness)
-        dataDict["BackBrightOffset"] = str(self.__saved_userConfig.getint('BACK', 'BrightOffset') + 128)
+        dataDict["BackBrightOffset"] = str(self.__saved_userConfig.getint('BACK', 'BrightOffset'))
         dataDict["BackColor"] = self.__getHexStringFromColor(self.__curBackColor)
         dataDict["BackColorW"] = str((self.__curBackColor >> 24 & 0xff) == 0xff)
         # CUSTOM
@@ -274,14 +274,12 @@ class WordClock:
 
         # auto brightness and sync on
         if (self.__saved_userConfig.getboolean('FRONT', 'ActiveAutoBright') and self.__saved_userConfig.getboolean('SETTINGS', 'SyncBrightness')):
-            # logic: 0 => -128; 128 =>0; 255 => 127
-            inputScaled = round(((128 - userInput) * -1) / 4) 
-            userBrightness = self.__curAutoBrightness + inputScaled
+            userBrightness = self.__curAutoBrightness + userInput
             self.__curFrontBrightness = self.__brightnessToRange(userBrightness)
             self.__curBackBrightness = self.__brightnessToRange(userBrightness)
             # set config
-            self.__saved_userConfig.set('FRONT', 'BrightOffset', str(inputScaled))
-            self.__saved_userConfig.set('BACK', 'BrightOffset', str(inputScaled))
+            self.__saved_userConfig.set('FRONT', 'BrightOffset', str(userInput))
+            self.__saved_userConfig.set('BACK', 'BrightOffset', str(userInput))
         
         # no auto brightness and sync on
         elif (not self.__saved_userConfig.getboolean('FRONT', 'ActiveAutoBright') and self.__saved_userConfig.getboolean('SETTINGS', 'SyncBrightness')):
@@ -295,11 +293,10 @@ class WordClock:
         elif (not self.__saved_userConfig.getboolean('SETTINGS', 'SyncBrightness')):
             if (frontBack == "FRONT"): 
                 if (self.__saved_userConfig.getboolean('FRONT', 'ActiveAutoBright')):
-                    # logic: 0 => -128; 128 =>0; 255 => 127
-                    inputScaled = round(((128 - userInput) * -1) / 4) 
-                    self.__saved_userConfig.set('FRONT', 'BrightOffset', str(inputScaled))
-                    userBrightness = self.__curAutoBrightness + inputScaled
+                    userBrightness = self.__curAutoBrightness + userInput
                     self.__curFrontBrightness = self.__brightnessToRange(userBrightness)
+                    # set config
+                    self.__saved_userConfig.set('FRONT', 'BrightOffset', str(userInput))
 
                     # DEBUG
                     # print("UserBrightnessFront: ", userBrightness)
