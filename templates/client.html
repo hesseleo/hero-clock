@@ -134,7 +134,7 @@
                "setting" : "PowerFront",
                "value" : this.checked
             }
-            let url = "http://heroclock:5000/setsettings";
+            let url = "http://heroclock:5000/setSettings";
             openConnection(url)
             sendData(data)
          }
@@ -148,7 +148,7 @@
                "part"   : "FRONT",
                "bright" : this.value
             }
-            let url = "http://heroclock:5000/setbrightness";
+            let url = "http://heroclock:5000/setBrightness";
             openConnection(url)
             sendData(data)
          }
@@ -159,7 +159,7 @@
                "setting" : "PowerBack",
                "value" : this.checked
             }
-            let url = "http://heroclock:5000/setsettings";
+            let url = "http://heroclock:5000/setSettings";
             openConnection(url)
             sendData(data)
          }
@@ -173,7 +173,7 @@
                "part"   : "BACK",
                "bright" : this.value
             }
-            let url = "http://heroclock:5000/setbrightness";
+            let url = "http://heroclock:5000/setBrightness";
             openConnection(url)
             sendData(data)
          }
@@ -181,8 +181,11 @@
          var cpick_frontColor = document.getElementById("frontColor");
          cpick_frontColor.addEventListener("input", updateFrontColor, false);
          function updateFrontColor(event) {         
-            data = {"fc": event.target.value}
-            let url = "http://heroclock:5000/setfrontcolor";
+            data = {
+               "part"   : "FRONT",
+               "color"  : event.target.value
+            }
+            let url = "http://heroclock:5000/setColor";
             openConnection(url)
             sendData(data)
          }
@@ -193,7 +196,7 @@
                "part" : "FRONT",
                "value" : this.checked
             }
-            let url = "http://heroclock:5000/setwwchannel";
+            let url = "http://heroclock:5000/setWwChannel";
             openConnection(url)
             sendData(data)
          }
@@ -201,8 +204,11 @@
          var cpick_backColor = document.getElementById("backColor");
          cpick_backColor.addEventListener("input", updateBackColor, false);
          function updateBackColor(event) {
-            data = {"bc": event.target.value}
-            let url = "http://heroclock:5000/setbackcolor";
+            data = {
+               "part"   : "BACK",
+               "color"  : event.target.value
+            }
+            let url = "http://heroclock:5000/setColor";
             openConnection(url)
             sendData(data)
          }
@@ -213,7 +219,7 @@
                "part" : "BACK",
                "value" : this.checked
             }
-            let url = "http://heroclock:5000/setwwchannel";
+            let url = "http://heroclock:5000/setWwChannel";
             openConnection(url)
             sendData(data)
          }
@@ -230,7 +236,7 @@
                "setting" : "SyncBright",
                "value" : this.checked
             }
-            let url = "http://heroclock:5000/setsettings";
+            let url = "http://heroclock:5000/setSettings";
             openConnection(url)
             sendData(data)
          }
@@ -250,7 +256,7 @@
                "setting" : "SyncColor",
                "value" : this.checked
             }
-            let url = "http://heroclock:5000/setsettings";
+            let url = "http://heroclock:5000/setSettings";
             openConnection(url)
             sendData(data)
          }
@@ -262,7 +268,7 @@
                "setting" : "CustomItIs",
                "value" : this.checked
             }
-            let url = "http://heroclock:5000/setsettings";
+            let url = "http://heroclock:5000/setSettings";
             openConnection(url)
             sendData(data)
          }
@@ -274,7 +280,7 @@
                "setting" : "CustomExact",
                "value" : this.checked
             }
-            let url = "http://heroclock:5000/setsettings";
+            let url = "http://heroclock:5000/setSettings";
             openConnection(url)
             sendData(data)
          }
@@ -286,7 +292,7 @@
                "setting" : "CustomTwenty",
                "value" : this.checked
             }
-            let url = "http://heroclock:5000/setsettings";
+            let url = "http://heroclock:5000/setSettings";
             openConnection(url)
             sendData(data)
          }
@@ -323,22 +329,6 @@
          }
 
          function updateControlElements(curConfigList){
-            // DEBUG
-            console.log("SyncBright: " + curConfigList["SyncBright"])
-            console.log("SyncColor: " + curConfigList["SyncColor"])
-            console.log("FrontStatus: " + curConfigList["FrontStatus"])
-            console.log("FrontAutoBright: " + curConfigList["FrontAutoBright"])
-            console.log("FrontBright: " + curConfigList["FrontBright"])
-            console.log("FrontBrightOffset: " + curConfigList["FrontBrightOffset"])
-            console.log("FrontColor: " + curConfigList["FrontColor"])
-            console.log("FrontColorW: " + curConfigList["FrontColorW"])
-            console.log("BackStatus: " + curConfigList["BackStatus"])
-            console.log("BackAutoBright: " + curConfigList["BackAutoBright"])
-            console.log("BackBright: " + curConfigList["BackBright"])
-            console.log("BackBrightOffset: " + curConfigList["BackBrightOffset"])
-            console.log("BackColor: " + curConfigList["BackColor"])
-            console.log("BackColorW: " + curConfigList["BackColorW"])
-
             /* parse values from list */
             // SETTINGS
             var bool_syncBright = (curConfigList["SyncBright"] === "True")
@@ -359,6 +349,11 @@
             var int_backBrightOffset = parseInt(curConfigList["BackBrightOffset"])
             var str_backColor = curConfigList["BackColor"]
             var bool_backColorW = (curConfigList["BackColorW"] === "True")
+
+            // CUSTOM
+            var bool_customItIs = (curConfigList["CustomItIs"] === "True")
+            var bool_customExact = (curConfigList["CustomExact"] === "True")
+            var bool_customTwenty = (curConfigList["CustomTwenty"] === "True")
 
             /* update control elements */
             // SETTINGS
@@ -399,6 +394,11 @@
                sl_backBright.value = int_backBright
             }
             lb_backBright.innerHTML = sl_backBright.value
+
+            // Custom
+            cb_itIs.checked = bool_customItIs
+            cb_exact.checked = bool_customExact
+            cb_twenty = bool_customTwenty
          }
 
       </script>

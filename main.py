@@ -43,13 +43,12 @@ def render_mainPage():
     curWifiMode = wordClock.getWifiMode()
     if (curWifiMode == WifiMode.CLIENT):
         return render_template('client.html')
-        #return render_template('accesspoint.html')
     elif (curWifiMode == WifiMode.ACCESS_POINT):
         return render_template('accesspoint.html')
     else:
         return render_template('error.html')
 
-@app.route('/setsettings', methods=['POST'])
+@app.route('/setSettings', methods=['POST'])
 def setSettings():
     if not request.json:
         abort(400)
@@ -66,7 +65,7 @@ def setSettings():
     }
     return jsonify({'result': result}), 201 
 
-@app.route('/setbrightness', methods=['POST'])
+@app.route('/setBrightness', methods=['POST'])
 def setBrightness():
     if not request.json:
         abort(400)
@@ -74,10 +73,7 @@ def setBrightness():
     part = str(request.json['part'])
     brightness = int(request.json['bright'])
 
-    if (part == "FRONT"):
-        wordClock.setBrightness(brightness, "FRONT")
-    elif (part == "BACK"):
-        wordClock.setBrightness(brightness, "BACK")
+    wordClock.setBrightness(brightness, part)
 
     # make a result to respond the api request
     result = {
@@ -86,7 +82,7 @@ def setBrightness():
     }
     return jsonify({'result': result}), 201 
 
-@app.route('/setwwchannel', methods=['POST'])
+@app.route('/setWwChannel', methods=['POST'])
 def setWwChannel():
     if not request.json:
         abort(400)
@@ -103,37 +99,23 @@ def setWwChannel():
     }
     return jsonify({'result': result}), 201 
 
-@app.route('/setfrontcolor', methods=['POST'])
+@app.route('/setColor', methods=['POST'])
 def setFrontColor():
     if not request.json:
         abort(400)
 
-    fcStr = request.json['fc']
-    fcInts = tuple(int((fcStr.lstrip('#'))[i:i+2], 16) for i in (0, 2, 4))
+    part = str(request.json['part'])
+    colorStr = str(request.json['color'])
+
+    fcInts = tuple(int((colorStr.lstrip('#'))[i:i+2], 16) for i in (0, 2, 4))
     frontColor = Color(fcInts[0], fcInts[1], fcInts[2], 0)
 
-    wordClock.setColor("FRONT", frontColor, True)
+    wordClock.setColor(part, frontColor, True)
 
     # make a result to respond the api request
     result = {
-        'fc': request.json['fc']
-    }
-    return jsonify({'result': result}), 201 
-
-@app.route('/setbackcolor', methods=['POST'])
-def setBackColor():
-    if not request.json:
-        abort(400)
-
-    bcStr = request.json['bc']
-    bcInts = tuple(int((bcStr.lstrip('#'))[i:i+2], 16) for i in (0, 2, 4))
-    backColor = Color(bcInts[0], bcInts[1], bcInts[2], 0)
-
-    wordClock.setColor("BACK", backColor, True)
-
-    # make a result to respond the api request
-    result = {
-        'bc': request.json['bc']
+        'part': request.json['part'],
+        'color': request.json['color']
     }
     return jsonify({'result': result}), 201 
 
@@ -148,9 +130,6 @@ def addWifi():
 
     ssid = str(request.json['ssid'])
     password = str(request.json['password'])
-
-    # DEBUG
-    print("CALL: connectNewWifi")
 
     # add the new wifi ond reboot the system delayd 
     # to give time for api response and setting the front led
@@ -284,26 +263,30 @@ def startup():
     # run autohotspot service
     runAutohotspotService()
 
+    # update front and back here to pretend faster startup
+    wordClock.updateTime()
+    wordClock.updateBack()
+
+    # start timer for autohotspot
+    timer_autohotspot.start()
+    # create and start timer for update led matrix within fix interval
+    timer_updateClock = RepeatableTimer(wordclock_config.UPDATE_INTERVAL_S, wordClock.updateTime)
+    timer_updateClock.start()
+    # start auto brightness
+    threading.Thread(target=lambda: lightSensor.run()).start()
+    # start webserver
+    threading.Thread(target=lambda: app.run(host="0.0.0.0", port=5000, debug=True, use_reloader=False)).start()
+
 # wordclock main program
 if __name__ == '__main__':
     # log application start
-    logging.info("APPLICATION: START")
+    logging.info("HEROCKLOCK APPLICATION: STARTUP")
 
     # runs startup procedure
     startup()
 
-    # start timer for autohotspot
-    timer_autohotspot.start()
-
-    # start webserver
-    threading.Thread(target=lambda: app.run(host="0.0.0.0", port=5000, debug=True, use_reloader=False)).start()
-
-    # create and start timer for update led matrix within fix interval
-    timer_updateClock = RepeatableTimer(wordclock_config.UPDATE_INTERVAL_S, wordClock.updateTime)
-    timer_updateClock.start()
-
-    # start auto brightness
-    threading.Thread(target=lambda: lightSensor.run()).start()
+    # log application start
+    logging.info("HEROCKLOCK APPLICATION: RUNNING")
 
     # print "menu"
     print('Press Ctrl-C to quit.')
@@ -312,9 +295,6 @@ if __name__ == '__main__':
     print('Set BackColor: bc 255-128-0-0')
     print('Get Bightness: gb')
     print('Connect Wifi: cw')
-
-    # TESTING
-    wordClock.updateBack()
 
     # run forever
     while True:
