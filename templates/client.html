@@ -135,7 +135,7 @@
          var cb_frontStatus = document.getElementById("fcPower")
          cb_frontStatus.onchange = function() {
             data = { 
-               "setting" : "PowerFront",
+               "setting" : "FrontStatus",
                "value" : this.checked
             }
             let url = "http://heroclock:5000/setSettings";
@@ -173,7 +173,7 @@
          var cb_backStatus = document.getElementById("bcPower")
          cb_backStatus.onchange = function() {
             data = { 
-               "setting" : "PowerBack",
+               "setting" : "BackStatus",
                "value" : this.checked
             }
             let url = "http://heroclock:5000/setSettings";
@@ -223,10 +223,10 @@
          var cb_frontWhite= document.getElementById("fcWarmWhite")
          cb_frontWhite.onchange = function() {
             data = { 
-               "part" : "FRONT",
+               "setting" : "FrontColorW",
                "value" : this.checked
             }
-            let url = "http://heroclock:5000/setWwChannel";
+            let url = "http://heroclock:5000/setSetting";
             openConnection(url)
             sendData(data)
          }
@@ -246,10 +246,10 @@
          var cb_backWhite = document.getElementById("bcWarmWhite")
          cb_backWhite.onchange = function() {
             data = { 
-               "part" : "BACK",
+               "setting" : "BackColorW",
                "value" : this.checked
             }
-            let url = "http://heroclock:5000/setWwChannel";
+            let url = "http://heroclock:5000/setSettings";
             openConnection(url)
             sendData(data)
          }
@@ -345,7 +345,7 @@
          function updateConfig(){
             let xhr_get = new XMLHttpRequest();
             xhr_get.withCredentials = true;
-            let url = "http://heroclock:5000//getCurConfig";
+            let url = "http://heroclock:5000/getCurConfig";
             xhr_get.open("GET", url);
             xhr_get.setRequestHeader("Content-Type", "application/json");
             xhr_get.send( null );

@@ -608,10 +608,10 @@ class WordClock:
             self.__updateConfigFile()
             # update LEDs
             self.setColor("FRONT", self.__curFrontColor, True)
-        elif (setting == "PowerFront"):
+        elif (setting == "FrontStatus"):
             # update LEDs
             self.power("FRONT", value)
-        elif (setting == "PowerBack"):
+        elif (setting == "BackStatus"):
             # update LEDs
             self.power("BACK", value)
         elif (setting == "FrontAutoBright"):
@@ -620,12 +620,28 @@ class WordClock:
             self.__updateConfigFile()
             # update LEDs
             self.adjustBrightness(0, "FRONT")
+        elif (setting == "FrontColorW"):
+            if (value): 
+                newColor = self.__curFrontColor 
+                newColor |= (0xff << 24)
+            else: 
+                newColor = self.__curFrontColor
+                newColor &= ~(0xff << 24)
+            self.setColor("FRONT", newColor, False)
         elif (setting == "BackAutoBright"):
             # update config file
             self.__saved_userConfig.set('BACK', 'ActiveAutoBright', str(value))
             self.__updateConfigFile()
             # update LEDs
             self.adjustBrightness(0, "BACK")
+        elif (setting == "BackColorW"):
+            if (value): 
+                newColor = self.__curBackColor 
+                newColor |= (0xff << 24)
+            else: 
+                newColor = self.__curBackColor 
+                newColor &= ~(0xff << 24)
+            self.setColor("BACK", newColor, False)
         elif (setting == "CustomItIs"):
             # update config file   
             self.__saved_userConfig.set('CUSTOM', 'ItIs', str(value))
@@ -647,29 +663,6 @@ class WordClock:
             # update LEDs
             self.__customTwenty = value
             self.updateTime()
-
-    def powerWwChannel(self, part: str, powerOn: bool):
-        if (part == "FRONT"):
-            if (powerOn): 
-                newColor = self.__curFrontColor 
-                # print("Color Front: ", newColor)
-                newColor |= (0xff << 24)
-                # print("Color Front: ", newColor)
-            else: 
-                newColor = self.__curFrontColor
-                # print("Color Front: ", newColor) 
-                newColor &= ~(0xff << 24)
-                # print("Color Front: ", newColor)
-            self.setColor("FRONT", newColor, False)
-        elif (part == "BACK"):
-            if (powerOn): 
-                newColor = self.__curBackColor 
-                newColor |= (0xff << 24)
-            else: 
-                newColor = self.__curBackColor 
-                newColor &= ~(0xff << 24)
-            self.setColor("BACK", newColor, False)
-
 
     # HELPER
 

@@ -78,25 +78,8 @@ def setBrightness():
 
     # make a result to respond the api request
     result = {
-        'part': request.json['bright'],
-        'bright': request.json['bright']
-    }
-    return jsonify({'result': result}), 201 
-
-@app.route('/setWwChannel', methods=['POST'])
-def setWwChannel():
-    if not request.json:
-        abort(400)
-
-    part = str(request.json['part'])
-    value = bool(request.json['value'])
-
-    wordClock.powerWwChannel(part, value)
-
-    # make a result to respond the api request
-    result = {
         'part': request.json['part'],
-        'value': request.json['value']
+        'bright': request.json['bright']
     }
     return jsonify({'result': result}), 201 
 
