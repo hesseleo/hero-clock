@@ -31,7 +31,7 @@ class AlarmSleepWake():
             if(time.__eq__(currentTime_Bmin, self.__wakeTime_Bmin)):
                 # time to wakeup HeRoClock!
                 if(not self.__alarmAlreadyExecuted):
-                    self.__heroClock.wakeupClock()
+                    self.__heroClock.power(self.__consideredParts, True)
                     self.__alarmAlreadyExecuted = True
 
             # check if current time is sleep time
