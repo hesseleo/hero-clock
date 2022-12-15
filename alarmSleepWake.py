@@ -59,8 +59,9 @@ class AlarmSleepWake():
     def cancelAlarm(self):
         # disable alarm and remove timer
         self.__alarmIsUsed = False
-        self.__alarmTimer.cancel()
-        self.__alarmTimer = NotImplemented
+        if(self.__alarmTimer != NotImplemented):
+            self.__alarmTimer.cancel()
+            self.__alarmTimer = NotImplemented
         # save alarm remanent
         self.__heroClock.saveAlarmTime(self.__alarmIsUsed)
 
