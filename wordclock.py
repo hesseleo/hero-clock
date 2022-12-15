@@ -102,7 +102,8 @@ class WordClock:
         if(self.__saved_userConfig.getboolean('ALARM', 'Status')):
             wakeTime: dTime = dTime(hour = self.__saved_userConfig.getint('ALARM', 'WakeHour'), minute = self.__saved_userConfig.getint('ALARM', 'WakeMin'))
             sleepTime: dTime = dTime(hour = self.__saved_userConfig.getint('ALARM', 'SleepHour'), minute = self.__saved_userConfig.getint('ALARM', 'SleepMin'))
-
+            parts: str = self.__saved_userConfig.get('ALARM', 'Parts')
+            self.alarmSleepWake.setAlarm(wakeTime, sleepTime, parts)
 
     def __restoreDefaultConfig(self):
         self.__saved_userConfig.add_section("SETTINGS")
