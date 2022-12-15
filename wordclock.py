@@ -39,7 +39,7 @@ def roundTimeUp(x, base=5):
 
 class WordClock:
     def __init__(self) -> None:
-        # Thread synchronization locks
+        # create thread synchronization locks
         self.__lock_brightness = Lock()
         self.__lock_updateFront = Lock()
         self.__lock_updateBack = Lock()
@@ -98,17 +98,11 @@ class WordClock:
         # create sleep wakeup alarm
         self.alarmSleepWake: AlarmSleepWake = AlarmSleepWake(self)
 
-        # Load saved alarm if enabled
+        # load saved alarm if enabled
         if(self.__saved_userConfig.getboolean('ALARM', 'Status')):
             wakeTime: dTime = dTime(hour = self.__saved_userConfig.getint('ALARM', 'WakeHour'), minute = self.__saved_userConfig.getint('ALARM', 'WakeMin'))
             sleepTime: dTime = dTime(hour = self.__saved_userConfig.getint('ALARM', 'SleepHour'), minute = self.__saved_userConfig.getint('ALARM', 'SleepMin'))
 
-        # TESTING ALARM FEATURE
-        # create new alarm
-        # set sleeptime to two min in the future
-        # set wake time to four min in the future
-        currentTime = datetime.now()
-        self.alarmSleepWake.setAlarm((currentTime + timedelta(minutes=4)).time(), (currentTime + timedelta(minutes=2)).time(), "BACK")
 
     def __restoreDefaultConfig(self):
         self.__saved_userConfig.add_section("SETTINGS")
