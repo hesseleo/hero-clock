@@ -55,12 +55,16 @@ class AlarmSleepWake():
         # init and start new alarm timer. running once a second
         self.__alarmTimer = RepeatableTimer(1, self.__checkForAlarm)
         self.__alarmTimer.start()
+        # save alarm remanent
+        self.__heroClock.saveAlarmTime(self.__alarmIsUsed, self.__wakeTime_Bmin, self.__sleepTime_Bmin, self.__consideredParts)
 
     def cancelAlarm(self):
         # disable alarm and remove timer
         self.__alarmIsUsed = False
         self.__alarmTimer.cancel()
         self.__alarmTimer = NotImplemented
+        # save alarm remanent
+        self.__heroClock.saveAlarmTime(self.__alarmIsUsed)
 
 
 

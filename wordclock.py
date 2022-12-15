@@ -3,7 +3,6 @@
 # Created: September 2022
 
 from collections import OrderedDict
-import datetime
 import logging
 import math
 import os
@@ -15,7 +14,9 @@ from typing import Callable
 
 import numpy as np
 from rpi_ws281x import Color, PixelStrip
+from datetime import datetime, timedelta, time as dTime
 
+from alarmSleepWake import AlarmSleepWake
 import config.default_user_config as default_user_config
 import config.ledstrip_config as ledstrip_config
 import screenWifi
@@ -94,6 +95,21 @@ class WordClock:
         self.__frontStrip.begin()
         self.__backStrip.begin()
 
+        # create sleep wakeup alarm
+        self.__alarmSleepWake: AlarmSleepWake = AlarmSleepWake(self)
+
+        # Load saved alarm if enabled
+        if(self.__saved_userConfig.getboolean('ALARM', 'Status')):
+            wakeTime: dTime = dTime(hour = self.__saved_userConfig.getint('ALARM', 'WakeHour'), minute = self.__saved_userConfig.getint('ALARM', 'WakeMin'))
+            sleepTime: dTime = dTime(hour = self.__saved_userConfig.getint('ALARM', 'SleepHour'), minute = self.__saved_userConfig.getint('ALARM', 'SleepMin'))
+
+        # TESTING ALARM FEATURE
+        # create new alarm
+        # set sleeptime to two min in the future
+        # set wake time to four min in the future
+        currentTime = datetime.now()
+        self.__alarmSleepWake.setAlarm((currentTime + timedelta(minutes=4)).time(), (currentTime + timedelta(minutes=2)).time(), "BACK")
+
     def __restoreDefaultConfig(self):
         self.__saved_userConfig.add_section("SETTINGS")
         self.__saved_userConfig.set('SETTINGS', 'SyncBrightness', str(default_user_config.CONFIG_DEFAULT_SYNC_BRIGHTNESS))
@@ -112,6 +128,14 @@ class WordClock:
         self.__saved_userConfig.set('BACK', 'Brightness', str(default_user_config.CONFIG_DEFAULT_LED_BRIGHTNESS))
         self.__saved_userConfig.set('BACK', 'BrightOffset', str(default_user_config.CONFIG_DEFAULT_BACK_BRIGHTNESS_OFFSETT))
         self.__saved_userConfig.set('BACK', 'Color', str(default_user_config.CONFIG_DEFAULT_LED_BACK_COLOR))
+
+        self.__saved_userConfig.add_section("ALARM")
+        self.__saved_userConfig.set('ALARM', 'Status', str(default_user_config.CONFIG_DEFAULT_ALARM_STATUS))
+        self.__saved_userConfig.set('ALARM', 'Parts', str(default_user_config.CONFIG_DEFAULT_ALARM_PARTS))
+        self.__saved_userConfig.set('ALARM', 'WakeHour', str(default_user_config.CONFIG_DEFAULT_ALARM_WAKE_HOUR))
+        self.__saved_userConfig.set('ALARM', 'WakeMin', str(default_user_config.CONFIG_DEFAULT_ALARM_WAKE_MINUTE))
+        self.__saved_userConfig.set('ALARM', 'SleepHour', str(default_user_config.CONFIG_DEFAULT_ALARM_SLEEP_HOUR))
+        self.__saved_userConfig.set('ALARM', 'SleepMin', str(default_user_config.CONFIG_DEFAULT_ALARM_SLEEP_MINUTE))
 
         self.__saved_userConfig.add_section("CUSTOM")
         self.__saved_userConfig.set('CUSTOM', 'ItIs', str(default_user_config.CONFIG_DEFAULT_CUSTOM_ITIS))
@@ -262,7 +286,7 @@ class WordClock:
 
     def updateTime(self) -> None:
         if (self.__curWifiMode == WifiMode.CLIENT):
-            timeMatrix = self.__getMatrixFromTime(datetime.datetime.now())
+            timeMatrix = self.__getMatrixFromTime(datetime.now())
             if (not np.array_equal(self.__curPixelMatrix, timeMatrix)):
                 self.__curPixelMatrix = timeMatrix
                 self.updateFront() 
@@ -663,6 +687,18 @@ class WordClock:
             # update LEDs
             self.__customTwenty = value
             self.updateTime()
+
+    def saveAlarmTime(self, status: bool, wakeTime: dTime = NotImplemented, sleepTime: dTime = NotImplemented, consideredParts: str = NotImplemented):
+        self.__saved_userConfig.set('ALARM', 'Status', str(status))
+        if(consideredParts != NotImplemented):
+            self.__saved_userConfig.set('ALARM', 'Parts', consideredParts)
+        if(wakeTime != NotImplemented):   
+            self.__saved_userConfig.set('ALARM', 'WakeHour', str(wakeTime.hour))
+            self.__saved_userConfig.set('ALARM', 'WakeMin', str(wakeTime.minute))
+        if(sleepTime != NotImplemented): 
+            self.__saved_userConfig.set('ALARM', 'SleepHour', str(sleepTime.hour))
+            self.__saved_userConfig.set('ALARM', 'SleepMin', str(sleepTime.minute))
+        self.__updateConfigFile()
 
     # HELPER
 
