@@ -10,11 +10,13 @@ import subprocess
 import threading
 import time
 
+from datetime import datetime
 from flask import Flask, abort, jsonify, render_template, request
 from waitress import serve
 from HeRo.KY040 import Encoder
 from rpi_ws281x import Color
 
+from alarmSleepWake import AlarmSleepWake
 from connectWifi import connectNewWifi
 import config.wordclock_config as wordclock_config
 from autoBrightness import AutoBrightness
@@ -272,6 +274,14 @@ if __name__ == '__main__':
 
     # log application start
     logging.info("HEROCKLOCK APPLICATION: RUNNING")
+
+    # TESTING ALARM FEATURE
+    # create ne alarm
+    # set sleeptime to two min in the future
+    # set wake time to four min in the future
+    alarmSleepWake: AlarmSleepWake = AlarmSleepWake(wordClock)
+    currentTime = datetime.now().time()
+    alarmSleepWake.setAlarm(currentTime.replace(minute = (currentTime.minute + 4)), currentTime.replace(minute = (currentTime.minute + 2)))
 
     # print "menu"
     print('Press Ctrl-C to quit.')
