@@ -2,8 +2,7 @@
 # Author: Leonhard Hesse
 # Created: December 2022
 
-from datetime import datetime
-from datetime import _Time as time
+from datetime import datetime, time
 from repeatableTimer import RepeatableTimer
 
 from wordclock import WordClock
