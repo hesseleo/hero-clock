@@ -113,8 +113,8 @@
       </div>
 
       <div>
-         <label for="cb_alarmStatur" style="margin-left: 30px; margin-right: 5px;">Activate Alarm Timer:</label>
-         <input type="checkbox" id="cb_alarmStatur" name="cb_alarmStatur" checked>
+         <label for="cb_alarmStatus" style="margin-left: 30px; margin-right: 5px;">Alarm Timer Active:</label>
+         <input type="checkbox" id="cb_alarmStatus" name="cb_alarmStatus" checked>
       </div>
 
       <div>
@@ -129,12 +129,12 @@
 
       <div>
          <label for="alarmWakeTime" style="margin-left: 30px; margin-right: 5px;">Wakeup Time:</label>
-         <input type="time" id="alarmWakeTime" name="alarmWakeTime">
+         <input type="time" id="txt_alarmWakeTime" name="alarmWakeTime">
       </div>
 
       <div>
          <label for="alarmSleepTime" style="margin-left: 30px; margin-right: 5px;">Sleep Time:</label>
-         <input type="time" id="alarmSleepTime" name="alarmSleepTime">
+         <input type="time" id="txt_alarmSleepTime" name="alarmSleepTime">
       </div>
 
 
@@ -359,17 +359,15 @@
             sendData(data)
          }
 
-         var cb_twenty = document.getElementById("cb_alarmStatur")
-         cb_twenty.onchange = function() {
-            var txt_WakeTime = document.getElementById("alarmWakeTime");
+         var cb_alarmStatus = document.getElementById("cb_alarmStatus")
+         var txt_WakeTime = document.getElementById("txt_alarmWakeTime")
+         var txt_SleepTime = document.getElementById("txt_alarmSleepTime")
+         var cb_partFront = document.getElementById("cb_partFront")
+         var cb_partBack = document.getElementById("cb_partBack")
+         cb_alarmStatus.onchange = function() {
+            
             var wakeTime = txt_WakeTime.value.split(':')
-
-            var txt_SleepTime = document.getElementById("alarmSleepTime");
             var sleepTime = txt_SleepTime.value.split(':')
-
-            var cb_partFront = document.getElementById("cb_partFront")
-            var cb_partBack = document.getElementById("cb_partBack")
-
             var part = ""
             if (cb_partFront.checked && cb_partBack.checked) {
                part = "BOTH"
@@ -448,6 +446,14 @@
             var str_backColor = curConfigList["BackColor"]
             var bool_backColorW = (curConfigList["BackColorW"] === "True")
 
+            // ALARM
+            var bool_alarmStatus = (curConfigList["AlarmStatus"] === "True")
+            var str_AlarmParts = curConfigList["AlarmParts"]
+            var int_AlarmWakeHour = parseInt(curConfigList["AlarmWakeHour"])
+            var int_AlarmWakeMin = parseInt(curConfigList["AlarmWakeMin"])
+            var int_AlarmSleepHour = parseInt(curConfigList["AlarmSleepHour"])
+            var int_AlarmSleepMin = parseInt(curConfigList["AlarmSleepMin"])
+
             // CUSTOM
             var bool_customItIs = (curConfigList["CustomItIs"] === "True")
             var bool_customExact = (curConfigList["CustomExact"] === "True")
@@ -502,6 +508,21 @@
                sl_backBright.max = 255
             }
             lb_backBright.innerHTML = sl_backBright.value
+
+            // ALARM
+            cb_alarmStatus.checked = bool_alarmStatus
+            if (str_AlarmParts === 'BOTH') {
+               cb_partFront.checked = true
+               cb_partBack.checked = true
+            } else if (str_AlarmParts === 'FRONT') {
+               b_partFront.checked = true
+               cb_partBack.checked = false
+            } else if (str_AlarmParts === 'BACK') {
+               b_partFront.checked = false
+               cb_partBack.checked = true
+            }
+            txt_WakeTime.value = int_AlarmWakeHour + ':' + int_AlarmWakeMin
+            txt_SleepTime.value = int_AlarmSleepHour + ':' + int_AlarmSleepMin
 
             // Custom
             cb_itIs.checked = bool_customItIs

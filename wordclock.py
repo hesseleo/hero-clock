@@ -207,6 +207,13 @@ class WordClock:
         dataDict["BackBrightOffset"] = str(self.__saved_userConfig.getint('BACK', 'BrightOffset'))
         dataDict["BackColor"] = self.__getHexStringFromColor(self.__curBackColor)
         dataDict["BackColorW"] = str((self.__curBackColor >> 24 & 0xff) == 0xff)
+        # ALARM
+        dataDict["AlarmStatus"] = str(self.__saved_userConfig.getboolean('ALARM', 'Status'))
+        dataDict["AlarmParts"] = str(self.__saved_userConfig.get('ALARM', 'Parts'))
+        dataDict["AlarmWakeHour"] = str(self.__saved_userConfig.getint('ALARM', 'WakeHour'))
+        dataDict["AlarmWakeMin"] = str(self.__saved_userConfig.getint('ALARM', 'WakeMin'))
+        dataDict["AlarmSleepHour"] = str(self.__saved_userConfig.getint('ALARM', 'SleepHour'))
+        dataDict["AlarmSleepMin"] = str(self.__saved_userConfig.getint('ALARM', 'SleepMin'))
         # CUSTOM
         dataDict['CustomItIs'] = str(self.__customItIs)
         dataDict['CustomExact'] = str(self.__customExact)
