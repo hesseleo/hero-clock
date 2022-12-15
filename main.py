@@ -10,6 +10,7 @@ import subprocess
 import threading
 import time
 
+from datetime import time as dTime
 from flask import Flask, abort, jsonify, render_template, request
 from waitress import serve
 from HeRo.KY040 import Encoder
@@ -102,6 +103,41 @@ def setFrontColor():
         'color': request.json['color']
     }
     return jsonify({'result': result}), 201 
+
+@app.route('/setAlarm', methods=['POST'])
+def setAlarm():
+    if not request.json:
+        abort(400)
+
+    status = bool(request.json['status'])
+    part = str(request.json['part'])
+    wakeHour = int(request.json['wakeHour'])
+    wakeMin = int(request.json['wakeMin']) 
+    sleepHour = int(request.json['sleepHour']) 
+    sleepMin = int(request.json['sleepMin']) 
+
+    # alarm will be activated
+    if(status):
+        # build wake and sleep time
+        wakeTime: dTime = dTime(hour=wakeHour, minute=wakeMin)
+        sleepTime: dTime = dTime(hour=sleepHour, minute=sleepMin)
+        # activate alarm
+        wordClock.alarmSleepWake.setAlarm(wakeTime, sleepTime, part)
+
+    # alarm will be deactivated
+    else: wordClock.alarmSleepWake.cancelAlarm()
+
+    # make a result to respond the api request
+    result = {
+        'status': request.json['status'],
+        'part': request.json['part'],
+        'wakeHour': request.json['wakeHour'],
+        'wakeMin': request.json['wakeMin'],
+        'sleepHour': request.json['sleepHour'],
+        'sleepMin': request.json['sleepMin']
+    }
+    return jsonify({'result': result}), 201 
+
 
 @app.route('/getCurConfig', methods=['GET'])
 def getData():

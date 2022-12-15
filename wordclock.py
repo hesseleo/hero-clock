@@ -96,7 +96,7 @@ class WordClock:
         self.__backStrip.begin()
 
         # create sleep wakeup alarm
-        self.__alarmSleepWake: AlarmSleepWake = AlarmSleepWake(self)
+        self.alarmSleepWake: AlarmSleepWake = AlarmSleepWake(self)
 
         # Load saved alarm if enabled
         if(self.__saved_userConfig.getboolean('ALARM', 'Status')):
@@ -108,7 +108,7 @@ class WordClock:
         # set sleeptime to two min in the future
         # set wake time to four min in the future
         currentTime = datetime.now()
-        self.__alarmSleepWake.setAlarm((currentTime + timedelta(minutes=4)).time(), (currentTime + timedelta(minutes=2)).time(), "BACK")
+        self.alarmSleepWake.setAlarm((currentTime + timedelta(minutes=4)).time(), (currentTime + timedelta(minutes=2)).time(), "BACK")
 
     def __restoreDefaultConfig(self):
         self.__saved_userConfig.add_section("SETTINGS")
