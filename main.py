@@ -10,7 +10,7 @@ import subprocess
 import threading
 import time
 
-from datetime import datetime
+from datetime import datetime, timedelta
 from flask import Flask, abort, jsonify, render_template, request
 from waitress import serve
 from HeRo.KY040 import Encoder
@@ -280,8 +280,8 @@ if __name__ == '__main__':
     # set sleeptime to two min in the future
     # set wake time to four min in the future
     alarmSleepWake: AlarmSleepWake = AlarmSleepWake(wordClock)
-    currentTime = datetime.now().time()
-    alarmSleepWake.setAlarm(currentTime.replace(minute = (currentTime.minute + 4)), currentTime.replace(minute = (currentTime.minute + 2)), "BACK")
+    currentTime = datetime.now()
+    alarmSleepWake.setAlarm((currentTime + timedelta(minutes=4)).time(), (currentTime + timedelta(minutes=2)).time(), "BACK")
 
     # print "menu"
     print('Press Ctrl-C to quit.')
