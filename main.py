@@ -281,7 +281,7 @@ if __name__ == '__main__':
     # set wake time to four min in the future
     alarmSleepWake: AlarmSleepWake = AlarmSleepWake(wordClock)
     currentTime = datetime.now().time()
-    alarmSleepWake.setAlarm(currentTime.replace(minute = (currentTime.minute + 4)), currentTime.replace(minute = (currentTime.minute + 2)))
+    alarmSleepWake.setAlarm(currentTime.replace(minute = (currentTime.minute + 4)), currentTime.replace(minute = (currentTime.minute + 2)), "BACK")
 
     # print "menu"
     print('Press Ctrl-C to quit.')

@@ -16,6 +16,7 @@ class AlarmSleepWake():
         self.__wakeTime_Bmin: time = NotImplemented
         self.__sleepTime_Bmin: time = NotImplemented
         self.__alarmTimer: RepeatableTimer = NotImplemented
+        self.__consideredParts: str = "NONE"
 
     def __timeBaseMinute(self, timeBaseMicrosec: time) -> time:
         return timeBaseMicrosec.replace(second=0, microsecond=0)
@@ -37,16 +38,17 @@ class AlarmSleepWake():
             elif(time.__eq__(currentTime_Bmin, self.__sleepTime_Bmin)):
                 # time to sleep HeRoClock!
                 if(not self.__alarmAlreadyExecuted):
-                    self.__heroClock.power("BOTH", False)
+                    self.__heroClock.power(self.__consideredParts, False)
                     self.__alarmAlreadyExecuted = True
 
             # prepare for next alarm
             elif(self.__alarmAlreadyExecuted): self.__alarmAlreadyExecuted = False          
 
-    def setAlarm(self, wakeTime: time, sleepTime: time):
-        # save wake and sleep time
+    def setAlarm(self, wakeTime: time, sleepTime: time, consideredParts: str):
+        # save wake and sleep time and considered part
         self.__wakeTime_Bmin = self.__timeBaseMinute(wakeTime)
         self.__sleepTime_Bmin = self.__timeBaseMinute(sleepTime)
+        self.__consideredParts = consideredParts
         # enable alarm timer and reset multible execution blocker
         self.__alarmIsUsed = True
         self.__alarmAlreadyExecuted: bool = False
