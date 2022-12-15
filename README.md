@@ -10,7 +10,7 @@ sudo apt-get upgrade
 ```
 ### Zusammenfassung Installation aller Bibliotheken
 ```
-sudo apt-get install git && sudo apt-get install build-essential python3-dev python3-pip unzip wget scons swig && wget https://github.com/jgarff/rpi_ws281x/archive/master.zip && unzip master.zip && cd rpi_ws281x-master && sudo scons && sudo pip install rpi_ws281x && sudo pip install flask && sudo apt-get install python3-numpy && sudo pip3 install adafruit-circuitpython-tsl2591 && sudo pip install git+https://github.com/LeoH1310/HeRo_KY-040.git && sudo apt-get install hostapd && sudo apt-get install dnsmasq && sudo systemctl unmask hostapd && sudo systemctl disable hostapd && sudo systemctl disable dnsmasq
+sudo apt-get install git && sudo apt-get install build-essential python3-dev python3-pip unzip wget scons swig && wget https://github.com/jgarff/rpi_ws281x/archive/master.zip && unzip master.zip && cd rpi_ws281x-master && sudo scons && sudo pip install rpi_ws281x && sudo pip install flask && sudo apt-get install python3-numpy && sudo pip install datetime && sudo pip3 install adafruit-circuitpython-tsl2591 && sudo pip install git+https://github.com/LeoH1310/HeRo_KY-040.git && sudo apt-get install hostapd && sudo apt-get install dnsmasq && sudo systemctl unmask hostapd && sudo systemctl disable hostapd && sudo systemctl disable dnsmasq
 ```
 ### Installation git
 ```
