@@ -44,7 +44,7 @@ class ClockMenu():
 
         elif (self.activeItem is self.MenuItem.FRONT_COLOR):
 
-            if (clockwise): # Clockwise
+            if (not clockwise): # Clockwise
                 if ((self.activeFrontColorStep + 1) > self.COLOR_STEPS):
                     self.activeFrontColorStep = 0
                 else:
@@ -78,7 +78,7 @@ class ClockMenu():
 
         elif (self.activeItem is self.MenuItem.BACK_COLOR):
             
-            if clockwise: # Clockwise
+            if (not clockwise): # Clockwise
                 if ((self.activeBackColorStep + 1) > self.COLOR_STEPS):
                     self.activeBackColorStep = 0
                 else:
