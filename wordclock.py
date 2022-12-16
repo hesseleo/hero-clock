@@ -483,6 +483,8 @@ class WordClock:
         else: return False
 
     def setColor(self, part: str, color: int, wwKeep: bool, storeColor: bool = True) -> None:
+        # disable special Color
+        self.setSpecialColor(False, part)
         # color sync is on
         if (self.__saved_userConfig.getboolean('SETTINGS', 'SyncColor')):
             curColor = 0
