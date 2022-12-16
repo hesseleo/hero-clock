@@ -21,7 +21,7 @@ class ClockMenu():
     NUMBER_OF_ITEMS = 4
     BRIGHTNESS_STEPS = 5
     COLOR_STEPS = 50
-    NUMBER_OF_SPECIAL_COLORS = 2 - 1    # keep -1
+    NUMBER_OF_SPECIAL_COLORS = 2
 
     HMI_START_COLOR = Color(0,0,0,255)
 
@@ -67,7 +67,7 @@ class ClockMenu():
                 # disable special Color
                 self.wordClock.setSpecialColor(False, part = "FRONT")
                 # set next color
-                self.wordClock.setColor("FRONT", self.generateNextColor(self.activeFrontColorStep * (1.0 / self.COLOR_STEPS)), False)
+                self.wordClock.setColor("FRONT", self.generateNextColor((self.activeFrontColorStep - self.NUMBER_OF_SPECIAL_COLORS) * (1.0 / self.COLOR_STEPS)), False)
 
         elif (self.activeItem is self.MenuItem.BACK_BRIGHT):
 
