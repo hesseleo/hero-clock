@@ -21,6 +21,7 @@ class ClockMenu():
     NUMBER_OF_ITEMS = 4
     BRIGHTNESS_STEPS = 5
     COLOR_STEPS = 50
+    NUMBER_OF_SPECIAL_COLORS = 2
 
     HMI_START_COLOR = Color(0,0,0,255)
 
@@ -69,24 +70,31 @@ class ClockMenu():
             self.wordClock.adjustBrightness(rotationValue, "BACK")
 
         elif (self.activeItem is self.MenuItem.BACK_COLOR):
-            # disable special Color
-            self.wordClock.setSpecialColor(False, part = "BACK")
-
+            
             if clockwise: # Clockwise
-                if ((self.activeBackColorStep + 1) > self.COLOR_STEPS):
+                if ((self.activeBackColorStep + 1) > self.COLOR_STEPS + self.NUMBER_OF_SPECIAL_COLORS):
                     self.activeBackColorStep = 0
                 else:
                     self.activeBackColorStep += 1
             else:   #Counterclockweise
                 if ((self.activeBackColorStep - 1) < 0):
-                    self.activeBackColorStep = self.COLOR_STEPS
+                    self.activeBackColorStep = self.COLOR_STEPS + self.NUMBER_OF_SPECIAL_COLORS
                 else:
                     self.activeBackColorStep -= 1
 
             if (self.activeBackColorStep == 0):
+                # disable special Color
+                self.wordClock.setSpecialColor(False, part = "BACK")
+                # set color warm white
                 self.wordClock.setColor("BACK", self.HMI_START_COLOR, False)
+            elif (self.activeBackColorStep == 1):
+                # set special color rainbow
+                self.wordClock.setSpecialColor(True, "BACK", "Rainbow")
             else:
-                self.wordClock.setColor("BACK", self.generateNextColor(self.activeBackColorStep * (1.0 / self.COLOR_STEPS)), False)
+                # disable special Color
+                self.wordClock.setSpecialColor(False, part = "BACK")
+                # set next color
+                self.wordClock.setColor("BACK", self.generateNextColor(self.activeBackColorStep - self.NUMBER_OF_SPECIAL_COLORS * (1.0 / self.COLOR_STEPS + self.NUMBER_OF_SPECIAL_COLORS)), False)
 
     def generateNextColor(self, hue) -> int:
         (r, g, b) = colorsys.hsv_to_rgb(hue, 1.0, 1.0)
