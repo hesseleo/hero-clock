@@ -55,7 +55,7 @@
          <label for="warmWhite" style="margin-left: 30px; margin-right: 5px;">Warm White:</label>
          <input type="checkbox" id="fcWarmWhite" name="fcWarmWhite" checked>
          <label for="cb_rainbowF" style="margin-left: 30px; margin-right: 5px;">Rainbow:</label>
-         <input type="checkbox" id="cb_rainbowF" name="cb_rainbowF" checked disabled>
+         <input type="checkbox" id="cb_rainbowF" name="cb_rainbowF" checked>
       </div>
       
       <div class="slidecontainer">
@@ -313,9 +313,11 @@
             if (this.checked) {
                cpick_backColor.disabled = true
                cb_backWhite.disabled = true
+               cb_backRainbow.disabled = true
             } else {
                cpick_backColor.disabled = false
                cb_backWhite.disabled = false
+               cb_backRainbow.disabled = false
             }
 
             data = { 
