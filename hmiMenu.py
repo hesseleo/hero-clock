@@ -67,7 +67,7 @@ class ClockMenu():
                 self.wordClock.setSpecialColor(True, "FRONT", "Rainbow")
             else:
                 # disable special Color
-                self.wordClock.setSpecialColor(False, part = "BACK")
+                self.wordClock.setSpecialColor(False, part = "FRONT")
                 # set next color
                 self.wordClock.setColor("FRONT", self.generateNextColor(self.activeFrontColorStep * (1.0 / self.COLOR_STEPS)), False)
 
