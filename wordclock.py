@@ -63,8 +63,6 @@ class WordClock:
         self.__curPixelMatrix = time2Word.default
         # LED current auto brightness value
         self.__curAutoBrightness: int = 0
-        # static iterator for returning next color on each call
-        self.__pixelIter = 1
 
         # LED current front status
         self.__curFrontStatus: bool = self.__saved_userConfig.getboolean('FRONT', 'Status')
@@ -288,7 +286,7 @@ class WordClock:
             # set pixels color
             # reset next color to first color
             for i in range( 0, ledstrip_config.LED_BACK_COUNT, 1):
-                self.__frontStrip.setPixelColor(i, self.__getNextPixelColor("BACK", i))
+                self.__backStrip.setPixelColor(i, self.__getNextPixelColor("BACK", i))
             # set brightness
             self.__backStrip.setBrightness(self.__curBackBrightness)
         # Back LED is switched off
@@ -786,7 +784,8 @@ class WordClock:
         return colorStr
 
     def __getNextPixelColor(self, part: str, pixelNum: int) -> int:
-        colorIter = 0
+        colorIter: int = 0
+        colorSteps: int = 0
 
         # if we are in normal color mode just return current color of the specific part
         if(part == "FRONT" and not self.__curFrontColorRainbow): return self.__curFrontColor
@@ -797,14 +796,17 @@ class WordClock:
         # we have 10 rows and 11 columns 
         # make a rainbow from left to right
         # get current colum number from array
-        elif(part == "FRONT"): colorIter = (pixelNum / 10 + 1)
+        elif(part == "FRONT"): 
+            colorIter = (int(pixelNum / 10) + 1)
+            colorSteps = 11
 
         # create a split between left and right
         # rainbow from top to bottom
-        elif(part == "BACK"): colorIter = ((pixelNum % (ledstrip_config.LED_BACK_COUNT / 2)) + 1)
+        elif(part == "BACK"): 
+            colorIter = (int(pixelNum / (ledstrip_config.LED_BACK_COUNT / 2)) + 1)
+            colorSteps = ledstrip_config.LED_BACK_COUNT 
 
-        hue = (colorIter * (1.0 / ledstrip_config.COLOR_STEPS))
+        hue = (colorIter * (1.0 / colorSteps))
         (r, g, b) = colorsys.hsv_to_rgb(hue, 1.0, 1.0)
         R, G, B = int(255 * r), int(255 * g), int(255 * b)
-        self.__pixelIter += 1
         return int(Color(R, G, B))
