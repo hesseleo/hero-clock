@@ -258,12 +258,9 @@ class WordClock:
                         k += 1
 
             # set pixels color
-            # reset next color to first color
-            startWithFirstColor: bool = True
             for i in range( 0, pixelArray.size, 1 ):
                 if ( pixelArray[i] ):
-                    self.__frontStrip.setPixelColor(i, self.__getNextPixelColor("FRONT", startWithFirstColor))
-                    startWithFirstColor = False
+                    self.__frontStrip.setPixelColor(i, self.__getNextPixelColor("FRONT", i))
                 else:
                     self.__frontStrip.setPixelColor(i, Color(0,0,0,0))
 
@@ -290,12 +287,8 @@ class WordClock:
         if (self.__curBackStatus and self.__curWifiMode is not WifiMode.UNKNOWN):
             # set pixels color
             # reset next color to first color
-            startWithFirstColor: bool = True
             for i in range( 0, ledstrip_config.LED_BACK_COUNT, 1):
-                # reset next color when reaching middle of stripe -> split left and right 
-                if(i == (ledstrip_config.LED_BACK_COUNT / 2)): startWithFirstColor = True
-                self.__frontStrip.setPixelColor(i, self.__getNextPixelColor("BACK", startWithFirstColor))
-                startWithFirstColor = False
+                self.__frontStrip.setPixelColor(i, self.__getNextPixelColor("BACK", i))
             # set brightness
             self.__backStrip.setBrightness(self.__curBackBrightness)
         # Back LED is switched off
@@ -792,16 +785,26 @@ class WordClock:
         colorStr = "R: %s G: %s B: %s W: %s " % (getattr(colorDic, 'r'), getattr(colorDic, 'g'), getattr(colorDic, 'b'), getattr(colorDic, 'w'))
         return colorStr
 
-    def __getNextPixelColor(self, part: str, new: bool) -> int:
+    def __getNextPixelColor(self, part: str, pixelNum: int) -> int:
+        colorIter = 0
+
         # if we are in normal color mode just return current color of the specific part
         if(part == "FRONT" and not self.__curFrontColorRainbow): return self.__curFrontColor
         elif(part == "BACK" and not self.__curBackColorRainbow): return self.__curBackColor
+
         # rainbow colors is activated return color of next pixel
-        else:
-            # when new is true we start with the first rainbow color
-            if(new): self.__pixelIter = 1
-            hue = (self.__pixelIter * (1.0 / ledstrip_config.COLOR_STEPS))
-            (r, g, b) = colorsys.hsv_to_rgb(hue, 1.0, 1.0)
-            R, G, B = int(255 * r), int(255 * g), int(255 * b)
-            self.__pixelIter += 1
-            return int(Color(R, G, B))
+        
+        # we have 10 rows and 11 columns 
+        # make a rainbow from left to right
+        # get current colum number from array
+        elif(part == "FRONT"): colorIter = (pixelNum / 10 + 1)
+
+        # create a split between left and right
+        # rainbow from top to bottom
+        elif(part == "BACK"): colorIter = ((pixelNum % (ledstrip_config.LED_BACK_COUNT / 2)) + 1)
+
+        hue = (colorIter * (1.0 / ledstrip_config.COLOR_STEPS))
+        (r, g, b) = colorsys.hsv_to_rgb(hue, 1.0, 1.0)
+        R, G, B = int(255 * r), int(255 * g), int(255 * b)
+        self.__pixelIter += 1
+        return int(Color(R, G, B))
