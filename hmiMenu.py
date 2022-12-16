@@ -43,7 +43,7 @@ class ClockMenu():
 
         elif (self.activeItem is self.MenuItem.FRONT_COLOR):
             # disable special Color
-            self.wordClock.setSpecialColor(False)
+            self.wordClock.setSpecialColor(False, part = "FRONT")
 
             if (clockwise): # Clockwise
                 if ((self.activeFrontColorStep + 1) > self.COLOR_STEPS):
@@ -69,6 +69,8 @@ class ClockMenu():
             self.wordClock.adjustBrightness(rotationValue, "BACK")
 
         elif (self.activeItem is self.MenuItem.BACK_COLOR):
+            # disable special Color
+            self.wordClock.setSpecialColor(False, part = "BACK")
 
             if clockwise: # Clockwise
                 if ((self.activeBackColorStep + 1) > self.COLOR_STEPS):
