@@ -797,13 +797,13 @@ class WordClock:
         # make a rainbow from left to right
         # get current colum number from array
         elif(part == "FRONT"): 
-            colorIter = (int(pixelNum / 10) + 1)
+            colorIter = (int(pixelNum / 10))
             colorSteps = 11
 
         # create a split between left and right
         # rainbow from top to bottom
         elif(part == "BACK"): 
-            colorIter = (int(pixelNum / (ledstrip_config.LED_BACK_COUNT / 2)) + 1)
+            colorIter = (int(pixelNum % (ledstrip_config.LED_BACK_COUNT / 2)))
             colorSteps = ledstrip_config.LED_BACK_COUNT 
 
         hue = (colorIter * (1.0 / colorSteps))
