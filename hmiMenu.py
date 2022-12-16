@@ -43,8 +43,6 @@ class ClockMenu():
             self.wordClock.adjustBrightness(rotationValue, "FRONT")
 
         elif (self.activeItem is self.MenuItem.FRONT_COLOR):
-            # disable special Color
-            self.wordClock.setSpecialColor(False, part = "FRONT")
 
             if (clockwise): # Clockwise
                 if ((self.activeFrontColorStep + 1) > self.COLOR_STEPS):
