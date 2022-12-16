@@ -21,7 +21,7 @@ class ClockMenu():
     NUMBER_OF_ITEMS = 4
     BRIGHTNESS_STEPS = 5
     COLOR_STEPS = 50
-    NUMBER_OF_SPECIAL_COLORS = 2
+    NUMBER_OF_SPECIAL_COLORS = 2 - 1    # keep -1
 
     HMI_START_COLOR = Color(0,0,0,255)
 
