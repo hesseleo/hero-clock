@@ -803,6 +803,8 @@ class WordClock:
         # create a split between left and right
         # rainbow from top to bottom
         elif(part == "BACK"): 
+            # mirrow left side
+            if(pixelNum <= int(ledstrip_config.LED_BACK_COUNT / 2)): pixelNum = int(ledstrip_config.LED_BACK_COUNT / 2) - pixelNum
             colorIter = (int(pixelNum % (ledstrip_config.LED_BACK_COUNT / 2)))
             colorSteps = ledstrip_config.LED_BACK_COUNT 
 
