@@ -58,8 +58,17 @@ class ClockMenu():
                     self.activeFrontColorStep -= 1
 
             if (self.activeFrontColorStep == 0):
+                # disable special Color
+                self.wordClock.setSpecialColor(False, part = "FRONT")
+                # set color warm white
                 self.wordClock.setColor("FRONT", self.HMI_START_COLOR, False)
+            elif (self.activeBackColorStep == 1):
+                # set special color rainbow
+                self.wordClock.setSpecialColor(True, "FRONT", "Rainbow")
             else:
+                # disable special Color
+                self.wordClock.setSpecialColor(False, part = "BACK")
+                # set next color
                 self.wordClock.setColor("FRONT", self.generateNextColor(self.activeFrontColorStep * (1.0 / self.COLOR_STEPS)), False)
 
         elif (self.activeItem is self.MenuItem.BACK_BRIGHT):
