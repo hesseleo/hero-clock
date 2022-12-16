@@ -72,13 +72,13 @@ class ClockMenu():
         elif (self.activeItem is self.MenuItem.BACK_COLOR):
             
             if clockwise: # Clockwise
-                if ((self.activeBackColorStep + 1) > self.COLOR_STEPS + self.NUMBER_OF_SPECIAL_COLORS):
+                if ((self.activeBackColorStep + 1) > self.COLOR_STEPS):
                     self.activeBackColorStep = 0
                 else:
                     self.activeBackColorStep += 1
             else:   #Counterclockweise
                 if ((self.activeBackColorStep - 1) < 0):
-                    self.activeBackColorStep = self.COLOR_STEPS + self.NUMBER_OF_SPECIAL_COLORS
+                    self.activeBackColorStep = self.COLOR_STEPS
                 else:
                     self.activeBackColorStep -= 1
 
@@ -94,7 +94,7 @@ class ClockMenu():
                 # disable special Color
                 self.wordClock.setSpecialColor(False, part = "BACK")
                 # set next color
-                self.wordClock.setColor("BACK", self.generateNextColor(self.activeBackColorStep - self.NUMBER_OF_SPECIAL_COLORS * (1.0 / self.COLOR_STEPS + self.NUMBER_OF_SPECIAL_COLORS)), False)
+                self.wordClock.setColor("BACK", self.generateNextColor(self.activeBackColorStep * (1.0 / self.COLOR_STEPS)), False)
 
     def generateNextColor(self, hue) -> int:
         (r, g, b) = colorsys.hsv_to_rgb(hue, 1.0, 1.0)
