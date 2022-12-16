@@ -60,7 +60,7 @@ class ClockMenu():
                 self.wordClock.setSpecialColor(False, part = "FRONT")
                 # set color warm white
                 self.wordClock.setColor("FRONT", self.HMI_START_COLOR, False)
-            elif (self.activeBackColorStep == 1):
+            elif (self.activeFrontColorStep == 1):
                 # set special color rainbow
                 self.wordClock.setSpecialColor(True, "FRONT", "Rainbow")
             else:
