@@ -113,7 +113,7 @@ def setSpecialColor():
     part = str(request.json['part'])
     value = bool(request.json['value'])
 
-    wordClock.setSpecialColor(specialColor,part,value)
+    wordClock.setSpecialColor(value, part, specialColor)
 
     # make a result to respond the api request
     result = {

@@ -513,7 +513,17 @@ class WordClock:
         # update config file
         if (storeColor): self.__updateConfigFile()
 
-    def setSpecialColor(self, specialColor: str, part: str, status: bool):
+    def setSpecialColor(self, status: bool, part: str = "NONE", specialColor: str = "NONE"):
+        if (specialColor == "NONE" and part == "NONE"):
+            self.__curFrontColorRainbow = status
+            self.__curBackColorRainbow = status
+            # save settings remanent
+            self.__saved_userConfig.set('FRONT', 'ColorRainbow', str(status))
+            self.__saved_userConfig.set('BACK', 'ColorRainbow', str(status))
+            # refresh LEDs
+            self.updateFront()
+            self.updateBack()
+
         if (specialColor == "Rainbow"):
             # color sync is on
             if (self.__saved_userConfig.getboolean('SETTINGS', 'SyncColor')):
