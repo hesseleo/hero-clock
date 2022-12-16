@@ -435,6 +435,7 @@
             // SETTINGS
             var bool_syncBright = (curConfigList["SyncBright"] === "True")
             var bool_syncColor = (curConfigList["SyncColor"] === "True")
+            var bool_partyMode = (curConfigList["PartyMode"] === "True")
 
             // FRONT
             var bool_frontStatus = (curConfigList["FrontStatus"] === "True")
@@ -443,6 +444,7 @@
             var int_frontBrightOffset = parseInt(curConfigList["FrontBrightOffset"])
             var str_frontColor = curConfigList["FrontColor"]
             var bool_frontColorW = (curConfigList["FrontColorW"] === "True")
+            var bool_frontColorRainbow = (curConfigList["FrontColorRainbow"] === "True")
 
             // BACK
             var bool_backStatus = (curConfigList["BackStatus"] === "True")
@@ -451,6 +453,7 @@
             var int_backBrightOffset = parseInt(curConfigList["BackBrightOffset"])
             var str_backColor = curConfigList["BackColor"]
             var bool_backColorW = (curConfigList["BackColorW"] === "True")
+            var bool_backColorRainbow = (curConfigList["BackColorRainbow"] === "True")
 
             // ALARM
             var bool_alarmStatus = (curConfigList["AlarmStatus"] === "True")
@@ -478,15 +481,18 @@
             if (cb_syncColor.checked) {
                cpick_backColor.disabled = true
                cb_backWhite.disabled = true
+               cb_backRainbow.disabled = true
             } else {
                cpick_backColor.disabled = false
                cb_backWhite.disabled = false
+               cb_backRainbow.disabled = false
             }
 
             // FRONT
             cb_frontStatus.checked = bool_frontStatus
             cb_autoBrightFront.checked = bool_frontAutoBright
             cb_frontWhite.checked = bool_frontColorW
+            cb_frontRainbow.checked = bool_frontColorRainbow
             cpick_frontColor.value = str_frontColor
             if (bool_frontAutoBright) {
                sl_frontBright.value = int_frontBrightOffset
@@ -503,6 +509,7 @@
             cb_backStatus.checked = bool_backStatus
             cb_autoBrightBack.checked = bool_backAutoBright
             cb_backWhite.checked = bool_backColorW
+            cb_backRainbow.checked = bool_backColorRainbow
             cpick_backColor.value = str_backColor
             if (bool_backAutoBright) {
                sl_backBright.min = -100
