@@ -63,6 +63,8 @@ class WordClock:
         self.__curPixelMatrix = time2Word.default
         # LED current auto brightness value
         self.__curAutoBrightness: int = 0
+        # static iterator for returning next color on each call
+        self.__pixelIter = 1
 
         # LED current front status
         self.__curFrontStatus: bool = self.__saved_userConfig.getboolean('FRONT', 'Status')
@@ -790,11 +792,8 @@ class WordClock:
         # rainbow colors is activated return color of next pixel
         else:
             # when new is true we start with the first rainbow color
-            if(new): self.__getNextPixelColor.pixelIter = 1
-            hue = (self.__getNextPixelColor.pixelIter * (1.0 / ledstrip_config.COLOR_STEPS))
+            if(new): self.__pixelIter = 1
+            hue = (self.__pixelIter * (1.0 / ledstrip_config.COLOR_STEPS))
             (r, g, b) = colorsys.hsv_to_rgb(hue, 1.0, 1.0)
             R, G, B = int(255 * r), int(255 * g), int(255 * b)
             return int(Color(R, G, B))
-    # static iterator for returning next color on each function call
-    __getNextPixelColor.pixelIter = 1
-
