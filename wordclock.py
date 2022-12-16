@@ -531,14 +531,21 @@ class WordClock:
                 # save settings remanent
                 self.__saved_userConfig.set('FRONT', 'ColorRainbow', str(status))
                 self.__saved_userConfig.set('BACK', 'ColorRainbow', str(status))
+                # refresh LEDs
+                self.updateFront()
+                self.updateBack()
             elif (part == "FRONT"):
                 self.__curFrontColorRainbow = status
                 # save settings remanent
                 self.__saved_userConfig.set('FRONT', 'ColorRainbow', str(status))
+                # refresh LEDs
+                self.updateFront()
             elif (part == "BACK"):
                 self.__curBackColorRainbow = status
                 # save settings remanent
                 self.__saved_userConfig.set('BACK', 'ColorRainbow', str(status))
+                # refresh LEDs
+                self.updateBack()
             
         # update config file
         self.__updateConfigFile()
