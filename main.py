@@ -104,6 +104,25 @@ def setFrontColor():
     }
     return jsonify({'result': result}), 201 
 
+@app.route('/setSpecialColor', methods=['POST'])
+def setSpecialColor():
+    if not request.json:
+        abort(400)
+
+    specialColor = str(request.json['specialColor'])
+    part = str(request.json['part'])
+    value = bool(request.json['value'])
+
+    wordClock.setSpecialColor(specialColor,part,value)
+
+    # make a result to respond the api request
+    result = {
+        'specialColor': request.json['specialColor'],
+        'part': request.json['part'],
+        'value': request.json['value']
+    }
+    return jsonify({'result': result}), 201 
+
 @app.route('/setAlarm', methods=['POST'])
 def setAlarm():
     if not request.json:

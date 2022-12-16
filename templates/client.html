@@ -54,6 +54,8 @@
          <input type="color" id="frontColor" name="frontColor" value="#000000">
          <label for="warmWhite" style="margin-left: 30px; margin-right: 5px;">Warm White:</label>
          <input type="checkbox" id="fcWarmWhite" name="fcWarmWhite" checked>
+         <label for="cb_rainbowF" style="margin-left: 30px; margin-right: 5px;">Rainbow:</label>
+         <input type="checkbox" id="cb_rainbowF" name="cb_rainbowF" checked disabled>
       </div>
       
       <div class="slidecontainer">
@@ -70,6 +72,8 @@
          <input type="color" id="backColor" name="backColor" value="#000000" disabled>
          <label for="warmWhite" style="margin-left: 30px; margin-right: 5px;">Warm White:</label>
          <input type="checkbox" id="bcWarmWhite" name="bcWarmWhite" checked disabled>
+         <label for="cb_rainbowB" style="margin-left: 30px; margin-right: 5px;">Rainbow:</label>
+         <input type="checkbox" id="cb_rainbowB" name="cb_rainbowB" checked disabled>
       </div>
 
       <div class="slidecontainer">
@@ -139,30 +143,6 @@
 
 
       <script>
-
-         /* ***** current HeRoClock configuration
-         # SETTINGS #
-         ["SyncBright"]:[str(boolean)]
-         ["SyncColor"]:[str(boolean)]
-         # FRONT #
-         ["FrontStatus"]:[str(boolean]
-         ["FrontAutoBright"]:[str(boolean)]
-         ["FrontBright"]:[str(integer]
-         ["FrontBrightOffset"]:[str(integer)]
-         ["FrontColorR"]:[str(integer)]
-         ["FrontColorG"]:[str(integer)]
-         ["FrontColorB"]:[str(integer)]
-         ["FrontColorW"]:[str(boolean)]
-         # BACK #
-         ["BackStatus"]:[str(boolean]
-         ["BackAutoBright"]:[str(boolean)]
-         ["BackBright"]:[str(integer]
-         ["BackBrightOffset"]:[str(integer)]
-         ["BackColorR"]:[str(integer)]
-         ["BackColorG"]:[str(integer)]
-         ["BackColorB"]:[str(integer)]
-         ["BackColorW"]:[str(boolean)]
-         */
          
          var cb_frontStatus = document.getElementById("fcPower")
          cb_frontStatus.onchange = function() {
@@ -252,13 +232,25 @@
             sendData(data)
          }
 
-         var cb_frontWhite= document.getElementById("fcWarmWhite")
+         var cb_frontWhite = document.getElementById("fcWarmWhite")
          cb_frontWhite.onchange = function() {
             data = { 
                "setting" : "FrontColorW",
                "value" : this.checked
             }
             let url = "http://heroclock:5000/setSettings";
+            openConnection(url)
+            sendData(data)
+         }
+
+         var cb_frontRainbow = document.getElementById("cb_rainbowF")
+         cb_frontRainbow.onchange = function() {
+            data = { 
+               "specialColor" : "Rainbow",
+               "part"   : "FRONT",
+               "value" : this.checked
+            }
+            let url = "http://heroclock:5000/setSpecialColor";
             openConnection(url)
             sendData(data)
          }
@@ -282,6 +274,18 @@
                "value" : this.checked
             }
             let url = "http://heroclock:5000/setSettings";
+            openConnection(url)
+            sendData(data)
+         }
+
+         var cb_backRainbow = document.getElementById("cb_rainbowB")
+         cb_backRainbow.onchange = function() {
+            data = { 
+               "specialColor" : "Rainbow",
+               "part"   : "BACK",
+               "value" : this.checked
+            }
+            let url = "http://heroclock:5000/setSpecialColor";
             openConnection(url)
             sendData(data)
          }

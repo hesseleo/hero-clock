@@ -3,6 +3,7 @@
 # Created: September 2022
 
 from collections import OrderedDict
+import colorsys
 import logging
 import math
 import os
@@ -69,12 +70,17 @@ class WordClock:
         self.__curFrontBrightness: int = self.__saved_userConfig.getint('FRONT', 'Brightness')
         # LED current front color
         self.__curFrontColor: int = self.__saved_userConfig.getint('FRONT', 'Color')
+        # LED front special color rainbow
+        self.__curFrontColorRainbow: bool = self.__saved_userConfig.getboolean('FRONT', 'ColorRainbow')
+
         # LED current back status
         self.__curBackStatus: bool = self.__saved_userConfig.getboolean('BACK', 'Status')
         # LED current back brightness
         self.__curBackBrightness: int = self.__saved_userConfig.getint('BACK', 'Brightness')
         # LED current back color
         self.__curBackColor:int = self.__saved_userConfig.getint('BACK', 'Color')
+        # LED front special color rainbow
+        self.__curBackColorRainbow: bool = self.__saved_userConfig.getboolean('BACK', 'ColorRainbow')
 
         # LED front customization "ES IST"
         self.__customItIs: bool = self.__saved_userConfig.getboolean('CUSTOM', 'ItIs')
@@ -109,6 +115,7 @@ class WordClock:
         self.__saved_userConfig.add_section("SETTINGS")
         self.__saved_userConfig.set('SETTINGS', 'SyncBrightness', str(default_user_config.CONFIG_DEFAULT_SYNC_BRIGHTNESS))
         self.__saved_userConfig.set('SETTINGS', 'SyncColor', str(default_user_config.CONFIG_DEFAULT_SYNC_COLOR))
+        self.__saved_userConfig.set('SETTINGS', 'PartyMode', str(default_user_config.CONFIG_DEFAULT_PARTYMODE))
 
         self.__saved_userConfig.add_section("FRONT")
         self.__saved_userConfig.set('FRONT', 'Status', str(default_user_config.CONFIG_DEFAULT_LED_FRONT_STATUS))
@@ -116,6 +123,7 @@ class WordClock:
         self.__saved_userConfig.set('FRONT', 'Brightness', str(default_user_config.CONFIG_DEFAULT_LED_BRIGHTNESS))
         self.__saved_userConfig.set('FRONT', 'BrightOffset', str(default_user_config.CONFIG_DEFAULT_FRONT_BRIGHTNESS_OFFSETT))
         self.__saved_userConfig.set('FRONT', 'Color', str(default_user_config.CONFIG_DEFAULT_LED_FRONT_COLOR))
+        self.__saved_userConfig.set('FRONT', 'ColorRainbow', str(default_user_config.CONFIG_DEFAULT_LED_FRONT_RAINBOW))
 
         self.__saved_userConfig.add_section("BACK")
         self.__saved_userConfig.set('BACK', 'Status', str(default_user_config.CONFIG_DEFAULT_LED_BACK_STATUS))
@@ -123,6 +131,7 @@ class WordClock:
         self.__saved_userConfig.set('BACK', 'Brightness', str(default_user_config.CONFIG_DEFAULT_LED_BRIGHTNESS))
         self.__saved_userConfig.set('BACK', 'BrightOffset', str(default_user_config.CONFIG_DEFAULT_BACK_BRIGHTNESS_OFFSETT))
         self.__saved_userConfig.set('BACK', 'Color', str(default_user_config.CONFIG_DEFAULT_LED_BACK_COLOR))
+        self.__saved_userConfig.set('BACK', 'ColorRainbow', str(default_user_config.CONFIG_DEFAULT_LED_BACK_RAINBOW))
 
         self.__saved_userConfig.add_section("ALARM")
         self.__saved_userConfig.set('ALARM', 'Status', str(default_user_config.CONFIG_DEFAULT_ALARM_STATUS))
@@ -188,6 +197,7 @@ class WordClock:
         # SETTINGS
         dataDict["SyncBright"] = str(self.__saved_userConfig.getboolean('SETTINGS', 'SyncBrightness'))
         dataDict["SyncColor"] = str(self.__saved_userConfig.getboolean('SETTINGS', 'SyncColor'))
+        dataDict["PartyMode"] = str(self.__saved_userConfig.getboolean('SETTINGS', 'PartyMode'))
         # FRONT
         dataDict["FrontStatus"] = str(self.__curFrontStatus)
         dataDict["FrontAutoBright"] = str(self.__saved_userConfig.getboolean('FRONT', 'ActiveAutoBright'))
@@ -195,6 +205,7 @@ class WordClock:
         dataDict["FrontBrightOffset"] = str(self.__saved_userConfig.getint('FRONT', 'BrightOffset'))
         dataDict["FrontColor"] = self.__getHexStringFromColor(self.__curFrontColor)
         dataDict["FrontColorW"] = str((self.__curFrontColor >> 24 & 0xff) == 0xff)
+        dataDict["FrontColorRainbow"] = str(self.__saved_userConfig.getboolean('FRONT', 'ColorRainbow'))
         # BACK
         dataDict["BackStatus"] = str(self.__curBackStatus)
         dataDict["BackAutoBright"] = str(self.__saved_userConfig.getboolean('BACK', 'ActiveAutoBright'))
@@ -202,6 +213,7 @@ class WordClock:
         dataDict["BackBrightOffset"] = str(self.__saved_userConfig.getint('BACK', 'BrightOffset'))
         dataDict["BackColor"] = self.__getHexStringFromColor(self.__curBackColor)
         dataDict["BackColorW"] = str((self.__curBackColor >> 24 & 0xff) == 0xff)
+        dataDict["BackColorRainbow"] = str(self.__saved_userConfig.getboolean('BACK', 'ColorRainbow'))
         # ALARM
         dataDict["AlarmStatus"] = str(self.__saved_userConfig.getboolean('ALARM', 'Status'))
         dataDict["AlarmParts"] = str(self.__saved_userConfig.get('ALARM', 'Parts'))
@@ -243,10 +255,13 @@ class WordClock:
                         pixelArray[k] = self.__curPixelMatrix[j][i]
                         k += 1
 
-            # set led strip pixels from pixel array
+            # set pixels color
+            # reset next color to first color
+            startWithFirstColor: bool = True
             for i in range( 0, pixelArray.size, 1 ):
                 if ( pixelArray[i] ):
-                    self.__frontStrip.setPixelColor(i, self.__curFrontColor)
+                    self.__frontStrip.setPixelColor(i, self.__getNextPixelColor("FRONT", startWithFirstColor))
+                    startWithFirstColor = False
                 else:
                     self.__frontStrip.setPixelColor(i, Color(0,0,0,0))
 
@@ -271,9 +286,14 @@ class WordClock:
         self.__lock_updateBack.acquire() 
 
         if (self.__curBackStatus and self.__curWifiMode is not WifiMode.UNKNOWN):
-            # set color
+            # set pixels color
+            # reset next color to first color
+            startWithFirstColor: bool = True
             for i in range( 0, ledstrip_config.LED_BACK_COUNT, 1):
-                self.__backStrip.setPixelColor(i, self.__curBackColor)
+                # reset next color when reaching middle of stripe -> split left and right 
+                if(i == (ledstrip_config.LED_BACK_COUNT /2 )): startWithFirstColor = True
+                self.__frontStrip.setPixelColor(i, self.__getNextPixelColor("BACK", startWithFirstColor))
+                startWithFirstColor = False
             # set brightness
             self.__backStrip.setBrightness(self.__curBackBrightness)
         # Back LED is switched off
@@ -500,6 +520,28 @@ class WordClock:
         # update config file
         if (storeColor): self.__updateConfigFile()
 
+    def setSpecialColor(self, specialColor: str, part: str, status: bool):
+        if (specialColor == "Rainbow"):
+            # color sync is on
+            if (self.__saved_userConfig.getboolean('SETTINGS', 'SyncColor')):
+                self.__curFrontColorRainbow = status
+                self.__curBackColorRainbow = status
+                # save settings remanent
+                self.__saved_userConfig.set('FRONT', 'ColorRainbow', str(status))
+                self.__saved_userConfig.set('BACK', 'ColorRainbow', str(status))
+            elif (part == "FRONT"):
+                self.__curFrontColorRainbow = status
+                # save settings remanent
+                self.__saved_userConfig.set('FRONT', 'ColorRainbow', str(status))
+            elif (part == "BACK"):
+                self.__curBackColorRainbow = status
+                # save settings remanent
+                self.__saved_userConfig.set('BACK', 'ColorRainbow', str(status))
+            
+        # update config file
+        self.__updateConfigFile()
+
+
     def menuBlink(self, part: str, setting: str) -> None:
         self.__lock_brightness.acquire()
 
@@ -523,7 +565,9 @@ class WordClock:
         self.__lock_brightness.release()
 
 
-    # SETTINGS
+    #############################################################################################################################
+    ## SETTINGS #################################################################################################################
+    #############################################################################################################################
 
     def updateWifiScreen(self):
         self.__curPixelMatrix = screenWifi.getNextScreen()
@@ -702,7 +746,10 @@ class WordClock:
             self.__saved_userConfig.set('ALARM', 'SleepMin', str(sleepTime.minute))
         self.__updateConfigFile()
 
-    # HELPER
+
+    #############################################################################################################################
+    ## HELPER ###################################################################################################################
+    #############################################################################################################################
 
     def __brightnessToRange(self, brightness: int) -> int:
         if (brightness < ledstrip_config.LED_BRIGHTNESS_MIN): return ledstrip_config.LED_BRIGHTNESS_MIN
@@ -735,3 +782,19 @@ class WordClock:
         else: colorDic = self.__backStrip.getPixelColorRGBW(10)
         colorStr = "R: %s G: %s B: %s W: %s " % (getattr(colorDic, 'r'), getattr(colorDic, 'g'), getattr(colorDic, 'b'), getattr(colorDic, 'w'))
         return colorStr
+
+    def __getNextPixelColor(self, part: str, new: bool) -> int:
+        # if we are in normal color mode just return current color of the specific part
+        if(part == "FRONT" and not self.__curFrontColorRainbow): return self.__curFrontColor
+        elif(part == "BACK" and not self.__curBackColorRainbow): return self.__curBackColor
+        # rainbow colors is activated return color of next pixel
+        else:
+            # when new is true we start with the first rainbow color
+            if(new): self.__getNextPixelColor.pixelIter = 1
+            hue = (self.__getNextPixelColor.pixelIter * (1.0 / ledstrip_config.COLOR_STEPS))
+            (r, g, b) = colorsys.hsv_to_rgb(hue, 1.0, 1.0)
+            R, G, B = int(255 * r), int(255 * g), int(255 * b)
+            return int(Color(R, G, B))
+    # static iterator for returning next color on each function call
+    __getNextPixelColor.pixelIter = 1
+

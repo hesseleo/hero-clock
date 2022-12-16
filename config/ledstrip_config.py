@@ -40,3 +40,6 @@ LED_FRONT_PWM_CHANNEL = 0
 LED_BACK_COUNT = 26           # Number of LED pixels.
 LED_BACK_PIN = 19             # GPIO pin connected to the pixels (must support PWM!).
 LED_BACK_PWM_CHANNEL = 1
+
+# Rainbow Color Settings
+COLOR_STEPS = 25
