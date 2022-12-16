@@ -293,7 +293,7 @@ class WordClock:
             startWithFirstColor: bool = True
             for i in range( 0, ledstrip_config.LED_BACK_COUNT, 1):
                 # reset next color when reaching middle of stripe -> split left and right 
-                if(i == (ledstrip_config.LED_BACK_COUNT /2 )): startWithFirstColor = True
+                if(i == (ledstrip_config.LED_BACK_COUNT / 2)): startWithFirstColor = True
                 self.__frontStrip.setPixelColor(i, self.__getNextPixelColor("BACK", startWithFirstColor))
                 startWithFirstColor = False
             # set brightness
@@ -803,4 +803,5 @@ class WordClock:
             hue = (self.__pixelIter * (1.0 / ledstrip_config.COLOR_STEPS))
             (r, g, b) = colorsys.hsv_to_rgb(hue, 1.0, 1.0)
             R, G, B = int(255 * r), int(255 * g), int(255 * b)
+            self.__pixelIter += 1
             return int(Color(R, G, B))
