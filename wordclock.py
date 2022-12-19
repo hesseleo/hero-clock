@@ -832,10 +832,10 @@ class WordClock:
         # front flow colors is activated change color smoothly over time 
         elif ((part == "FRONT" and self.__curFrontColorMode == ColorMode.FLOW) or (part == "BACK" and self.__curBackColorMode == ColorMode.FLOW)): 
             # check if flow timer is running
-            if (self.__timerColorFlow == NotImplemented):
-                # reset saved color mode to start timer
-                self.setColorMode("FRONT", self.__curFrontColorMode)
-                self.setColorMode("BACK", self.__curBackColorMode)
+            # if (self.__timerColorFlow == NotImplemented):
+            #     # reset saved color mode to start timer
+            #     self.setColorMode("FRONT", self.__curFrontColorMode)
+            #     self.setColorMode("BACK", self.__curBackColorMode)
 
             colorSteps = ledstrip_config.LED_FLOW_STEPS
             hue = (self.__curFlowStep * (1.0 / colorSteps))
