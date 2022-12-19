@@ -32,6 +32,21 @@ class WifiMode(Enum):
     CLIENT = 1
     UNKNOWN = 5
 
+# special colors have even numbers
+class ColorMode(Enum):
+    # normal color mode
+    SELECTION = 1
+    WARMWHITE = 3
+    COLDWHITE = 5
+    # special color mode
+    RAINBOW = 2
+    FLOW = 4
+    PARTY = 6
+
+    def isSpecialColor(self) -> bool:
+        return (self.value % 2 == 0)
+
+
 def roundTimeUpDown(x, base=5):
     return base * round(x/base)
 
@@ -71,7 +86,7 @@ class WordClock:
         # LED current front color
         self.__curFrontColor: int = self.__saved_userConfig.getint('FRONT', 'Color')
         # LED front special color rainbow
-        self.__curFrontColorRainbow: bool = self.__saved_userConfig.getboolean('FRONT', 'ColorRainbow')
+        self.__curFrontColorMode: ColorMode = ColorMode(self.__saved_userConfig.getint('FRONT', 'ColorMode'))
 
         # LED current back status
         self.__curBackStatus: bool = self.__saved_userConfig.getboolean('BACK', 'Status')
@@ -80,7 +95,7 @@ class WordClock:
         # LED current back color
         self.__curBackColor:int = self.__saved_userConfig.getint('BACK', 'Color')
         # LED front special color rainbow
-        self.__curBackColorRainbow: bool = self.__saved_userConfig.getboolean('BACK', 'ColorRainbow')
+        self.__curBackColorMode: ColorMode = ColorMode(self.__saved_userConfig.getint('BACK', 'ColorMode'))
 
         # LED front customization "ES IST"
         self.__customItIs: bool = self.__saved_userConfig.getboolean('CUSTOM', 'ItIs')
@@ -115,7 +130,6 @@ class WordClock:
         self.__saved_userConfig.add_section("SETTINGS")
         self.__saved_userConfig.set('SETTINGS', 'SyncBrightness', str(default_user_config.CONFIG_DEFAULT_SYNC_BRIGHTNESS))
         self.__saved_userConfig.set('SETTINGS', 'SyncColor', str(default_user_config.CONFIG_DEFAULT_SYNC_COLOR))
-        self.__saved_userConfig.set('SETTINGS', 'PartyMode', str(default_user_config.CONFIG_DEFAULT_PARTYMODE))
 
         self.__saved_userConfig.add_section("FRONT")
         self.__saved_userConfig.set('FRONT', 'Status', str(default_user_config.CONFIG_DEFAULT_LED_FRONT_STATUS))
@@ -123,7 +137,7 @@ class WordClock:
         self.__saved_userConfig.set('FRONT', 'Brightness', str(default_user_config.CONFIG_DEFAULT_LED_BRIGHTNESS))
         self.__saved_userConfig.set('FRONT', 'BrightOffset', str(default_user_config.CONFIG_DEFAULT_FRONT_BRIGHTNESS_OFFSETT))
         self.__saved_userConfig.set('FRONT', 'Color', str(default_user_config.CONFIG_DEFAULT_LED_FRONT_COLOR))
-        self.__saved_userConfig.set('FRONT', 'ColorRainbow', str(default_user_config.CONFIG_DEFAULT_LED_FRONT_RAINBOW))
+        self.__saved_userConfig.set('FRONT', 'ColorMode', str(default_user_config.CONFIG_DEFAULT_COLOR_MODE.value))
 
         self.__saved_userConfig.add_section("BACK")
         self.__saved_userConfig.set('BACK', 'Status', str(default_user_config.CONFIG_DEFAULT_LED_BACK_STATUS))
@@ -131,7 +145,7 @@ class WordClock:
         self.__saved_userConfig.set('BACK', 'Brightness', str(default_user_config.CONFIG_DEFAULT_LED_BRIGHTNESS))
         self.__saved_userConfig.set('BACK', 'BrightOffset', str(default_user_config.CONFIG_DEFAULT_BACK_BRIGHTNESS_OFFSETT))
         self.__saved_userConfig.set('BACK', 'Color', str(default_user_config.CONFIG_DEFAULT_LED_BACK_COLOR))
-        self.__saved_userConfig.set('BACK', 'ColorRainbow', str(default_user_config.CONFIG_DEFAULT_LED_BACK_RAINBOW))
+        self.__saved_userConfig.set('BACK', 'ColorMode', str(default_user_config.CONFIG_DEFAULT_COLOR_MODE.value))
 
         self.__saved_userConfig.add_section("ALARM")
         self.__saved_userConfig.set('ALARM', 'Status', str(default_user_config.CONFIG_DEFAULT_ALARM_STATUS))
@@ -197,23 +211,20 @@ class WordClock:
         # SETTINGS
         dataDict["SyncBright"] = str(self.__saved_userConfig.getboolean('SETTINGS', 'SyncBrightness'))
         dataDict["SyncColor"] = str(self.__saved_userConfig.getboolean('SETTINGS', 'SyncColor'))
-        dataDict["PartyMode"] = str(self.__saved_userConfig.getboolean('SETTINGS', 'PartyMode'))
         # FRONT
         dataDict["FrontStatus"] = str(self.__curFrontStatus)
         dataDict["FrontAutoBright"] = str(self.__saved_userConfig.getboolean('FRONT', 'ActiveAutoBright'))
         dataDict["FrontBright"] = str(self.__curFrontBrightness)
         dataDict["FrontBrightOffset"] = str(self.__saved_userConfig.getint('FRONT', 'BrightOffset'))
         dataDict["FrontColor"] = self.__getHexStringFromColor(self.__curFrontColor)
-        dataDict["FrontColorW"] = str((self.__curFrontColor >> 24 & 0xff) == 0xff)
-        dataDict["FrontColorRainbow"] = str(self.__saved_userConfig.getboolean('FRONT', 'ColorRainbow'))
+        dataDict["FrontColorMode"] = self.__curFrontColorMode.name
         # BACK
         dataDict["BackStatus"] = str(self.__curBackStatus)
         dataDict["BackAutoBright"] = str(self.__saved_userConfig.getboolean('BACK', 'ActiveAutoBright'))
         dataDict["BackBright"] = str(self.__curBackBrightness)
         dataDict["BackBrightOffset"] = str(self.__saved_userConfig.getint('BACK', 'BrightOffset'))
         dataDict["BackColor"] = self.__getHexStringFromColor(self.__curBackColor)
-        dataDict["BackColorW"] = str((self.__curBackColor >> 24 & 0xff) == 0xff)
-        dataDict["BackColorRainbow"] = str(self.__saved_userConfig.getboolean('BACK', 'ColorRainbow'))
+        dataDict["BackColorMode"] = self.__curBackColorMode.name
         # ALARM
         dataDict["AlarmStatus"] = str(self.__saved_userConfig.getboolean('ALARM', 'Status'))
         dataDict["AlarmParts"] = str(self.__saved_userConfig.get('ALARM', 'Parts'))
@@ -483,8 +494,6 @@ class WordClock:
         else: return False
 
     def setColor(self, part: str, color: int, wwKeep: bool, storeColor: bool = True) -> None:
-        # disable special Color
-        self.setSpecialColor(False, part)
         # color sync is on
         if (self.__saved_userConfig.getboolean('SETTINGS', 'SyncColor')):
             curColor = 0
@@ -499,83 +508,47 @@ class WordClock:
             self.updateFront()
             self.updateBack()
 
-        else:
-            if (part == "FRONT"):
-                if (wwKeep): color = self.__setColorOnly(self.__curFrontColor, color)
-                self.__curFrontColor = color
-                if (storeColor): self.__saved_userConfig.set('FRONT', 'Color', str(color))
-                self.updateFront()
+        elif (part == "FRONT"):
+            if (wwKeep): color = self.__setColorOnly(self.__curFrontColor, color)
+            self.__curFrontColor = color
+            if (storeColor): self.__saved_userConfig.set('FRONT', 'Color', str(color))
+            self.updateFront()
 
-            elif (part == "BACK"):
-                if (wwKeep): color = self.__setColorOnly(self.__curBackColor, color)
-                self.__curBackColor = color
-                if (storeColor): self.__saved_userConfig.set('BACK', 'Color', str(color))
-                self.updateBack()
+        elif (part == "BACK"):
+            if (wwKeep): color = self.__setColorOnly(self.__curBackColor, color)
+            self.__curBackColor = color
+            if (storeColor): self.__saved_userConfig.set('BACK', 'Color', str(color))
+            self.updateBack()
 
         # update config file
         if (storeColor): self.__updateConfigFile()
 
-    def setSpecialColor(self, status: bool, part: str = "NONE", specialColor: str = "NONE"):
-        if (specialColor == "NONE" and part == "NONE"):
-            self.__curFrontColorRainbow = status
-            self.__curBackColorRainbow = status
+
+    def setColorMode(self, part: str, specialColor: ColorMode):
+        # check for color sync
+        if (self.__saved_userConfig.getboolean('SETTINGS', 'SyncColor')):
+            self.__curFrontColorMode = specialColor
+            self.__curBackColorMode = specialColor
             # save settings remanent
-            self.__saved_userConfig.set('FRONT', 'ColorRainbow', str(status))
-            self.__saved_userConfig.set('BACK', 'ColorRainbow', str(status))
+            self.__saved_userConfig.set('FRONT', 'ColorMode', str(specialColor.value))
+            self.__saved_userConfig.set('BACK', 'ColorMode', str(specialColor.value))
             # refresh LEDs
             self.updateFront()
             self.updateBack()
-        elif (specialColor == "NONE" and part == "FRONT"):
-            self.__curFrontColorRainbow = status
+
+        elif (part == 'FRONT'):
+            self.__curFrontColorMode = specialColor
             # save settings remanent
-            self.__saved_userConfig.set('FRONT', 'ColorRainbow', str(status))
+            self.__saved_userConfig.set('FRONT', 'ColorMode', str(specialColor.value))
             # refresh LEDs
             self.updateFront()
-            # check for color sync
-            if (self.__saved_userConfig.getboolean('SETTINGS', 'SyncColor')):
-                self.__curBackColorRainbow = status
-                # save settings remanent
-                self.__saved_userConfig.set('BACK', 'ColorRainbow', str(status))
-                # refresh LEDs
-                self.updateBack()
 
-        elif (specialColor == "NONE" and part == "BACK"):
-            self.__curBackColorRainbow = status
+        elif (part == "BACK"):
+            self.__curBackColorMode = specialColor
             # save settings remanent
-            self.__saved_userConfig.set('BACK', 'ColorRainbow', str(status))
+            self.__saved_userConfig.set('BACK', 'ColorMode', str(specialColor.value))
             # refresh LEDs
             self.updateBack()
-            # check for color sync
-            if (self.__saved_userConfig.getboolean('SETTINGS', 'SyncColor')):
-                self.__curFrontColorRainbow = status
-                # save settings remanent
-                self.__saved_userConfig.set('FRONT', 'ColorRainbow', str(status))
-                # refresh LEDs
-                self.updateFront()
-
-        elif (specialColor == "Rainbow"):
-            # color sync is on
-            if (self.__saved_userConfig.getboolean('SETTINGS', 'SyncColor')):
-                self.__curFrontColorRainbow = status
-                self.__curBackColorRainbow = status
-                # save settings remanent
-                self.__saved_userConfig.set('FRONT', 'ColorRainbow', str(status))
-                self.__saved_userConfig.set('BACK', 'ColorRainbow', str(status))
-                # refresh LEDs
-                self.updateFront()
-                self.updateBack()
-            elif (part == "FRONT"):
-                self.__curFrontColorRainbow = status
-                # save settings remanent
-                self.__saved_userConfig.set('FRONT', 'ColorRainbow', str(status))
-                # refresh LEDs
-                self.updateFront()
-            elif (part == "BACK"):
-                self.__curBackColorRainbow = status
-                # save settings remanent
-                self.__saved_userConfig.set('BACK', 'ColorRainbow', str(status))
-                # refresh LEDs
-                self.updateBack()
             
         # update config file
         self.__updateConfigFile()
@@ -729,28 +702,12 @@ class WordClock:
             self.__updateConfigFile()
             # update LEDs
             self.adjustBrightness(0, "FRONT")
-        elif (setting == "FrontColorW"):
-            if (value): 
-                newColor = self.__curFrontColor 
-                newColor |= (0xff << 24)
-            else: 
-                newColor = self.__curFrontColor
-                newColor &= ~(0xff << 24)
-            self.setColor("FRONT", newColor, False)
         elif (setting == "BackAutoBright"):
             # update config file
             self.__saved_userConfig.set('BACK', 'ActiveAutoBright', str(value))
             self.__updateConfigFile()
             # update LEDs
             self.adjustBrightness(0, "BACK")
-        elif (setting == "BackColorW"):
-            if (value): 
-                newColor = self.__curBackColor 
-                newColor |= (0xff << 24)
-            else: 
-                newColor = self.__curBackColor 
-                newColor &= ~(0xff << 24)
-            self.setColor("BACK", newColor, False)
         elif (setting == "CustomItIs"):
             # update config file   
             self.__saved_userConfig.set('CUSTOM', 'ItIs', str(value))
@@ -823,31 +780,44 @@ class WordClock:
         return colorStr
 
     def __getNextPixelColor(self, part: str, pixelNum: int) -> int:
+        colorForPixel: int = Color(0, 0, 0, 0)
         colorIter: int = 0
         colorSteps: int = 0
 
-        # if we are in normal color mode just return current color of the specific part
-        if(part == "FRONT" and not self.__curFrontColorRainbow): return self.__curFrontColor
-        elif(part == "BACK" and not self.__curBackColorRainbow): return self.__curBackColor
+        ## NORMAL MODE ##################################################################################################
+        if(part == "FRONT" and self.__curFrontColorMode == ColorMode.SELECTION): colorForPixel = self.__curFrontColor
+        elif(part == "BACK" and self.__curBackColorMode == ColorMode.SELECTION): colorForPixel = self.__curBackColor
 
-        # rainbow colors is activated return color of next pixel
-        
-        # we have 10 rows and 11 columns 
+        ## WARMWHITE MODE ###############################################################################################
+        elif (part == "FRONT" and self.__curFrontColorMode == ColorMode.WARMWHITE): colorForPixel = Color(0, 0, 0, 255)
+        elif (part == "BACK" and self.__curBackColorMode == ColorMode.WARMWHITE): colorForPixel = Color(0, 0, 0, 255)
+
+        ## COLDWHITE MODE ###############################################################################################
+        elif (part == "FRONT" and self.__curFrontColorMode == ColorMode.COLDWHITE): colorForPixel = Color(255, 255, 255)
+        elif (part == "BACK" and self.__curBackColorMode == ColorMode.COLDWHITE): colorForPixel = Color(255, 255, 255)
+
+        ## RAINBOW ######################################################################################################
+        # front rainbow colors is activated return color of next pixel
         # make a rainbow from left to right
-        # get current colum number from array
-        elif(part == "FRONT"): 
+        elif(part == "FRONT" and self.__curFrontColorMode == ColorMode.RAINBOW): 
             colorIter = (int(pixelNum / 10))
             colorSteps = 11
+            hue = (colorIter * (1.0 / colorSteps))
+            (r, g, b) = colorsys.hsv_to_rgb(hue, 1.0, 1.0)
+            R, G, B = int(255 * r), int(255 * g), int(255 * b)
+            colorForPixel = Color(R, G, B)
 
+        # back rainbow colors is activated return color of next pixel
         # create a split between left and right
         # rainbow from top to bottom
-        elif(part == "BACK"): 
+        elif(part == "BACK" and self.__curBackColorMode == ColorMode.RAINBOW): 
             # mirrow left side
             if(pixelNum < int(ledstrip_config.LED_BACK_COUNT / 2)): pixelNum = (int(ledstrip_config.LED_BACK_COUNT / 2) - 1) - pixelNum
             colorIter = (int(pixelNum % (ledstrip_config.LED_BACK_COUNT / 2)))
             colorSteps = ledstrip_config.LED_BACK_COUNT 
+            hue = (colorIter * (1.0 / colorSteps))
+            (r, g, b) = colorsys.hsv_to_rgb(hue, 1.0, 1.0)
+            R, G, B = int(255 * r), int(255 * g), int(255 * b)
+            colorForPixel = Color(R, G, B)
 
-        hue = (colorIter * (1.0 / colorSteps))
-        (r, g, b) = colorsys.hsv_to_rgb(hue, 1.0, 1.0)
-        R, G, B = int(255 * r), int(255 * g), int(255 * b)
-        return int(Color(R, G, B))
+        return colorForPixel

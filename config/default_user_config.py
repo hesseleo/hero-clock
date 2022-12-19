@@ -3,6 +3,7 @@
 # Created: September 2022
 
 from rpi_ws281x import Color
+from wordclock import ColorMode
 
 # User Settings
 CONFIG_DEFAULT_FRONT_AUTO_BRIGHTNESS = True
@@ -11,13 +12,13 @@ CONFIG_DEFAULT_BACK_AUTO_BRIGHTNESS = True
 CONFIG_DEFAULT_BACK_BRIGHTNESS_OFFSETT = 0
 CONFIG_DEFAULT_SYNC_BRIGHTNESS = True
 CONFIG_DEFAULT_SYNC_COLOR = True
-CONFIG_DEFAULT_PARTYMODE = False
+CONFIG_DEFAULT_COLOR_MODE = ColorMode.WARMWHITE
 
 # Saved Settings
 CONFIG_DEFAULT_LED_BRIGHTNESS = 0           # Set to 0 for darkest and 255 for brightest
-CONFIG_DEFAULT_LED_FRONT_COLOR = Color(0, 0, 0, 255) # warm white is default
+CONFIG_DEFAULT_LED_FRONT_COLOR = Color(0, 0, 255, 0) # front is blue
 CONFIG_DEFAULT_LED_FRONT_RAINBOW = False    # front special color setting rainbow
-CONFIG_DEFAULT_LED_BACK_COLOR = Color(0, 0, 0, 255)  # warm white is default
+CONFIG_DEFAULT_LED_BACK_COLOR = Color(255, 255, 0, 0)  # back is orange
 CONFIG_DEFAULT_LED_BACK_RAINBOW = False     # front special color setting rainbow
 CONFIG_DEFAULT_LED_FRONT_STATUS = True      # switch front LED on and off
 CONFIG_DEFAULT_LED_BACK_STATUS = True       # switch back LED on and off

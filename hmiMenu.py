@@ -7,7 +7,7 @@ from enum import Enum
 
 from rpi_ws281x import Color
 
-from wordclock import WordClock
+from wordclock import WordClock, ColorMode
 
 
 class ClockMenu():
@@ -57,10 +57,10 @@ class ClockMenu():
 
             if (self.activeFrontColorStep == 0):
                 # set color warm white
-                self.wordClock.setColor("FRONT", self.HMI_START_COLOR, False)
+                self.wordClock.setColorMode("FRONT", ColorMode.WARMWHITE)
             elif (self.activeFrontColorStep == 1):
                 # set special color rainbow
-                self.wordClock.setSpecialColor(True, "FRONT", "Rainbow")
+                self.wordClock.setColorMode("FRONT", ColorMode.RAINBOW)
             else:
                 # set next color
                 self.wordClock.setColor("FRONT", self.generateNextColor((self.activeFrontColorStep - self.NUMBER_OF_SPECIAL_COLORS) * (1.0 / self.COLOR_STEPS)), False)
@@ -87,10 +87,10 @@ class ClockMenu():
 
             if (self.activeBackColorStep == 0):
                 # set color warm white
-                self.wordClock.setColor("BACK", self.HMI_START_COLOR, False)
+                self.wordClock.setColorMode("BACK", ColorMode.WARMWHITE)
             elif (self.activeBackColorStep == 1):
                 # set special color rainbow
-                self.wordClock.setSpecialColor(True, "BACK", "Rainbow")
+                self.wordClock.setColorMode("BACK", ColorMode.RAINBOW)
             else:
                 # set next color
                 self.wordClock.setColor("BACK", self.generateNextColor((self.activeBackColorStep - self.NUMBER_OF_SPECIAL_COLORS) * (1.0 / self.COLOR_STEPS)), False)

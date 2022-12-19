@@ -21,7 +21,7 @@ import config.wordclock_config as wordclock_config
 from autoBrightness import AutoBrightness
 from hmiMenu import ClockMenu
 from repeatableTimer import RepeatableTimer
-from wordclock import WifiMode, WordClock
+from wordclock import ColorMode, WifiMode, WordClock
 
 # LOGGING ########################################################################
 WORKING_DIR = os.path.dirname(__file__)
@@ -85,7 +85,7 @@ def setBrightness():
     return jsonify({'result': result}), 201 
 
 @app.route('/setColor', methods=['POST'])
-def setFrontColor():
+def setColor():
     if not request.json:
         abort(400)
 
@@ -95,6 +95,7 @@ def setFrontColor():
     fcInts = tuple(int((colorStr.lstrip('#'))[i:i+2], 16) for i in (0, 2, 4))
     frontColor = Color(fcInts[0], fcInts[1], fcInts[2], 0)
 
+    wordClock.setColorMode(part, ColorMode.SELECTION)
     wordClock.setColor(part, frontColor, True)
 
     # make a result to respond the api request
@@ -104,22 +105,20 @@ def setFrontColor():
     }
     return jsonify({'result': result}), 201 
 
-@app.route('/setSpecialColor', methods=['POST'])
-def setSpecialColor():
+@app.route('/setColorMode', methods=['POST'])
+def setColorMode():
     if not request.json:
         abort(400)
 
-    specialColor = str(request.json['specialColor'])
+    colorMode = str(request.json['colorMode'])
     part = str(request.json['part'])
-    value = bool(request.json['value'])
 
-    wordClock.setSpecialColor(value, part, specialColor)
+    wordClock.setColorMode(part, ColorMode(colorMode))
 
     # make a result to respond the api request
     result = {
-        'specialColor': request.json['specialColor'],
+        'colorMode': request.json['colorMode'],
         'part': request.json['part'],
-        'value': request.json['value']
     }
     return jsonify({'result': result}), 201 
 

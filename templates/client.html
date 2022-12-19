@@ -38,6 +38,7 @@
       background: rgb(3, 51, 53);   /* Green background */
       cursor: pointer; /* Cursor on hover */
    }
+
    
    
    
@@ -46,16 +47,25 @@
 <div class="content">
    <h1 style="color: aliceblue; margin-bottom: 30px;">HeRoClock Client</h1> 
    
-   <body class="container" style="text-align:center; background-color:rgb(9, 81, 83);">
+   <body class="container" style="text-align:center; background-color:rgb(9, 81, 83); line-height: 250%;">
 
       <div>
          <h2 style="color: aliceblue; margin-bottom: 10px; margin-top: 30px;">Front
-            <input type="checkbox" id="fcPower" name="fcPower" checked></h2> 
+         <input type="checkbox" id="fcPower" name="fcPower" checked></h2> 
+      </div>
+      <div>
+         <label for="dd_frontColorMode">Select Color Mode:</label>
+         <select id="dd_frontColorMode" name="dd_frontColorMode">
+            <option value="SELECTION">Color Selection</option>
+            <option value="WARMWHITE">Warm White</option>
+            <option value="COLDWHITE">Cold White</option>
+            <option value="RAINBOW">Rainbow</option>
+            <option value="FLOW">Flow</option>
+            <option value="PARTY">Party</option>
+         </select>
+      </div>
+      <label for="frontColor">Color Selection:</label>
          <input type="color" id="frontColor" name="frontColor" value="#000000">
-         <label for="warmWhite" style="margin-left: 30px; margin-right: 5px;">Warm White:</label>
-         <input type="checkbox" id="fcWarmWhite" name="fcWarmWhite" checked>
-         <label for="cb_rainbowF" style="margin-left: 30px; margin-right: 5px;">Rainbow:</label>
-         <input type="checkbox" id="cb_rainbowF" name="cb_rainbowF" checked>
       </div>
       
       <div class="slidecontainer">
@@ -68,12 +78,19 @@
       
       <div>
          <h2 style="color: aliceblue; margin-bottom: 10px; margin-top: 30px;">Back
-            <input type="checkbox" id="bcPower" name="bcPower" checked></h2> 
-         <input type="color" id="backColor" name="backColor" value="#000000" disabled>
-         <label for="warmWhite" style="margin-left: 30px; margin-right: 5px;">Warm White:</label>
-         <input type="checkbox" id="bcWarmWhite" name="bcWarmWhite" checked disabled>
-         <label for="cb_rainbowB" style="margin-left: 30px; margin-right: 5px;">Rainbow:</label>
-         <input type="checkbox" id="cb_rainbowB" name="cb_rainbowB" checked disabled>
+         <input type="checkbox" id="bcPower" name="bcPower" checked></h2> 
+      </div>
+      <div>
+         <label for="dd_backColorMode">Select Color Mode:</label>
+         <select id="dd_backColorMode" name="dd_backColorMode">
+            <option value="SELECTION">Color Selection</option>
+            <option value="WARMWHITE">Warm White</option>
+            <option value="COLDWHITE">Cold White</option>
+            <option value="RAINBOW">Rainbow</option>
+            <option value="FLOW">Flow</option>
+            <option value="PARTY">Party</option>
+         </select>
+      </div>
       </div>
 
       <div class="slidecontainer">
@@ -155,16 +172,25 @@
             sendData(data)
          }
 
-         var sl_frontBright = document.getElementById("bightnessSliderFront");
-         var lb_frontBright = document.getElementById("valueBrightFront");
-         lb_frontBright.innerHTML = sl_frontBright.value;
-         sl_frontBright.oninput = function() {
-            lb_frontBright.innerHTML = this.value;
+         var dd_frontColorMode = document.getElementById("dd_frontColorMode");
+         dd_frontColorMode.onchange = function() {
             data = { 
+               "colorMode" : this.value,
                "part"   : "FRONT",
-               "bright" : this.value
             }
-            let url = "http://heroclock:5000/setBrightness";
+            let url = "http://heroclock:5000/setColorMode";
+            openConnection(url)
+            sendData(data)
+         }
+
+         var cpick_frontColor = document.getElementById("frontColor");
+         cpick_frontColor.addEventListener("input", updateFrontColor, false);
+         function updateFrontColor(event) {         
+            data = {
+               "part"   : "FRONT",
+               "color"  : event.target.value
+            }
+            let url = "http://heroclock:5000/setColor";
             openConnection(url)
             sendData(data)
          }
@@ -182,6 +208,20 @@
             setTimeout(updateConfig, 100)
          }
 
+         var sl_frontBright = document.getElementById("bightnessSliderFront");
+         var lb_frontBright = document.getElementById("valueBrightFront");
+         lb_frontBright.innerHTML = sl_frontBright.value;
+         sl_frontBright.oninput = function() {
+            lb_frontBright.innerHTML = this.value;
+            data = { 
+               "part"   : "FRONT",
+               "bright" : this.value
+            }
+            let url = "http://heroclock:5000/setBrightness";
+            openConnection(url)
+            sendData(data)
+         }
+
          var cb_backStatus = document.getElementById("bcPower")
          cb_backStatus.onchange = function() {
             data = { 
@@ -193,16 +233,25 @@
             sendData(data)
          }
 
-         var sl_backBright = document.getElementById("bightnessSliderBack");
-         var lb_backBright = document.getElementById("valueBrightBack");
-         lb_backBright.innerHTML = sl_backBright.value;
-         sl_backBright.oninput = function() {
-            lb_backBright.innerHTML = this.value;
+         var dd_backColorMode = document.getElementById("dd_backColorMode");
+         dd_backColorMode.onchange = function() {
             data = { 
+               "colorMode" : this.value,
                "part"   : "BACK",
-               "bright" : this.value
             }
-            let url = "http://heroclock:5000/setBrightness";
+            let url = "http://heroclock:5000/setColorMode";
+            openConnection(url)
+            sendData(data)
+         }
+
+         var cpick_backColor = document.getElementById("backColor");
+         cpick_backColor.addEventListener("input", updateBackColor, false);
+         function updateBackColor(event) {
+            data = {
+               "part"   : "BACK",
+               "color"  : event.target.value
+            }
+            let url = "http://heroclock:5000/setColor";
             openConnection(url)
             sendData(data)
          }
@@ -220,72 +269,16 @@
             setTimeout(updateConfig, 100)
          }
 
-         var cpick_frontColor = document.getElementById("frontColor");
-         cpick_frontColor.addEventListener("input", updateFrontColor, false);
-         function updateFrontColor(event) {         
-            data = {
-               "part"   : "FRONT",
-               "color"  : event.target.value
-            }
-            let url = "http://heroclock:5000/setColor";
-            openConnection(url)
-            sendData(data)
-         }
-
-         var cb_frontWhite = document.getElementById("fcWarmWhite")
-         cb_frontWhite.onchange = function() {
+         var sl_backBright = document.getElementById("bightnessSliderBack");
+         var lb_backBright = document.getElementById("valueBrightBack");
+         lb_backBright.innerHTML = sl_backBright.value;
+         sl_backBright.oninput = function() {
+            lb_backBright.innerHTML = this.value;
             data = { 
-               "setting" : "FrontColorW",
-               "value" : this.checked
-            }
-            let url = "http://heroclock:5000/setSettings";
-            openConnection(url)
-            sendData(data)
-         }
-
-         var cb_frontRainbow = document.getElementById("cb_rainbowF")
-         cb_frontRainbow.onchange = function() {
-            data = { 
-               "specialColor" : "Rainbow",
-               "part"   : "FRONT",
-               "value" : this.checked
-            }
-            let url = "http://heroclock:5000/setSpecialColor";
-            openConnection(url)
-            sendData(data)
-         }
-
-         var cpick_backColor = document.getElementById("backColor");
-         cpick_backColor.addEventListener("input", updateBackColor, false);
-         function updateBackColor(event) {
-            data = {
                "part"   : "BACK",
-               "color"  : event.target.value
+               "bright" : this.value
             }
-            let url = "http://heroclock:5000/setColor";
-            openConnection(url)
-            sendData(data)
-         }
-
-         var cb_backWhite = document.getElementById("bcWarmWhite")
-         cb_backWhite.onchange = function() {
-            data = { 
-               "setting" : "BackColorW",
-               "value" : this.checked
-            }
-            let url = "http://heroclock:5000/setSettings";
-            openConnection(url)
-            sendData(data)
-         }
-
-         var cb_backRainbow = document.getElementById("cb_rainbowB")
-         cb_backRainbow.onchange = function() {
-            data = { 
-               "specialColor" : "Rainbow",
-               "part"   : "BACK",
-               "value" : this.checked
-            }
-            let url = "http://heroclock:5000/setSpecialColor";
+            let url = "http://heroclock:5000/setBrightness";
             openConnection(url)
             sendData(data)
          }
