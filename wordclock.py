@@ -750,10 +750,10 @@ class WordClock:
     def __animatedColorTimer(self):
         # update front / back depending on if there using flow mode
         if (self.__curFrontColorMode == ColorMode.FLOW and self.__curBackColorMode == ColorMode.FLOW):
-            self.updateFront
-            self.updateBack
-        elif (self.__curFrontColorMode == ColorMode.FLOW): self.updateFront
-        else: self.updateBack
+            self.updateFront()
+            self.updateBack()
+        elif (self.__curFrontColorMode == ColorMode.FLOW): self.updateFront()
+        else: self.updateBack()
         # update flow step
         if(self.__curFlowStep < ledstrip_config.LED_FLOW_STEPS): self.__curFlowStep += 1
         else: self.__curFlowStep = 0
