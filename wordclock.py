@@ -544,6 +544,8 @@ class WordClock:
                 # create timer for flow color mode and start it
                 self.__timerColorFlow = RepeatableTimer(ledstrip_config.LED_ANIMATION_TIMER_INTERVAL, self.__animatedColorTimer)
                 self.__timerColorFlow.start()
+                # DEBUG
+                print("Start FLOW timer")
 
         # FLOW color mode is not used
         elif (self.__timerColorFlow != NotImplemented):
@@ -832,10 +834,10 @@ class WordClock:
         # front flow colors is activated change color smoothly over time 
         elif ((part == "FRONT" and self.__curFrontColorMode == ColorMode.FLOW) or (part == "BACK" and self.__curBackColorMode == ColorMode.FLOW)): 
             # check if flow timer is running
-            # if (self.__timerColorFlow == NotImplemented):
-            #     # reset saved color mode to start timer
-            #     self.setColorMode("FRONT", self.__curFrontColorMode)
-            #     self.setColorMode("BACK", self.__curBackColorMode)
+            if (self.__timerColorFlow == NotImplemented):
+                # reset saved color mode to start timer
+                self.setColorMode("FRONT", self.__curFrontColorMode)
+                self.setColorMode("BACK", self.__curBackColorMode)
 
             colorSteps = ledstrip_config.LED_FLOW_STEPS
             hue = (self.__curFlowStep * (1.0 / colorSteps))
