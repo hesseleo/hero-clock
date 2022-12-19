@@ -172,6 +172,7 @@
          
          var cb_frontStatus = document.getElementById("fcPower")
          cb_frontStatus.onchange = function() {
+
             data = { 
                "setting" : "FrontStatus",
                "value" : this.checked
@@ -183,6 +184,7 @@
 
          var dd_frontColorMode = document.getElementById("dd_frontColorMode");
          dd_frontColorMode.onchange = function() {
+
             data = { 
                "colorMode" : this.value,
                "part"   : "FRONT",
@@ -194,7 +196,8 @@
 
          var cpick_frontColor = document.getElementById("frontColor");
          cpick_frontColor.addEventListener("input", updateFrontColor, false);
-         function updateFrontColor(event) {         
+         function updateFrontColor(event) {        
+
             data = {
                "part"   : "FRONT",
                "color"  : event.target.value
@@ -206,6 +209,7 @@
 
          var cb_autoBrightFront = document.getElementById("cbAutoBrightFront")
          cb_autoBrightFront.onchange = function() {
+
             data = { 
                "setting" : "FrontAutoBright",
                "value" : this.checked
@@ -221,6 +225,7 @@
          var lb_frontBright = document.getElementById("valueBrightFront");
          lb_frontBright.innerHTML = sl_frontBright.value;
          sl_frontBright.oninput = function() {
+
             lb_frontBright.innerHTML = this.value;
             data = { 
                "part"   : "FRONT",
@@ -233,6 +238,7 @@
 
          var cb_backStatus = document.getElementById("bcPower")
          cb_backStatus.onchange = function() {
+
             data = { 
                "setting" : "BackStatus",
                "value" : this.checked
@@ -244,6 +250,7 @@
 
          var dd_backColorMode = document.getElementById("dd_backColorMode");
          dd_backColorMode.onchange = function() {
+
             data = { 
                "colorMode" : this.value,
                "part"   : "BACK",
@@ -256,6 +263,7 @@
          var cpick_backColor = document.getElementById("backColor");
          cpick_backColor.addEventListener("input", updateBackColor, false);
          function updateBackColor(event) {
+
             data = {
                "part"   : "BACK",
                "color"  : event.target.value
@@ -267,6 +275,7 @@
 
          var cb_autoBrightBack = document.getElementById("cbAutoBrightBack")
          cb_autoBrightBack.onchange = function() {
+
             data = { 
                "setting" : "BackAutoBright",
                "value" : this.checked
@@ -282,6 +291,7 @@
          var lb_backBright = document.getElementById("valueBrightBack");
          lb_backBright.innerHTML = sl_backBright.value;
          sl_backBright.oninput = function() {
+
             lb_backBright.innerHTML = this.value;
             data = { 
                "part"   : "BACK",
@@ -314,12 +324,10 @@
 
             if (this.checked) {
                cpick_backColor.disabled = true
-               cb_backWhite.disabled = true
-               cb_backRainbow.disabled = true
+               dd_backColorMode.disabled = true
             } else {
                cpick_backColor.disabled = false
-               cb_backWhite.disabled = false
-               cb_backRainbow.disabled = false
+               dd_backColorMode.disabled = false
             }
 
             data = { 
@@ -435,7 +443,6 @@
             // SETTINGS
             var bool_syncBright = (curConfigList["SyncBright"] === "True")
             var bool_syncColor = (curConfigList["SyncColor"] === "True")
-            var bool_partyMode = (curConfigList["PartyMode"] === "True")
 
             // FRONT
             var bool_frontStatus = (curConfigList["FrontStatus"] === "True")
@@ -443,8 +450,7 @@
             var int_frontBright = parseInt(curConfigList["FrontBright"])
             var int_frontBrightOffset = parseInt(curConfigList["FrontBrightOffset"])
             var str_frontColor = curConfigList["FrontColor"]
-            var bool_frontColorW = (curConfigList["FrontColorW"] === "True")
-            var bool_frontColorRainbow = (curConfigList["FrontColorRainbow"] === "True")
+            var str_frontColorMode = curConfigList["FrontColorMode"]
 
             // BACK
             var bool_backStatus = (curConfigList["BackStatus"] === "True")
@@ -453,7 +459,7 @@
             var int_backBrightOffset = parseInt(curConfigList["BackBrightOffset"])
             var str_backColor = curConfigList["BackColor"]
             var bool_backColorW = (curConfigList["BackColorW"] === "True")
-            var bool_backColorRainbow = (curConfigList["BackColorRainbow"] === "True")
+            var str_backColorMode = curConfigList["BackColorMode"]
 
             // ALARM
             var bool_alarmStatus = (curConfigList["AlarmStatus"] === "True")
@@ -480,19 +486,16 @@
             cb_syncColor.checked = bool_syncColor
             if (cb_syncColor.checked) {
                cpick_backColor.disabled = true
-               cb_backWhite.disabled = true
-               cb_backRainbow.disabled = true
+               dd_backColorMode.disabled = true
             } else {
                cpick_backColor.disabled = false
-               cb_backWhite.disabled = false
-               cb_backRainbow.disabled = false
+               dd_backColorMode.disabled = false
             }
 
             // FRONT
             cb_frontStatus.checked = bool_frontStatus
             cb_autoBrightFront.checked = bool_frontAutoBright
-            cb_frontWhite.checked = bool_frontColorW
-            cb_frontRainbow.checked = bool_frontColorRainbow
+            dd_frontColorMode.value = str_frontColorMode
             cpick_frontColor.value = str_frontColor
             if (bool_frontAutoBright) {
                sl_frontBright.value = int_frontBrightOffset
@@ -508,8 +511,7 @@
             // BACK
             cb_backStatus.checked = bool_backStatus
             cb_autoBrightBack.checked = bool_backAutoBright
-            cb_backWhite.checked = bool_backColorW
-            cb_backRainbow.checked = bool_backColorRainbow
+            dd_backColorMode.value = str_backColorMode
             cpick_backColor.value = str_backColor
             if (bool_backAutoBright) {
                sl_backBright.min = -100
