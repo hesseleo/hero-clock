@@ -825,10 +825,9 @@ class WordClock:
                 # DEBUG
                 print("Start FLOW timer")
 
-            colorSteps = ledstrip_config.LED_FLOW_STEPS
-            hue = (self.__curFlowStep * (1.0 / colorSteps))
+            hue: float = (1.0 * float(self.__curFlowStep) / ledstrip_config.LED_FLOW_STEPS)
             (r, g, b) = colorsys.hsv_to_rgb(hue, 1.0, 1.0)
-            R, G, B = int(255 * r), int(255 * g), int(255 * b)
+            R, G, B = round(255 * r), round(255 * g), round(255 * b)
             colorForPixel = Color(R, G, B)
 
         # FLOW color mode is not used
