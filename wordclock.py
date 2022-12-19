@@ -523,12 +523,20 @@ class WordClock:
             # refresh LEDs
             self.updateFront()
 
+            # DEBUG
+            print("FRONT color mode changed to:", specialColor.name)
+            print("FRONT current color mode is:", self.__curFrontColorMode.name)
+
         elif (part == "BACK"):
             self.__curBackColorMode = specialColor
             # save settings remanent
             self.__saved_userConfig.set('BACK', 'ColorMode', str(specialColor.value))
             # refresh LEDs
             self.updateBack()
+
+            # DEBUG
+            print("BACK color mode changed to:", specialColor.name)
+            print("BACK current color mode is:", self.__curBackColorMode.name)
             
         # update config file
         self.__updateConfigFile()
