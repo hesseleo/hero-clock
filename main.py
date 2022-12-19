@@ -114,9 +114,6 @@ def setColorMode():
     colorMode = str(request.json['colorMode'])
     part = str(request.json['part'])
 
-    # DEBUG
-    print("Received color mode str:", colorMode)
-
     wordClock.setColorMode(part, ColorMode[colorMode])
 
     # make a result to respond the api request
