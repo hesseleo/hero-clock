@@ -6,8 +6,8 @@ import colorsys
 from enum import Enum
 
 from rpi_ws281x import Color
-
-from wordclock import WordClock, ColorMode
+from heroEnums import ColorMode
+from wordclock import WordClock
 
 
 class ClockMenu():

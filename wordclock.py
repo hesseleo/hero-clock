@@ -9,7 +9,6 @@ import math
 import os
 import time
 from configparser import ConfigParser
-from enum import Enum
 from threading import Lock
 from typing import Callable
 
@@ -20,32 +19,13 @@ from datetime import datetime, timedelta, time as dTime
 from alarmSleepWake import AlarmSleepWake
 import config.default_user_config as default_user_config
 import config.ledstrip_config as ledstrip_config
+from heroEnums import WifiMode, ColorMode
 import screenWifi
 import time2Word
 from repeatableTimer import RepeatableTimer
 
 WORKING_DIR = os.path.dirname(__file__)
 CONFIG_FILE_PATH = WORKING_DIR + "/config/saved_user_config.ini"
-
-class WifiMode(Enum):
-    ACCESS_POINT = 0
-    CLIENT = 1
-    UNKNOWN = 5
-
-# special colors have even numbers
-class ColorMode(Enum):
-    # normal color mode
-    SELECTION = 1
-    WARMWHITE = 3
-    COLDWHITE = 5
-    # special color mode
-    RAINBOW = 2
-    FLOW = 4
-    PARTY = 6
-
-    def isSpecialColor(self) -> bool:
-        return (self.value % 2 == 0)
-
 
 def roundTimeUpDown(x, base=5):
     return base * round(x/base)

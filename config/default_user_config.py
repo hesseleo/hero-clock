@@ -3,7 +3,7 @@
 # Created: September 2022
 
 from rpi_ws281x import Color
-from wordclock import ColorMode
+from heroEnums import ColorMode
 
 # User Settings
 CONFIG_DEFAULT_FRONT_AUTO_BRIGHTNESS = True

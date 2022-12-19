@@ -19,9 +19,10 @@ from rpi_ws281x import Color
 from connectWifi import connectNewWifi
 import config.wordclock_config as wordclock_config
 from autoBrightness import AutoBrightness
+from heroEnums import WifiMode, ColorMode
 from hmiMenu import ClockMenu
 from repeatableTimer import RepeatableTimer
-from wordclock import ColorMode, WifiMode, WordClock
+from wordclock import WordClock
 
 # LOGGING ########################################################################
 WORKING_DIR = os.path.dirname(__file__)
