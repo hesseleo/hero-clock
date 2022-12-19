@@ -537,22 +537,6 @@ class WordClock:
         # update config file
         self.__updateConfigFile()
 
-        # FLOW color mode is used
-        if (self.__curFrontColorMode == ColorMode.FLOW or self.__curBackColorMode == ColorMode.FLOW):
-            # check if flow timer is already running
-            if (self.__timerColorFlow == NotImplemented):   
-                # create timer for flow color mode and start it
-                self.__timerColorFlow = RepeatableTimer(ledstrip_config.LED_ANIMATION_TIMER_INTERVAL, self.__animatedColorTimer)
-                self.__timerColorFlow.start()
-                # DEBUG
-                print("Start FLOW timer")
-
-        # FLOW color mode is not used
-        elif (self.__timerColorFlow != NotImplemented):
-            # delete flow timer
-            self.__timerColorFlow.cancel()
-            self.__timerColorFlow = NotImplemented
-
 
     def menuBlink(self, part: str, setting: str) -> None:
         self.__lock_brightness.acquire()
@@ -833,16 +817,25 @@ class WordClock:
         ## FLOW #########################################################################################################
         # front flow colors is activated change color smoothly over time 
         elif ((part == "FRONT" and self.__curFrontColorMode == ColorMode.FLOW) or (part == "BACK" and self.__curBackColorMode == ColorMode.FLOW)): 
-            # check if flow timer is running
-            if (self.__timerColorFlow == NotImplemented):
-                # reset saved color mode to start timer
-                self.setColorMode("FRONT", self.__curFrontColorMode)
-                self.setColorMode("BACK", self.__curBackColorMode)
+            # check if flow timer is already running
+            if (self.__timerColorFlow == NotImplemented):   
+                # create timer for flow color mode and start it
+                self.__timerColorFlow = RepeatableTimer(ledstrip_config.LED_ANIMATION_TIMER_INTERVAL, self.__animatedColorTimer)
+                self.__timerColorFlow.start()
+                # DEBUG
+                print("Start FLOW timer")
 
             colorSteps = ledstrip_config.LED_FLOW_STEPS
             hue = (self.__curFlowStep * (1.0 / colorSteps))
             (r, g, b) = colorsys.hsv_to_rgb(hue, 1.0, 1.0)
             R, G, B = int(255 * r), int(255 * g), int(255 * b)
             colorForPixel = Color(R, G, B)
+
+        # FLOW color mode is not used
+        if ((part == "FRONT" and self.__curFrontColorMode != ColorMode.FLOW) or (part == "BACK" and self.__curBackColorMode != ColorMode.FLOW)):
+            if (self.__timerColorFlow != NotImplemented):
+                # delete flow timer
+                self.__timerColorFlow.cancel()
+                self.__timerColorFlow = NotImplemented
 
         return colorForPixel
