@@ -97,13 +97,12 @@ class WordClock:
         self.__backStrip = PixelStrip (   ledstrip_config.LED_BACK_COUNT, ledstrip_config.LED_BACK_PIN, ledstrip_config.LED_FREQ_HZ, 
                                             ledstrip_config.LED_DMA, ledstrip_config.LED_INVERT, self.__curBackBrightness, 
                                             ledstrip_config.LED_BACK_PWM_CHANNEL, ledstrip_config.LED_STRIP )
-        
+        self.__frontStrip.begin()
+        self.__backStrip.begin()
+
         # Set saved color mode
         self.setColorMode("FRONT", self.__curFrontColorMode)
         self.setColorMode("BACK", self.__curBackColorMode)
-
-        self.__frontStrip.begin()
-        self.__backStrip.begin()
 
         # create sleep wakeup alarm
         self.alarmSleepWake: AlarmSleepWake = AlarmSleepWake(self)
