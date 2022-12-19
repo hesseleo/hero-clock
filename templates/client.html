@@ -53,6 +53,7 @@
          <h2 style="color: aliceblue; margin-bottom: 10px; margin-top: 30px;">Front
          <input type="checkbox" id="fcPower" name="fcPower" checked></h2> 
       </div>
+
       <div>
          <label for="dd_frontColorMode">Select Color Mode:</label>
          <select id="dd_frontColorMode" name="dd_frontColorMode">
@@ -64,7 +65,9 @@
             <option value="PARTY">Party</option>
          </select>
       </div>
-      <label for="frontColor">Color Selection:</label>
+
+      <div>
+         <label for="frontColor">Color Selection:</label>
          <input type="color" id="frontColor" name="frontColor" value="#000000">
       </div>
       
@@ -80,6 +83,12 @@
          <h2 style="color: aliceblue; margin-bottom: 10px; margin-top: 30px;">Back
          <input type="checkbox" id="bcPower" name="bcPower" checked></h2> 
       </div>
+
+      <div>
+         <label for="backColor">Color Selection:</label>
+         <input type="color" id="backColor" name="backColor" value="#000000">
+      </div>
+
       <div>
          <label for="dd_backColorMode">Select Color Mode:</label>
          <select id="dd_backColorMode" name="dd_backColorMode">
@@ -384,8 +393,6 @@
                "sleepHour" : parseInt(sleepTime[0]),
                "sleepMin" : parseInt(sleepTime[1]),
             }
-            
-            console.log(data)
 
             let url = "http://heroclock:5000/setAlarm";
             openConnection(url)
