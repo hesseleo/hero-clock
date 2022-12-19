@@ -553,8 +553,9 @@ class WordClock:
                     # update flow step
                     if(self.__curFlowStep < ledstrip_config.LED_FLOW_STEPS): self.__curFlowStep += 1
                     else: self.__curFlowStep = 0
-                # create timer for flow color mode
+                # create timer for flow color mode and start it
                 self.__timerColorFlow = RepeatableTimer(0.5, timerFunction)
+                self.__timerColorFlow.start()
 
         # FLOW color mode is not used
         elif (self.__timerColorFlow != NotImplemented):
