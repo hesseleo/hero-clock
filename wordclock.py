@@ -89,6 +89,10 @@ class WordClock:
         # LED front customization "ZWANZIG NACH" oder "ZEHN VOR"
         self.__customTwenty: bool = self.__saved_userConfig.getboolean('CUSTOM', 'Twenty')
 
+        # Set saved color mode
+        self.setColorMode("FRONT", self.__curFrontColorMode)
+        self.setColorMode("BACK", self.__curBackColorMode)
+
         # Create NeoPixel object with appropriate configuration
         self.__frontStrip = PixelStrip (   ledstrip_config.LED_FRONT_COUNT, ledstrip_config.LED_FRONT_PIN, ledstrip_config.LED_FREQ_HZ, 
                                             ledstrip_config.LED_DMA, ledstrip_config.LED_INVERT, self.__curFrontBrightness, 
@@ -541,20 +545,9 @@ class WordClock:
         # FLOW color mode is used
         if (self.__curFrontColorMode == ColorMode.FLOW or self.__curBackColorMode == ColorMode.FLOW):
             # check if flow timer is already running
-            if (self.__timerColorFlow == NotImplemented):
-                # define timer function
-                def timerFunction():
-                    # update front / back depending on if there using flow mode
-                    if (self.__curFrontColorMode == ColorMode.FLOW and self.__curBackColorMode == ColorMode.FLOW):
-                        self.updateFront
-                        self.updateBack
-                    elif (self.__curFrontColorMode == ColorMode.FLOW): self.updateFront
-                    else: self.updateBack
-                    # update flow step
-                    if(self.__curFlowStep < ledstrip_config.LED_FLOW_STEPS): self.__curFlowStep += 1
-                    else: self.__curFlowStep = 0
+            if (self.__timerColorFlow == NotImplemented):   
                 # create timer for flow color mode and start it
-                self.__timerColorFlow = RepeatableTimer(0.5, timerFunction)
+                self.__timerColorFlow = RepeatableTimer(0.5, self.__animatedColorTimer)
                 self.__timerColorFlow.start()
 
         # FLOW color mode is not used
@@ -562,8 +555,6 @@ class WordClock:
             # delete flow timer
             self.__timerColorFlow.cancel()
             self.__timerColorFlow = NotImplemented
-
-            
 
 
     def menuBlink(self, part: str, setting: str) -> None:
@@ -753,6 +744,22 @@ class WordClock:
             self.__saved_userConfig.set('ALARM', 'SleepHour', str(sleepTime.hour))
             self.__saved_userConfig.set('ALARM', 'SleepMin', str(sleepTime.minute))
         self.__updateConfigFile()
+
+
+    # timer function for animated color mode
+    def __animatedColorTimer(self):
+        # update front / back depending on if there using flow mode
+        if (self.__curFrontColorMode == ColorMode.FLOW and self.__curBackColorMode == ColorMode.FLOW):
+            self.updateFront
+            self.updateBack
+        elif (self.__curFrontColorMode == ColorMode.FLOW): self.updateFront
+        else: self.updateBack
+        # update flow step
+        if(self.__curFlowStep < ledstrip_config.LED_FLOW_STEPS): self.__curFlowStep += 1
+        else: self.__curFlowStep = 0
+
+        # DEBUG
+        print("current flow step:", self.__curFlowStep)
 
 
     #############################################################################################################################
