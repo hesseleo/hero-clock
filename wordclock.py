@@ -54,12 +54,15 @@ class WordClock:
         # Encoder HMI manipulator callback
         self.__userMenuManipulaterCallback: Callable
 
+        # LED counter for current flow step
+        self.__curFlowStep = 0
+        # timer for updating color flow
+        self.__timerColorFlow: RepeatableTimer = NotImplemented
+
         # LED matrix cache
         self.__curPixelMatrix = time2Word.default
         # LED current auto brightness value
         self.__curAutoBrightness: int = 0
-        # LED counter for current flow step
-        self.__curFlowStep = 0
 
         # LED current front status
         self.__curFrontStatus: bool = self.__saved_userConfig.getboolean('FRONT', 'Status')
@@ -535,6 +538,32 @@ class WordClock:
         # update config file
         self.__updateConfigFile()
 
+        # FLOW color mode is used
+        if (self.__curFrontColorMode == ColorMode.FLOW or self.__curBackColorMode == ColorMode.FLOW):
+            # check if flow timer is already running
+            if (self.__timerColorFlow == NotImplemented):
+                # define timer function
+                def timerFunction():
+                    # update front / back depending on if there using flow mode
+                    if (self.__curFrontColorMode == ColorMode.FLOW and self.__curBackColorMode == ColorMode.FLOW):
+                        self.updateFront
+                        self.updateBack
+                    elif (self.__curFrontColorMode == ColorMode.FLOW): self.updateFront
+                    else: self.updateBack
+                    # update flow step
+                    if(self.__curFlowStep < ledstrip_config.LED_FLOW_STEPS): self.__curFlowStep += 1
+                    else: self.__curFlowStep = 0
+                # create timer for flow color mode
+                self.__timerColorFlow = RepeatableTimer(0.5, timerFunction)
+
+        # FLOW color mode is not used
+        elif (self.__timerColorFlow != NotImplemented):
+            # delete flow timer
+            self.__timerColorFlow.cancel()
+            self.__timerColorFlow = NotImplemented
+
+            
+
 
     def menuBlink(self, part: str, setting: str) -> None:
         self.__lock_brightness.acquire()
@@ -767,8 +796,8 @@ class WordClock:
         colorSteps: int = 0
 
         ## NORMAL MODE ##################################################################################################
-        if(part == "FRONT" and self.__curFrontColorMode == ColorMode.SELECTION): colorForPixel = self.__curFrontColor
-        elif(part == "BACK" and self.__curBackColorMode == ColorMode.SELECTION): colorForPixel = self.__curBackColor
+        if (part == "FRONT" and self.__curFrontColorMode == ColorMode.SELECTION): colorForPixel = self.__curFrontColor
+        elif (part == "BACK" and self.__curBackColorMode == ColorMode.SELECTION): colorForPixel = self.__curBackColor
 
         ## WARMWHITE MODE ###############################################################################################
         elif (part == "FRONT" and self.__curFrontColorMode == ColorMode.WARMWHITE): colorForPixel = Color(0, 0, 0, 255)
@@ -780,7 +809,7 @@ class WordClock:
 
         ## RAINBOW ######################################################################################################
         # front rainbow colors is activated make a rainbow from left to right
-        elif(part == "FRONT" and self.__curFrontColorMode == ColorMode.RAINBOW): 
+        elif (part == "FRONT" and self.__curFrontColorMode == ColorMode.RAINBOW): 
             colorIter = (int(pixelNum / 10))
             colorSteps = 11
             hue = (colorIter * (1.0 / colorSteps))
@@ -789,7 +818,7 @@ class WordClock:
             colorForPixel = Color(R, G, B)
 
         # back rainbow colors is activated create a split between left and right rainbow from top to bottom
-        elif(part == "BACK" and self.__curBackColorMode == ColorMode.RAINBOW): 
+        elif (part == "BACK" and self.__curBackColorMode == ColorMode.RAINBOW): 
             # mirrow left side
             if(pixelNum < int(ledstrip_config.LED_BACK_COUNT / 2)): pixelNum = (int(ledstrip_config.LED_BACK_COUNT / 2) - 1) - pixelNum
             colorIter = (int(pixelNum % (ledstrip_config.LED_BACK_COUNT / 2)))
@@ -801,10 +830,8 @@ class WordClock:
 
         ## FLOW #########################################################################################################
         # front flow colors is activated change color smoothly over time 
-        elif((part == "FRONT" and self.__curFrontColorMode == ColorMode.FLOW) or (part == "BACK" and self.__curBackColorMode == ColorMode.FLOW)): 
+        elif ((part == "FRONT" and self.__curFrontColorMode == ColorMode.FLOW) or (part == "BACK" and self.__curBackColorMode == ColorMode.FLOW)): 
             colorSteps = ledstrip_config.LED_FLOW_STEPS
-            if (self.__curFlowStep < colorSteps): self.__curFlowStep += 1
-            else: self.__curFlowStep = 0
             hue = (self.__curFlowStep * (1.0 / colorSteps))
             (r, g, b) = colorsys.hsv_to_rgb(hue, 1.0, 1.0)
             R, G, B = int(255 * r), int(255 * g), int(255 * b)
