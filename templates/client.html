@@ -198,7 +198,7 @@
 
             data = {
                "part"   : "FRONT",
-               "color"  : event.target.value
+               "value"  : event.target.value
             }
             let url = "http://heroclock:5000/setColor";
             openConnection(url)
@@ -227,7 +227,7 @@
             lb_frontBright.innerHTML = this.value;
             data = { 
                "part"   : "FRONT",
-               "bright" : this.value
+               "value" : this.value
             }
             let url = "http://heroclock:5000/setBrightness";
             openConnection(url)
@@ -264,7 +264,7 @@
 
             data = {
                "part"   : "BACK",
-               "color"  : event.target.value
+               "value"  : event.target.value
             }
             let url = "http://heroclock:5000/setColor";
             openConnection(url)
@@ -293,7 +293,7 @@
             lb_backBright.innerHTML = this.value;
             data = { 
                "part"   : "BACK",
-               "bright" : this.value
+               "value" : this.value
             }
             let url = "http://heroclock:5000/setBrightness";
             openConnection(url)
