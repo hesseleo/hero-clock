@@ -14,5 +14,4 @@ class ColorMode(Enum):
     WARMWHITE = 2
     COLDWHITE = 3
     RAINBOW = 4
-    FLOW = 5
-    PARTY = 6
+    PARTY = 5

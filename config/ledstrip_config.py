@@ -42,5 +42,5 @@ LED_BACK_PIN = 19             # GPIO pin connected to the pixels (must support P
 LED_BACK_PWM_CHANNEL = 1
 
 # General Settings
-LED_FLOW_STEPS = 512.0
-LED_ANIMATION_TIMER_INTERVAL = 0.1
+LED_COLOR_PARTY_STEPS = 32
+LED_ANIMATION_TIMER_INTERVAL = 0.25

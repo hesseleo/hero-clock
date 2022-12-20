@@ -54,10 +54,10 @@ class WordClock:
         # Encoder HMI manipulator callback
         self.__userMenuManipulaterCallback: Callable
 
-        # LED counter for current flow step
-        self.__curFlowStep = 0
-        # timer for updating color flow
-        self.__timerColorFlow: RepeatableTimer = NotImplemented
+        # LED counter for current party mode step
+        self.__curPartyStep = 0
+        # timer for updating color in party mode
+        self.__timerColorParty: RepeatableTimer = NotImplemented
 
         # LED matrix cache
         self.__curPixelMatrix = time2Word.default
@@ -730,14 +730,11 @@ class WordClock:
     # timer function for animated color mode
     def __animatedColorTimer(self):
         # update front / back depending on if there using flow mode
-        if (self.__curFrontColorMode == ColorMode.FLOW and self.__curBackColorMode == ColorMode.FLOW):
+        if (self.__curFrontColorMode == ColorMode.PARTY and self.__curBackColorMode == ColorMode.PARTY):
             self.updateFront()
             self.updateBack()
-        elif (self.__curFrontColorMode == ColorMode.FLOW): self.updateFront()
-        else: self.updateBack()
-        # update flow step
-        if(self.__curFlowStep < ledstrip_config.LED_FLOW_STEPS): self.__curFlowStep += 1
-        else: self.__curFlowStep = 0
+        elif (self.__curFrontColorMode == ColorMode.PARTY): self.updateFront()
+        elif (self.__curBackColorMode == ColorMode.PARTY): self.updateBack()
 
 
     #############################################################################################################################
@@ -814,27 +811,35 @@ class WordClock:
             R, G, B = int(255 * r), int(255 * g), int(255 * b)
             colorForPixel = Color(R, G, B)
 
-        ## FLOW #########################################################################################################
-        # front flow colors is activated change color smoothly over time 
-        elif ((part == "FRONT" and self.__curFrontColorMode == ColorMode.FLOW) or (part == "BACK" and self.__curBackColorMode == ColorMode.FLOW)): 
-            # check if flow timer is already running
-            if (self.__timerColorFlow == NotImplemented):   
+        ## PARTY #########################################################################################################
+        # front party color mode is activated
+        elif (part == "FRONT" and self.__curFrontColorMode == ColorMode.PARTY):
+            # check if party timer is already running
+            if (self.__timerColorParty == NotImplemented):   
                 # create timer for flow color mode and start it
-                self.__timerColorFlow = RepeatableTimer(ledstrip_config.LED_ANIMATION_TIMER_INTERVAL, self.__animatedColorTimer)
-                self.__timerColorFlow.start()
-                # DEBUG
-                print("Start FLOW timer")
+                self.__timerColorParty = RepeatableTimer(ledstrip_config.LED_ANIMATION_TIMER_INTERVAL, self.__animatedColorTimer)
+                self.__timerColorParty.start()
 
-            hue: float = (1.0 * float(self.__curFlowStep) / ledstrip_config.LED_FLOW_STEPS)
+            hue: float = (1.0 * self.__curPartyStep / ledstrip_config.LED_COLOR_PARTY_STEPS)
             (r, g, b) = colorsys.hsv_to_rgb(hue, 1.0, 1.0)
             R, G, B = round(255 * r), round(255 * g), round(255 * b)
             colorForPixel = Color(R, G, B)
 
-        # FLOW color mode is not used
-        if ((part == "FRONT" and self.__curFrontColorMode != ColorMode.FLOW) or (part == "BACK" and self.__curBackColorMode != ColorMode.FLOW)):
-            if (self.__timerColorFlow != NotImplemented):
+            # prepare for next pixel color
+            if (self.__curPartyStep == ledstrip_config.LED_COLOR_PARTY_STEPS): self.__curPartyStep = 0
+            else: self.__curPartyStep += 1
+
+            
+
+        # back party color mode is activated
+        elif(part == "BACK" and self.__curBackColorMode == ColorMode.PARTY):
+            pass
+
+        # PARTY color mode is not used
+        if (self.__curFrontColorMode != ColorMode.PARTY and self.__curBackColorMode != ColorMode.PARTY):
+            if (self.__timerColorParty != NotImplemented):
                 # delete flow timer
-                self.__timerColorFlow.cancel()
-                self.__timerColorFlow = NotImplemented
+                self.__timerColorParty.cancel()
+                self.__timerColorParty = NotImplemented
 
         return colorForPixel
