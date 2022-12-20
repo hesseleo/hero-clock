@@ -74,14 +74,14 @@ def setBrightness():
         abort(400)
 
     part = str(request.json['part'])
-    brightness = int(request.json['bright'])
+    brightness = int(request.json['value'])
 
     wordClock.setBrightness(brightness, part)
 
     # make a result to respond the api request
     result = {
         'part': request.json['part'],
-        'bright': request.json['bright']
+        'value': request.json['value']
     }
     return jsonify({'result': result}), 201 
 
@@ -91,7 +91,7 @@ def setColor():
         abort(400)
 
     part = str(request.json['part'])
-    colorStr = str(request.json['color'])
+    colorStr = str(request.json['value'])
 
     fcInts = tuple(int((colorStr.lstrip('#'))[i:i+2], 16) for i in (0, 2, 4))
     frontColor = Color(fcInts[0], fcInts[1], fcInts[2], 0)
@@ -102,7 +102,7 @@ def setColor():
     # make a result to respond the api request
     result = {
         'part': request.json['part'],
-        'color': request.json['color']
+        'value': request.json['value']
     }
     return jsonify({'result': result}), 201 
 
