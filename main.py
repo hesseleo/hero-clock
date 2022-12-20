@@ -160,7 +160,7 @@ def setAlarm():
     #     'sleepMin': request.json['sleepMin']
     # }
     # return jsonify({'result': result}), 201 
-    return 201
+    return "", 201
 
 
 @app.route('/getCurConfig', methods=['GET'])
