@@ -813,7 +813,7 @@ class WordClock:
 
         ## PARTY #########################################################################################################
         # front party color mode is activated
-        elif (part == "FRONT" and self.__curFrontColorMode == ColorMode.PARTY):
+        elif ((part == "FRONT" and self.__curFrontColorMode == ColorMode.PARTY) or (part == "BACK" and self.__curBackColorMode == ColorMode.PARTY)):
             # check if party timer is already running
             if (self.__timerColorParty == NotImplemented):   
                 # create timer for flow color mode and start it
@@ -832,8 +832,8 @@ class WordClock:
             
 
         # back party color mode is activated
-        elif(part == "BACK" and self.__curBackColorMode == ColorMode.PARTY):
-            pass
+        #elif(part == "BACK" and self.__curBackColorMode == ColorMode.PARTY):
+            #pass
 
         # PARTY color mode is not used
         if (self.__curFrontColorMode != ColorMode.PARTY and self.__curBackColorMode != ColorMode.PARTY):
