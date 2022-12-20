@@ -819,6 +819,8 @@ class WordClock:
                 # create timer for flow color mode and start it
                 self.__timerColorParty = RepeatableTimer(ledstrip_config.LED_ANIMATION_TIMER_INTERVAL, self.__animatedColorTimer)
                 self.__timerColorParty.start()
+                # DEBUG
+                print("party timer started")
 
             hue: float = (1.0 * self.__curPartyStep / ledstrip_config.LED_COLOR_PARTY_STEPS)
             (r, g, b) = colorsys.hsv_to_rgb(hue, 1.0, 1.0)
@@ -835,5 +837,7 @@ class WordClock:
                 # delete flow timer
                 self.__timerColorParty.cancel()
                 self.__timerColorParty = NotImplemented
+                # DEBUG
+                print("party timer deleted")
 
         return colorForPixel
