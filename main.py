@@ -151,15 +151,16 @@ def setAlarm():
     else: wordClock.alarmSleepWake.cancelAlarm()
 
     # make a result to respond the api request
-    result = {
-        'status': request.json['status'],
-        'part': request.json['part'],
-        'wakeHour': request.json['wakeHour'],
-        'wakeMin': request.json['wakeMin'],
-        'sleepHour': request.json['sleepHour'],
-        'sleepMin': request.json['sleepMin']
-    }
-    return jsonify({'result': result}), 201 
+    # result = {
+    #     'status': request.json['status'],
+    #     'part': request.json['part'],
+    #     'wakeHour': request.json['wakeHour'],
+    #     'wakeMin': request.json['wakeMin'],
+    #     'sleepHour': request.json['sleepHour'],
+    #     'sleepMin': request.json['sleepMin']
+    # }
+    # return jsonify({'result': result}), 201 
+    return 201
 
 
 @app.route('/getCurConfig', methods=['GET'])
