@@ -19,6 +19,7 @@ from datetime import datetime, timedelta, time as dTime
 from alarmSleepWake import AlarmSleepWake
 import config.default_user_config as default_user_config
 import config.ledstrip_config as ledstrip_config
+import config.wordclock_config as wordclock_config
 from heroEnums import WifiMode, ColorMode
 import screenWifi
 import time2Word
@@ -46,6 +47,9 @@ class WordClock:
         self.__saved_userConfig.read(CONFIG_FILE_PATH)
         # when user config is empty load default values
         if (not self.__saved_userConfig.has_section("SETTINGS")): self.__restoreDefaultConfig()
+
+        # create timer for update led matrix within fix interval
+        self.__timer_updateClock = RepeatableTimer(wordclock_config.UPDATE_INTERVAL_S, self.__timer_updateTime)
 
         # current wifi mode
         self.__curWifiMode = WifiMode.UNKNOWN
@@ -110,6 +114,13 @@ class WordClock:
             parts: str = self.__saved_userConfig.get('ALARM', 'Parts')
             self.alarmSleepWake.setAlarm(wakeTime, sleepTime, parts)
 
+        # update back and front once get synchron startup
+        self.__timer_updateTime
+        self.updateBack()
+
+        # start timer to update front led matrix on time change
+        self.__timer_updateClock.start()
+
     def __restoreDefaultConfig(self):
         self.__saved_userConfig.add_section("SETTINGS")
         self.__saved_userConfig.set('SETTINGS', 'SyncBrightness', str(default_user_config.CONFIG_DEFAULT_SYNC_BRIGHTNESS))
@@ -155,15 +166,34 @@ class WordClock:
 
         self.__lock_AccessConfig.release()
 
+
     #############################################################################################################################
     ## TIMER FUNCTIONS ##########################################################################################################
     #############################################################################################################################
 
+    # timer callback for updating front led matrix when time changes
+    def __timer_updateTime(self) -> None:
+        if (self.__curWifiMode == WifiMode.CLIENT):
+            timeMatrix = self.__getMatrixFromTime(datetime.now())
+            if (not np.array_equal(self.__curPixelMatrix, timeMatrix)):
+                self.__curPixelMatrix = timeMatrix
+                self.updateFront() 
+
+    # timer callback for animated wifi screen
     def __timer_updateWifiScreen(self):
         self.__curPixelMatrix = screenWifi.getNextScreen()
         self.updateFront()
 
-    
+    # timer callback for animated color mode
+    def __timer_animatedColor(self):
+        # update front / back depending on if there using flow mode
+        if (self.__curFrontColorMode == ColorMode.PARTY): self.updateFront()
+        if (self.__curBackColorMode == ColorMode.PARTY): self.updateBack()
+
+
+    #############################################################################################################################
+    ## WORDCLOCK BASICS #########################################################################################################
+    #############################################################################################################################
 
     def __getMatrixFromTime(self, time) -> np.ndarray:
         myHour = int(time.hour % 12)
@@ -303,13 +333,6 @@ class WordClock:
         self.__backStrip.show()
 
         self.__lock_updateBack.release()
-
-    def updateTime(self) -> None:
-        if (self.__curWifiMode == WifiMode.CLIENT):
-            timeMatrix = self.__getMatrixFromTime(datetime.now())
-            if (not np.array_equal(self.__curPixelMatrix, timeMatrix)):
-                self.__curPixelMatrix = timeMatrix
-                self.updateFront() 
 
     def setBrightness(self, userInput, frontBack: str) -> None:
         self.__lock_brightness.acquire() 
@@ -707,21 +730,21 @@ class WordClock:
             self.__updateConfigFile()
             # update LEDs
             self.__customItIs = value
-            self.updateTime()
+            self.__timer_updateTime()
         elif (setting == "CustomExact"):
             # update config file
             self.__saved_userConfig.set('CUSTOM', 'Exact', str(value))
             self.__updateConfigFile()
             # update LEDs
             self.__customExact = value 
-            self.updateTime()
+            self.__timer_updateTime()
         elif (setting == "CustomTwenty"):
             # update config file
             self.__saved_userConfig.set('CUSTOM', 'Twenty', str(value))
             self.__updateConfigFile()
             # update LEDs
             self.__customTwenty = value
-            self.updateTime()
+            self.__timer_updateTime()
 
     def saveAlarmTime(self, status: bool, wakeTime: dTime = NotImplemented, sleepTime: dTime = NotImplemented, consideredParts: str = NotImplemented):
         self.__saved_userConfig.set('ALARM', 'Status', str(status))
@@ -734,13 +757,6 @@ class WordClock:
             self.__saved_userConfig.set('ALARM', 'SleepHour', str(sleepTime.hour))
             self.__saved_userConfig.set('ALARM', 'SleepMin', str(sleepTime.minute))
         self.__updateConfigFile()
-
-
-    # timer function for animated color mode
-    def __animatedColorTimer(self):
-        # update front / back depending on if there using flow mode
-        if (self.__curFrontColorMode == ColorMode.PARTY): self.updateFront()
-        if (self.__curBackColorMode == ColorMode.PARTY): self.updateBack()
 
 
     #############################################################################################################################
@@ -823,7 +839,7 @@ class WordClock:
             # check if party timer is not running
             if (self.__timerColorParty is NotImplemented):   
                 # create timer for flow color mode and start it
-                self.__timerColorParty = RepeatableTimer(ledstrip_config.LED_ANIMATION_TIMER_INTERVAL, self.__animatedColorTimer)
+                self.__timerColorParty = RepeatableTimer(ledstrip_config.LED_ANIMATION_TIMER_INTERVAL, self.__timer_animatedColor)
                 self.__timerColorParty.start()
                 # DEBUG
                 #print("party timer started")

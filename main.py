@@ -278,15 +278,9 @@ def startup():
     # run autohotspot service
     runAutohotspotService()
 
-    # update front and back here to pretend faster startup
-    wordClock.updateTime()
-    wordClock.updateBack()
-
     # start timer for autohotspot
     timer_autohotspot.start()
-    # create and start timer for update led matrix within fix interval
-    timer_updateClock = RepeatableTimer(wordclock_config.UPDATE_INTERVAL_S, wordClock.updateTime)
-    timer_updateClock.start()
+    
     # start auto brightness
     threading.Thread(target=lambda: lightSensor.run()).start()
     # start webserver
