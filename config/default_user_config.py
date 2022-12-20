@@ -16,9 +16,9 @@ CONFIG_DEFAULT_COLOR_MODE = ColorMode.WARMWHITE
 
 # Saved Settings
 CONFIG_DEFAULT_LED_BRIGHTNESS = 0           # Set to 0 for darkest and 255 for brightest
-CONFIG_DEFAULT_LED_FRONT_COLOR = Color(0, 0, 255) # front is blue
+CONFIG_DEFAULT_LED_FRONT_COLOR = Color(0, 135, 200) # front is blue
 CONFIG_DEFAULT_LED_FRONT_RAINBOW = False    # front special color setting rainbow
-CONFIG_DEFAULT_LED_BACK_COLOR = Color(255, 128, 0)  # back is orange
+CONFIG_DEFAULT_LED_BACK_COLOR = Color(125, 40, 0)  # back is orange
 CONFIG_DEFAULT_LED_BACK_RAINBOW = False     # front special color setting rainbow
 CONFIG_DEFAULT_LED_FRONT_STATUS = True      # switch front LED on and off
 CONFIG_DEFAULT_LED_BACK_STATUS = True       # switch back LED on and off
