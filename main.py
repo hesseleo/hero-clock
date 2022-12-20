@@ -65,12 +65,8 @@ def setSettings():
 
     wordClock.changeSettings(setting, value)
 
-    # make a result to respond the api request
-    result = {
-        'setting': request.json['setting'],
-        'value': request.json['value']
-    }
-    return jsonify({'result': result}), 201 
+    # respond 201 CREATED
+    return "", 201
 
 @app.route('/setBrightness', methods=['POST'])
 def setBrightness():
@@ -82,12 +78,8 @@ def setBrightness():
 
     wordClock.setBrightness(brightness, part)
 
-    # make a result to respond the api request
-    result = {
-        'part': request.json['part'],
-        'value': request.json['value']
-    }
-    return jsonify({'result': result}), 201 
+    # respond 201 CREATED
+    return "", 201
 
 @app.route('/setColor', methods=['POST'])
 def setColor():
@@ -103,12 +95,8 @@ def setColor():
     wordClock.setColorMode(part, ColorMode.SELECTION)
     wordClock.setColor(part, frontColor, True)
 
-    # make a result to respond the api request
-    result = {
-        'part': request.json['part'],
-        'value': request.json['value']
-    }
-    return jsonify({'result': result}), 201 
+    # respond 201 CREATED
+    return "", 201
 
 @app.route('/setColorMode', methods=['POST'])
 def setColorMode():
@@ -120,12 +108,8 @@ def setColorMode():
 
     wordClock.setColorMode(part, ColorMode[colorMode])
 
-    # make a result to respond the api request
-    result = {
-        'colorMode': request.json['colorMode'],
-        'part': request.json['part'],
-    }
-    return jsonify({'result': result}), 201 
+    # respond 201 CREATED
+    return "", 201
 
 @app.route('/setAlarm', methods=['POST'])
 def setAlarm():
@@ -150,16 +134,7 @@ def setAlarm():
     # alarm will be deactivated
     else: wordClock.alarmSleepWake.cancelAlarm()
 
-    # make a result to respond the api request
-    # result = {
-    #     'status': request.json['status'],
-    #     'part': request.json['part'],
-    #     'wakeHour': request.json['wakeHour'],
-    #     'wakeMin': request.json['wakeMin'],
-    #     'sleepHour': request.json['sleepHour'],
-    #     'sleepMin': request.json['sleepMin']
-    # }
-    # return jsonify({'result': result}), 201 
+    # respond 201 CREATED
     return "", 201
 
 
@@ -180,12 +155,8 @@ def addWifi():
     connectNewWifi(ssid, password)
     wordClock.setWifiScreenFinished()
 
-    # make a result to respond the api request
-    result = {
-        'ssid': request.json['ssid'],
-        'password': request.json['password']
-    }
-    return jsonify({'result': result}), 201 
+    # respond 201 CREATED
+    return "", 201
 
 # ENCODER ########################################################################
 # create user menu for HMI
