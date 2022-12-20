@@ -814,7 +814,7 @@ class WordClock:
         ## PARTY #########################################################################################################
         # front party color mode is activated
         elif ((part == "FRONT" and self.__curFrontColorMode == ColorMode.PARTY) or (part == "BACK" and self.__curBackColorMode == ColorMode.PARTY)):
-            # check if party timer is already running
+            # check if party timer is not running
             if (self.__timerColorParty == NotImplemented):   
                 # create timer for flow color mode and start it
                 self.__timerColorParty = RepeatableTimer(ledstrip_config.LED_ANIMATION_TIMER_INTERVAL, self.__animatedColorTimer)
