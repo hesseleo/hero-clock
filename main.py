@@ -303,8 +303,8 @@ def startup():
     runAutohotspotService()
 
     # update front and back here to pretend faster startup
-    #wordClock.updateTime()
-    #wordClock.updateBack()
+    wordClock.updateTime()
+    wordClock.updateBack()
 
     # start timer for autohotspot
     timer_autohotspot.start()

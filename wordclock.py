@@ -730,11 +730,8 @@ class WordClock:
     # timer function for animated color mode
     def __animatedColorTimer(self):
         # update front / back depending on if there using flow mode
-        if (self.__curFrontColorMode == ColorMode.PARTY and self.__curBackColorMode == ColorMode.PARTY):
-            self.updateFront()
-            self.updateBack()
-        elif (self.__curFrontColorMode == ColorMode.PARTY): self.updateFront()
-        elif (self.__curBackColorMode == ColorMode.PARTY): self.updateBack()
+        if (self.__curFrontColorMode == ColorMode.PARTY): self.updateFront()
+        if (self.__curBackColorMode == ColorMode.PARTY): self.updateBack()
 
 
     #############################################################################################################################
@@ -815,7 +812,7 @@ class WordClock:
         # front party color mode is activated
         elif ((part == "FRONT" and self.__curFrontColorMode == ColorMode.PARTY) or (part == "BACK" and self.__curBackColorMode == ColorMode.PARTY)):
             # check if party timer is not running
-            if (self.__timerColorParty == NotImplemented):   
+            if (self.__timerColorParty is NotImplemented):   
                 # create timer for flow color mode and start it
                 self.__timerColorParty = RepeatableTimer(ledstrip_config.LED_ANIMATION_TIMER_INTERVAL, self.__animatedColorTimer)
                 self.__timerColorParty.start()
@@ -833,8 +830,8 @@ class WordClock:
 
         # PARTY color mode is not used
         if (self.__curFrontColorMode != ColorMode.PARTY and self.__curBackColorMode != ColorMode.PARTY):
-            if (self.__timerColorParty != NotImplemented):
-                # delete flow timer
+            if (self.__timerColorParty is not NotImplemented):
+                # delete party mode timer
                 self.__timerColorParty.cancel()
                 self.__timerColorParty = NotImplemented
                 # DEBUG
