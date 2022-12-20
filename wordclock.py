@@ -829,12 +829,6 @@ class WordClock:
             if (self.__curPartyStep == ledstrip_config.LED_COLOR_PARTY_STEPS): self.__curPartyStep = 0
             else: self.__curPartyStep += 1
 
-            
-
-        # back party color mode is activated
-        #elif(part == "BACK" and self.__curBackColorMode == ColorMode.PARTY):
-            #pass
-
         # PARTY color mode is not used
         if (self.__curFrontColorMode != ColorMode.PARTY and self.__curBackColorMode != ColorMode.PARTY):
             if (self.__timerColorParty != NotImplemented):
