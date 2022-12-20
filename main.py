@@ -92,7 +92,7 @@ def setColor():
     fcInts = tuple(int((colorStr.lstrip('#'))[i:i+2], 16) for i in (0, 2, 4))
     frontColor = Color(fcInts[0], fcInts[1], fcInts[2], 0)
 
-    wordClock.setColorMode(part, ColorMode.SELECTION)
+    wordClock.setColorMode(ColorMode.SELECTION, part)
     wordClock.setColor(part, frontColor, True)
 
     # respond 201 CREATED
@@ -106,7 +106,7 @@ def setColorMode():
     colorMode = str(request.json['colorMode'])
     part = str(request.json['part'])
 
-    wordClock.setColorMode(part, ColorMode[colorMode])
+    wordClock.setColorMode(ColorMode[colorMode], part)
 
     # respond 201 CREATED
     return "", 201

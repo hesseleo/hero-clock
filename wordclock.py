@@ -155,6 +155,16 @@ class WordClock:
 
         self.__lock_AccessConfig.release()
 
+    #############################################################################################################################
+    ## TIMER FUNCTIONS ##########################################################################################################
+    #############################################################################################################################
+
+    def __timer_updateWifiScreen(self):
+        self.__curPixelMatrix = screenWifi.getNextScreen()
+        self.updateFront()
+
+    
+
     def __getMatrixFromTime(self, time) -> np.ndarray:
         myHour = int(time.hour % 12)
         myMinutes = int(roundTimeUp(time.minute) / 5)
@@ -508,7 +518,7 @@ class WordClock:
         if (storeColor): self.__updateConfigFile()
 
 
-    def setColorMode(self, part: str, specialColor: ColorMode):
+    def setColorMode(self, specialColor: ColorMode, part: str = "NONE"):
         # check for color sync
         if (self.__saved_userConfig.getboolean('SETTINGS', 'SyncColor')):
             self.__curFrontColorMode = specialColor
@@ -565,10 +575,6 @@ class WordClock:
     ## SETTINGS #################################################################################################################
     #############################################################################################################################
 
-    def updateWifiScreen(self):
-        self.__curPixelMatrix = screenWifi.getNextScreen()
-        self.updateFront()
-
     def getWifiMode(self) -> WifiMode:
         return self.__curWifiMode
 
@@ -605,7 +611,7 @@ class WordClock:
                     self.setColor("FRONT", Color(0, 255, 0, 255), False, False)
                     self.power("BACK", False, False)
                     # start new timer
-                    self.__timerWifiScreen = RepeatableTimer(0.65, self.updateWifiScreen)
+                    self.__timerWifiScreen = RepeatableTimer(0.65, self.__timer_updateWifiScreen)
                     self.__timerWifiScreen.start()
 
     def setWifiScreenFinished(self):
@@ -673,7 +679,10 @@ class WordClock:
             self.__saved_userConfig.set('SETTINGS', 'SyncColor', str(value))
             self.__updateConfigFile()
             # update LEDs
+            # sync color mode
+            self.setColorMode(self.__curFrontColorMode)
             self.setColor("FRONT", self.__curFrontColor, True)
+            self.setColor("BACK", self.__curFrontColor, True)
         elif (setting == "FrontStatus"):
             # update LEDs
             self.power("FRONT", value)

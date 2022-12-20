@@ -57,10 +57,10 @@ class ClockMenu():
 
             if (self.activeFrontColorStep == 0):
                 # set color warm white
-                self.wordClock.setColorMode("FRONT", ColorMode.WARMWHITE)
+                self.wordClock.setColorMode(ColorMode.WARMWHITE, "FRONT")
             elif (self.activeFrontColorStep == 1):
                 # set special color rainbow
-                self.wordClock.setColorMode("FRONT", ColorMode.RAINBOW)
+                self.wordClock.setColorMode(ColorMode.RAINBOW, "FRONT")
             else:
                 # set next color
                 self.wordClock.setColor("FRONT", self.generateNextColor((self.activeFrontColorStep - self.NUMBER_OF_SPECIAL_COLORS) * (1.0 / self.COLOR_STEPS)), False)
@@ -87,10 +87,10 @@ class ClockMenu():
 
             if (self.activeBackColorStep == 0):
                 # set color warm white
-                self.wordClock.setColorMode("BACK", ColorMode.WARMWHITE)
+                self.wordClock.setColorMode(ColorMode.WARMWHITE, "BACK")
             elif (self.activeBackColorStep == 1):
                 # set special color rainbow
-                self.wordClock.setColorMode("BACK", ColorMode.RAINBOW)
+                self.wordClock.setColorMode(ColorMode.RAINBOW, "BACK")
             else:
                 # set next color
                 self.wordClock.setColor("BACK", self.generateNextColor((self.activeBackColorStep - self.NUMBER_OF_SPECIAL_COLORS) * (1.0 / self.COLOR_STEPS)), False)
