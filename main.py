@@ -59,6 +59,10 @@ def setSettings():
     setting = str(request.json['setting'])
     value = bool(request.json['value'])
 
+    # DEBUG
+    print("setting:", setting)
+    print ("value:", value)
+
     wordClock.changeSettings(setting, value)
 
     # make a result to respond the api request
