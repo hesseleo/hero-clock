@@ -38,12 +38,11 @@ def getAvailableWifiNetworks():
     # using the check_output() for having the network term retrieval
     iwlist = subprocess.Popen(('iwlist','wlan0','scan'), stdout=subprocess.PIPE)
     SSIDs = subprocess.check_output(('grep', 'ESSID'), stdin=iwlist.stdout)
+    signalQuality = subprocess.check_output(('grep', 'Quality'), stdin=iwlist.stdout)
     iwlist.wait()
 
     # parse ssids into list
     ssidList: list = SSIDs.decode("utf-8").splitlines()
-    
-    # displaying the information
     for elem in ssidList:
         # remove whitespaces at beginning and end
         elem = elem.strip()
@@ -51,4 +50,17 @@ def getAvailableWifiNetworks():
         elem = elem.lstrip("ESSID:")
         # remove " at beginning and end
         elem =elem.strip('"')
-        print(elem)
+
+    # parse quality into list
+    signalQualityList: list = SSIDs.decode("utf-8").splitlines()
+    for elem in signalQualityList:
+        # remove whitespaces at beginning and end
+        elem = elem.strip()
+        # get quality only by removing signal level
+        elem = elem.split(" ", 1)[0]
+
+    # print SSID and signal quality
+    i = 0
+    for elem in ssidList:
+        print(ssidList[i], signalQualityList[i])
+        i += 1
