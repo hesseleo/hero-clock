@@ -32,9 +32,9 @@ CONFIG_FILE_PATH = WORKING_DIR + "/config/saved_user_config.ini"
 
 class UserConfigSetting:
     def __init__(self, section: str, setting: str, value: str) -> None:
-        self.__section = section
-        self.__setting = setting
-        self.__value = value
+        self.section = section
+        self.setting = setting
+        self.value = value
 
 def roundTimeUpDown(x, base=5):
     return base * round(x/base)
@@ -208,12 +208,12 @@ class WordClock:
     def __saveInUserConfigQueue_worker(self):
         while True:
             item: UserConfigSetting = self.__saveInUserConfigQueue.get()
-            self.__saved_userConfig.set(item.__section, item.__setting, item.__value)
+            self.__saved_userConfig.set(item.section, item.setting, item.value)
             self.__updateConfigFile()
             
             # DEBUG
             print("Queue task has finished.")
-            print("Saved item:" + item.__section + item.__setting + item.__value)
+            print("Saved item:" + item.section + item.setting + item.value)
             print("Value in file is:", self.__saved_userConfig.getboolean('BACK', 'ActiveAutoBright'))
 
             self.__saveInUserConfigQueue.task_done()
