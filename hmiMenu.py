@@ -21,7 +21,7 @@ class ClockMenu():
     NUMBER_OF_ITEMS = 4
     BRIGHTNESS_STEPS = 5
     COLOR_STEPS = 50
-    NUMBER_OF_SPECIAL_COLORS = 2
+    NUMBER_OF_SPECIAL_COLORS = 4
 
     HMI_START_COLOR = Color(0,0,0,255)
 
@@ -56,13 +56,20 @@ class ClockMenu():
                     self.activeFrontColorStep -= 1
 
             if (self.activeFrontColorStep == 0):
-                # set color warm white
+                # set special color warm white
                 self.wordClock.setColorMode(ColorMode.WARMWHITE, "FRONT")
             elif (self.activeFrontColorStep == 1):
+                # set special color cold white
+                self.wordClock.setColorMode(ColorMode.COLDWHITE, "FRONT")
+            elif (self.activeFrontColorStep == 2):
                 # set special color rainbow
-                self.wordClock.setColorMode(ColorMode.RAINBOW, "FRONT")
+                self.wordClock.setColorMode(ColorMode.RAINBOW, "FRONT")    
+            elif (self.activeFrontColorStep == 3):
+                # set special color party
+                self.wordClock.setColorMode(ColorMode.PARTY, "FRONT")
             else:
                 # set next color
+                self.wordClock.setColorMode(ColorMode.SELECTION, "FRONT")
                 self.wordClock.setColor("FRONT", self.generateNextColor((self.activeFrontColorStep - self.NUMBER_OF_SPECIAL_COLORS) * (1.0 / self.COLOR_STEPS)), False)
 
         elif (self.activeItem is self.MenuItem.BACK_BRIGHT):
@@ -86,13 +93,20 @@ class ClockMenu():
                     self.activeBackColorStep -= 1
 
             if (self.activeBackColorStep == 0):
-                # set color warm white
+                # set special color warm white
                 self.wordClock.setColorMode(ColorMode.WARMWHITE, "BACK")
             elif (self.activeBackColorStep == 1):
+                # set special color cold white
+                self.wordClock.setColorMode(ColorMode.COLDWHITE, "BACK")
+            elif (self.activeBackColorStep == 2):
                 # set special color rainbow
-                self.wordClock.setColorMode(ColorMode.RAINBOW, "BACK")
+                self.wordClock.setColorMode(ColorMode.RAINBOW, "BACK")    
+            elif (self.activeBackColorStep == 3):
+                # set special color party
+                self.wordClock.setColorMode(ColorMode.PARTY, "BACK")
             else:
                 # set next color
+                self.wordClock.setColorMode(ColorMode.SELECTION, "BACK")
                 self.wordClock.setColor("BACK", self.generateNextColor((self.activeBackColorStep - self.NUMBER_OF_SPECIAL_COLORS) * (1.0 / self.COLOR_STEPS)), False)
 
     def generateNextColor(self, hue) -> int:
