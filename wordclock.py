@@ -79,10 +79,19 @@ class WordClock:
         # LED current auto brightness value
         self.__curAutoBrightness: int = 0
 
+        # LED brightness synchronisation 
+        self.__syncBrightness: bool = self.__saved_userConfig.getboolean('SETTINGS', 'SyncBrightness')
+        # LED color synchronisation
+        self.__syncColor: bool = self.__saved_userConfig.getboolean('SETTINGS', 'SyncColor')
+
         # LED current front status
         self.__curFrontStatus: bool = self.__saved_userConfig.getboolean('FRONT', 'Status')
         # LED current front brightness
         self.__curFrontBrightness: int = self.__saved_userConfig.getint('FRONT', 'Brightness')
+        # LED current front auto brightness offset
+        self.__curFrontBrightnessOffset: int = self.__saved_userConfig.getint('FRONT', 'BrightOffset')
+        # LED current front autobrightness status
+        self.__frontAutoBrightStatus: bool = self.__saved_userConfig.getboolean('FRONT','ActiveAutoBright')
         # LED current front color
         self.__curFrontColor: int = self.__saved_userConfig.getint('FRONT', 'Color')
         # LED front special color rainbow
@@ -92,6 +101,10 @@ class WordClock:
         self.__curBackStatus: bool = self.__saved_userConfig.getboolean('BACK', 'Status')
         # LED current back brightness
         self.__curBackBrightness: int = self.__saved_userConfig.getint('BACK', 'Brightness')
+        # LED current back auto brightness offset
+        self.__curBackBrightnessOffset: int = self.__saved_userConfig.getint('FRONT', 'BrightOffset')
+        # LED current back autobrightness status
+        self.__backAutoBrightStatus: bool = self.__saved_userConfig.getboolean('BACK','ActiveAutoBright')
         # LED current back color
         self.__curBackColor:int = self.__saved_userConfig.getint('BACK', 'Color')
         # LED front special color rainbow
@@ -210,14 +223,10 @@ class WordClock:
             item: UserConfigSetting = self.__saveInUserConfigQueue.get()
             self.__saved_userConfig.set(item.section, item.setting, item.value)
             self.__updateConfigFile()
-            
-            # DEBUG
-            print("Queue task has finished.")
-            print("Saved item:" + item.section + item.setting + item.value)
-            print("Value in file is:", self.__saved_userConfig.getboolean('BACK', 'ActiveAutoBright'))
-
             self.__saveInUserConfigQueue.task_done()
-            
+
+            # DEBUG
+            print("Queue has saved to file.")
 
 
     #############################################################################################################################
@@ -262,20 +271,20 @@ class WordClock:
         dataDict: OrderedDict = OrderedDict()
 
         # SETTINGS
-        dataDict["SyncBright"] = str(self.__saved_userConfig.getboolean('SETTINGS', 'SyncBrightness'))
-        dataDict["SyncColor"] = str(self.__saved_userConfig.getboolean('SETTINGS', 'SyncColor'))
+        dataDict["SyncBright"] = str(self.__syncBrightness)
+        dataDict["SyncColor"] = str(self.__syncColor)
         # FRONT
         dataDict["FrontStatus"] = str(self.__curFrontStatus)
-        dataDict["FrontAutoBright"] = str(self.__saved_userConfig.getboolean('FRONT', 'ActiveAutoBright'))
+        dataDict["FrontAutoBright"] = str(self.__frontAutoBrightStatus)
         dataDict["FrontBright"] = str(self.__curFrontBrightness)
-        dataDict["FrontBrightOffset"] = str(self.__saved_userConfig.getint('FRONT', 'BrightOffset'))
+        dataDict["FrontBrightOffset"] = str(self.__curFrontBrightnessOffset)
         dataDict["FrontColor"] = self.__getHexStringFromColor(self.__curFrontColor)
         dataDict["FrontColorMode"] = self.__curFrontColorMode.name
         # BACK
         dataDict["BackStatus"] = str(self.__curBackStatus)
-        dataDict["BackAutoBright"] = str(self.__saved_userConfig.getboolean('BACK', 'ActiveAutoBright'))
+        dataDict["BackAutoBright"] = str(self.__backAutoBrightStatus)
         dataDict["BackBright"] = str(self.__curBackBrightness)
-        dataDict["BackBrightOffset"] = str(self.__saved_userConfig.getint('BACK', 'BrightOffset'))
+        dataDict["BackBrightOffset"] = str(self.__curBackBrightnessOffset)
         dataDict["BackColor"] = self.__getHexStringFromColor(self.__curBackColor)
         dataDict["BackColorMode"] = self.__curBackColorMode.name
         # ALARM
@@ -367,68 +376,58 @@ class WordClock:
         self.__lock_brightness.acquire() 
 
         # auto brightness and sync on
-        if (self.__saved_userConfig.getboolean('FRONT', 'ActiveAutoBright') and self.__saved_userConfig.getboolean('SETTINGS', 'SyncBrightness')):
+        if (self.__frontAutoBrightStatus and self.__syncBrightness):
             userBrightness = self.__curAutoBrightness + userInput
+            self.__curFrontBrightnessOffset = userInput
+            self.__curBackBrightnessOffset = userInput
             self.__curFrontBrightness = self.__brightnessToRange(userBrightness)
             self.__curBackBrightness = self.__brightnessToRange(userBrightness)
-            # set config
-            self.__saved_userConfig.set('FRONT', 'BrightOffset', str(userInput))
-            self.__saved_userConfig.set('BACK', 'BrightOffset', str(userInput))
+            # save to config file
+            self.__saveToUserConfigAsync(UserConfigSetting('FRONT', 'BrightOffset', str(userInput)))
+            self.__saveToUserConfigAsync(UserConfigSetting('BACK', 'BrightOffset', str(userInput)))
         
         # no auto brightness and sync on
-        elif (not self.__saved_userConfig.getboolean('FRONT', 'ActiveAutoBright') and self.__saved_userConfig.getboolean('SETTINGS', 'SyncBrightness')):
+        elif (not self.__frontAutoBrightStatus and self.__syncBrightness):
             userInput = self.__brightnessToRange(userInput)
             self.__curFrontBrightness = userInput
             self.__curBackBrightness = userInput
-            # set config
-            self.__saved_userConfig.set('FRONT', 'Brightness', str(userInput))
-            self.__saved_userConfig.set('BACK', 'Brightness', str(userInput))
+            # save to config file
+            self.__saveToUserConfigAsync(UserConfigSetting('FRONT', 'Brightness', str(userInput)))
+            self.__saveToUserConfigAsync(UserConfigSetting('BACK', 'Brightness', str(userInput)))
 
         # auto brightness on/off and no sync
-        elif (not self.__saved_userConfig.getboolean('SETTINGS', 'SyncBrightness')):
+        elif (not self.__syncBrightness):
             if (frontBack == "FRONT"): 
-                if (self.__saved_userConfig.getboolean('FRONT', 'ActiveAutoBright')):
+                if (self.__frontAutoBrightStatus):
                     userBrightness = self.__curAutoBrightness + userInput
+                    self.__curFrontBrightnessOffset = userInput
                     self.__curFrontBrightness = self.__brightnessToRange(userBrightness)
-                    # set config
-                    self.__saved_userConfig.set('FRONT', 'BrightOffset', str(userInput))
-
-                    # DEBUG
-                    #print("UserOffsetFront set to: " + str(userInput))
+                    # save to config file
+                    self.__saveToUserConfigAsync(UserConfigSetting('FRONT', 'BrightOffset', str(userInput)))
 
                 else:
                     userInput = self.__brightnessToRange(userInput)
                     self.__curFrontBrightness = userInput
-                    self.__saved_userConfig.set('FRONT', 'Brightness', str(userInput))  
+                    # save to config file
+                    self.__saveToUserConfigAsync(UserConfigSetting('FRONT', 'Brightness', str(userInput)))
 
             # BACK
             else:
-                if (self.__saved_userConfig.getboolean('BACK', 'ActiveAutoBright')):
+                if (self.__backAutoBrightStatus):
                     userBrightness = self.__curAutoBrightness + userInput
+                    self.__curBackBrightnessOffset = userInput
                     self.__curBackBrightness = self.__brightnessToRange(userBrightness)
-                    # set config
-                    self.__saved_userConfig.set('BACK', 'BrightOffset', str(userInput))
-
-                    # DEBUG
-                    #print("UserOffsetBack set to: " + str(userInput))
+                    # save to config file
+                    self.__saveToUserConfigAsync(UserConfigSetting('BACK', 'BrightOffset', str(userInput)))
 
                 else:
                     userInput = self.__brightnessToRange(userInput)
                     self.__curBackBrightness = userInput
-                    self.__saved_userConfig.set('BACK', 'Brightness', str(userInput))  
+                    # save to config file
+                    self.__saveToUserConfigAsync(UserConfigSetting('BACK', 'Brightness', str(userInput)))
 
         self.updateFront()
         self.updateBack()
-
-        # update config file
-        self.__updateConfigFile()
-
-        # DEBUG
-        # print("AutoBrightness: ", self.__curAutoBrightness)
-        # print("Color FRONT: ", self.__DEBUG_getColorRGBW("FRONT"))
-        # print("Brightness FRONT: ", self.__curFrontBrightness)
-        # print("Color BACK: ", self.__DEBUG_getColorRGBW("BACK"))
-        # print("Brightness BACK: ", self.__curBackBrightness)
 
         self.__lock_brightness.release()
     
@@ -437,16 +436,16 @@ class WordClock:
 
         if (frontBack == "FRONT"):
 
-            if (self.__saved_userConfig.getboolean('FRONT', 'ActiveAutoBright')):
+            if (self.__frontAutoBrightStatus):
                 self.__curAutoBrightness = autoBrightness
-                userBrightness = self.__curAutoBrightness + self.__saved_userConfig.getint('FRONT', 'BrightOffset')
+                userBrightness = self.__curAutoBrightness + self.__curFrontBrightnessOffset
                 self.__curFrontBrightness = self.__brightnessToRange(userBrightness)
 
                 self.updateFront()
 
         else:
-            if (self.__saved_userConfig.getboolean('BACK', 'ActiveAutoBright')):
-                userBrightness = self.__curAutoBrightness + self.__saved_userConfig.getint('BACK', 'BrightOffset')
+            if (self.__backAutoBrightStatus):
+                userBrightness = self.__curAutoBrightness + self.__curBackBrightnessOffset
                 self.__curBackBrightness = self.__brightnessToRange(userBrightness)
 
             self.updateBack()
@@ -457,77 +456,74 @@ class WordClock:
         self.__lock_brightness.acquire()
 
         # auto brightness and sync on
-        if (self.__saved_userConfig.getboolean('FRONT', 'ActiveAutoBright') and self.__saved_userConfig.getboolean('SETTINGS', 'SyncBrightness')):
+        if (self.__frontAutoBrightStatus and self.__syncBrightness):
             # check if offset is in rage
-            brightnessOffset = self.__saved_userConfig.getint('FRONT', 'BrightOffset')
-            if ((brightnessOffset + adjustValue)  <= 128 and (brightnessOffset + adjustValue)  >= -128):
-                brightnessOffset += adjustValue
-                userBrightness = self.__curAutoBrightness + brightnessOffset
+            if ((self.__curFrontBrightnessOffset + adjustValue)  <= 128 and (self.__curFrontBrightnessOffset + adjustValue)  >= -128):
+                self.__curFrontBrightnessOffset += adjustValue
+                self.__curBackBrightnessOffset = self.__curFrontBrightnessOffset
+                userBrightness = self.__curAutoBrightness + self.__curFrontBrightnessOffset
                 self.__curFrontBrightness = self.__brightnessToRange(userBrightness)
                 self.__curBackBrightness = self.__brightnessToRange(userBrightness)
-                # set config
-                self.__saved_userConfig.set('FRONT', 'BrightOffset', str(brightnessOffset))
-                self.__saved_userConfig.set('BACK', 'BrightOffset', str(brightnessOffset))
+                # save to config file
+                self.__saveToUserConfigAsync(UserConfigSetting('FRONT', 'BrightOffset', str(self.__curFrontBrightnessOffset)))
+                self.__saveToUserConfigAsync(UserConfigSetting('BACK', 'BrightOffset', str(self.__curBackBrightnessOffset)))
         
         # no auto brightness and sync on
-        elif (not self.__saved_userConfig.getboolean('FRONT', 'ActiveAutoBright') and self.__saved_userConfig.getboolean('SETTINGS', 'SyncBrightness')):
+        elif (not self.__frontAutoBrightStatus and self.__syncBrightness):
             brightness = self.__curFrontBrightness + adjustValue
             self.__curFrontBrightness = self.__brightnessToRange(brightness)
             self.__curBackBrightness = self.__brightnessToRange(brightness)
-            # set config
-            self.__saved_userConfig.set('FRONT', 'Brightness', str(brightness))
-            self.__saved_userConfig.set('BACK', 'Brightness', str(brightness))
+            # save to config file
+            self.__saveToUserConfigAsync(UserConfigSetting('FRONT', 'Brightness', str(brightness)))
+            self.__saveToUserConfigAsync(UserConfigSetting('BACK', 'Brightness', str(brightness)))
 
         # auto brightness on/off and no sync
-        elif (not self.__saved_userConfig.getboolean('SETTINGS', 'SyncBrightness')):
+        elif (not self.__syncBrightness):
             if (frontBack == "FRONT"):
                 # auto brightness
-                if (self.__saved_userConfig.getboolean('FRONT', 'ActiveAutoBright')):
-                    brightnessOffsetFront = self.__saved_userConfig.getint('FRONT', 'BrightOffset')
-                    if ((brightnessOffsetFront + adjustValue) <= 128 and (brightnessOffsetFront + adjustValue) >= -128):
-                        brightnessOffsetFront += adjustValue
-                        userBrightness = self.__curAutoBrightness + brightnessOffsetFront
+                if (self.__frontAutoBrightStatus):
+                    if ((self.__curFrontBrightnessOffset + adjustValue) <= 128 and (self.__curFrontBrightnessOffset + adjustValue) >= -128):
+                        self.__curFrontBrightnessOffset += adjustValue
+                        userBrightness = self.__curAutoBrightness + self.__curFrontBrightnessOffset
                         self.__curFrontBrightness = self.__brightnessToRange(userBrightness)
-                        # set config
-                        self.__saved_userConfig.set('FRONT', 'BrightOffset', str(brightnessOffsetFront))
+                        # save to config file
+                        self.__saveToUserConfigAsync(UserConfigSetting('FRONT', 'BrightOffset', str(self.__curFrontBrightnessOffset)))
+
                 # no auto brightness
                 else:
                     brightness = self.__curFrontBrightness + adjustValue
                     self.__curFrontBrightness = self.__brightnessToRange(brightness)
-                    # set config
-                    self.__saved_userConfig.set('FRONT', 'Brightness', str(brightness))
+                    # save to config file
+                    self.__saveToUserConfigAsync(UserConfigSetting('FRONT', 'Brightness', str(brightness)))
                 
             # BACK
             else:
                 # auto brightness
-                if (self.__saved_userConfig.getboolean('BACK', 'ActiveAutoBright')):
-                    brightnessOffsetBack = self.__saved_userConfig.getint('BACK', 'BrightOffset')
-                    if ((brightnessOffsetBack + adjustValue) <= 128 and (brightnessOffsetBack + adjustValue) >= -128):
-                        brightnessOffsetBack += adjustValue
-                        userBrightness = self.__curAutoBrightness + brightnessOffsetBack
+                if (self.__backAutoBrightStatus):
+                    if ((self.__curBackBrightnessOffset + adjustValue) <= 128 and (self.__curBackBrightnessOffset + adjustValue) >= -128):
+                        self.__curBackBrightnessOffset += adjustValue
+                        userBrightness = self.__curAutoBrightness + self.__curBackBrightnessOffset
                         self.__curBackBrightness = self.__brightnessToRange(userBrightness)
-                        # set config
-                        self.__saved_userConfig.set('BACK', 'BrightOffset', str(brightnessOffsetBack))
+                        # save to config file
+                        self.__saveToUserConfigAsync(UserConfigSetting('BACK', 'BrightOffset', str(self.__curBackBrightnessOffset)))
+
                 # no auto brightness
                 else:
                     brightness = self.__curBackBrightness + adjustValue
                     self.__curBackBrightness = self.__brightnessToRange(brightness)
-                    # set config
-                    self.__saved_userConfig.set('BACK', 'Brightness', str(brightness))
+                    # save to config file
+                    self.__saveToUserConfigAsync(UserConfigSetting('BACK', 'Brightness', str(brightness)))
                 
         self.updateFront()
         self.updateBack()
-
-        # update config file
-        self.__updateConfigFile()
 
         self.__lock_brightness.release()
 
     def getBrightnessUserOffset(self, frontBack: str) -> int:
         if (frontBack == "FRONT"):
-            return self.__saved_userConfig.getint('FRONT', 'BrightOffset')
+            return self.__curFrontBrightnessOffset
         else:
-            return self.__saved_userConfig.getint('BACK', 'BrightOffset')
+            return self.__curBackBrightnessOffset
 
     def getCurBrightness(self, frontBack: str) -> int:
         if (frontBack == "FRONT"):
@@ -536,12 +532,12 @@ class WordClock:
             return self.__curBackBrightness
 
     def autoBrightnessIsActive(self) -> bool:
-        if (self.__saved_userConfig.getboolean('FRONT', 'ActiveAutoBright') or self.__saved_userConfig.getboolean('BACK', 'ActiveAutoBright')): return True
+        if (self.__frontAutoBrightStatus or self.__backAutoBrightStatus): return True
         else: return False
 
     def setColor(self, part: str, color: int, wwKeep: bool, storeColor: bool = True) -> None:
         # color sync is on
-        if (self.__saved_userConfig.getboolean('SETTINGS', 'SyncColor')):
+        if (self.__syncColor):
             curColor = 0
             if (part == "FRONT"): curColor = self.__curFrontColor
             elif (part == "BACK"): curColor = self.__curBackColor
@@ -549,55 +545,49 @@ class WordClock:
             self.__curFrontColor = color
             self.__curBackColor = color
             if (storeColor):
-                self.__saved_userConfig.set('FRONT', 'Color', str(color))
-                self.__saved_userConfig.set('BACK', 'Color', str(color))
+                self.__saveToUserConfigAsync(UserConfigSetting('FRONT', 'Color', str(color)))
+                self.__saveToUserConfigAsync(UserConfigSetting('BACK', 'Color', str(color)))
             self.updateFront()
             self.updateBack()
 
         elif (part == "FRONT"):
             if (wwKeep): color = self.__setColorOnly(self.__curFrontColor, color)
             self.__curFrontColor = color
-            if (storeColor): self.__saved_userConfig.set('FRONT', 'Color', str(color))
+            if (storeColor): self.__saveToUserConfigAsync(UserConfigSetting('FRONT', 'Color', str(color)))
             self.updateFront()
 
         elif (part == "BACK"):
             if (wwKeep): color = self.__setColorOnly(self.__curBackColor, color)
             self.__curBackColor = color
-            if (storeColor): self.__saved_userConfig.set('BACK', 'Color', str(color))
+            if (storeColor): self.__saveToUserConfigAsync(UserConfigSetting('BACK', 'Color', str(color)))
             self.updateBack()
-
-        # update config file
-        if (storeColor): self.__updateConfigFile()
 
 
     def setColorMode(self, specialColor: ColorMode, part: str = "NONE"):
         # check for color sync
-        if (self.__saved_userConfig.getboolean('SETTINGS', 'SyncColor')):
+        if (self.__syncColor):
             self.__curFrontColorMode = specialColor
             self.__curBackColorMode = specialColor
-            # save settings remanent
-            self.__saved_userConfig.set('FRONT', 'ColorMode', str(specialColor.value))
-            self.__saved_userConfig.set('BACK', 'ColorMode', str(specialColor.value))
             # refresh LEDs
             self.updateFront()
             self.updateBack()
+            # save settings remanent
+            self.__saveToUserConfigAsync(UserConfigSetting('FRONT', 'ColorMode', str(specialColor.value)))
+            self.__saveToUserConfigAsync(UserConfigSetting('BACK', 'ColorMode', str(specialColor.value)))  
 
         elif (part == 'FRONT'):
             self.__curFrontColorMode = specialColor
-            # save settings remanent
-            self.__saved_userConfig.set('FRONT', 'ColorMode', str(specialColor.value))
             # refresh LEDs
             self.updateFront()
+            # save settings remanent
+            self.__saveToUserConfigAsync(UserConfigSetting('FRONT', 'ColorMode', str(specialColor.value)))
 
         elif (part == "BACK"):
             self.__curBackColorMode = specialColor
-            # save settings remanent
-            self.__saved_userConfig.set('BACK', 'ColorMode', str(specialColor.value))
             # refresh LEDs
             self.updateBack()
-            
-        # update config file
-        self.__updateConfigFile()
+            # save settings remanent
+            self.__saveToUserConfigAsync(UserConfigSetting('BACK', 'ColorMode', str(specialColor.value)))  
 
 
     def menuBlink(self, part: str, setting: str) -> None:
@@ -651,12 +641,10 @@ class WordClock:
                 # start wifi screen
                 if (self.__timerWifiScreen is NotImplemented or (self.__timerWifiScreen is not NotImplemented and not self.__timerWifiScreen.is_alive())):
                     # save current led state and color
-                    self.__saved_userConfig.set('FRONT', 'Status', str(self.__curFrontStatus))
-                    self.__saved_userConfig.set('BACK', 'Status', str(self.__curBackStatus))
-                    self.__saved_userConfig.set('FRONT', 'Color', str(self.__curFrontColor))
-                    self.__saved_userConfig.set('BACK', 'Color', str(self.__curBackColor))
-                    # update config file
-                    self.__updateConfigFile()
+                    self.__saveToUserConfigAsync(UserConfigSetting('FRONT', 'Status', str(self.__curFrontStatus)))
+                    self.__saveToUserConfigAsync(UserConfigSetting('BACK', 'Status', str(self.__curBackStatus)))
+                    self.__saveToUserConfigAsync(UserConfigSetting('FRONT', 'Color', str(self.__curFrontColor)))
+                    self.__saveToUserConfigAsync(UserConfigSetting('BACK', 'Color', str(self.__curBackColor)))
                     # cleare front
                     self.clearFront()
                     # set wifi screen specific color
@@ -678,20 +666,20 @@ class WordClock:
             self.__curFrontStatus = powerOn
             self.updateFront()
             # save current led state
-            if (storeState): self.__saved_userConfig.set('FRONT', 'Status', str(self.__curFrontStatus))
+            if (storeState): self.__saveToUserConfigAsync(UserConfigSetting('FRONT', 'Status', str(self.__curFrontStatus)))
             
         elif (part == "BACK"):
             self.__curBackStatus = powerOn
             self.updateBack()
             # save current led state
-            if (storeState): self.__saved_userConfig.set('BACK', 'Status', str(self.__curBackStatus))
+            if (storeState): self.__saveToUserConfigAsync(UserConfigSetting('BACK', 'Status', str(self.__curBackStatus)))
 
         # only used from encoder to set clock to "sleep"
         # special: save current LED state befor changing to make it possible to restore them on wakeup
         elif (part == "BOTH"):
             # save current led state
-            if (storeState): self.__saved_userConfig.set('FRONT', 'Status', str(self.__curFrontStatus))
-            if (storeState): self.__saved_userConfig.set('BACK', 'Status', str(self.__curBackStatus))
+            if (storeState): self.__saveToUserConfigAsync(UserConfigSetting('FRONT', 'Status', str(self.__curFrontStatus)))
+            if (storeState): self.__saveToUserConfigAsync(UserConfigSetting('BACK', 'Status', str(self.__curBackStatus)))
             # switch off leds front and back -> "SLEEP"
             self.__curFrontStatus = powerOn
             self.__curBackStatus = powerOn
@@ -720,21 +708,21 @@ class WordClock:
 
     def changeSettings(self, setting: str, value: bool):
         if (setting == "SyncBright"):
-            # update config file
-            self.__saved_userConfig.set('SETTINGS', 'SyncBrightness', str(value))
-            self.__updateConfigFile()
+            self.__syncBrightness = value
             # update LEDs
             self.adjustBrightness(0, "FRONT")
             self.adjustBrightness(0, "BACK")
-        elif (setting == "SyncColor"):
             # update config file
-            self.__saved_userConfig.set('SETTINGS', 'SyncColor', str(value))
-            self.__updateConfigFile()
-            # update LEDs
+            self.__saveToUserConfigAsync(UserConfigSetting('SETTINGS', 'SyncBrightness', str(value)))
+        elif (setting == "SyncColor"):
+            self.__syncColor = value
             # sync color mode
             self.setColorMode(self.__curFrontColorMode)
+            # update LEDs
             self.setColor("FRONT", self.__curFrontColor, True)
             self.setColor("BACK", self.__curFrontColor, True)
+            # update config file
+            self.__saveToUserConfigAsync(UserConfigSetting('SETTINGS', 'SyncColor', str(value)))
         elif (setting == "FrontStatus"):
             # update LEDs
             self.power("FRONT", value)
@@ -742,54 +730,49 @@ class WordClock:
             # update LEDs
             self.power("BACK", value)
         elif (setting == "FrontAutoBright"):
-            # update config file
-            self.__saved_userConfig.set('FRONT', 'ActiveAutoBright', str(value))
-            self.__updateConfigFile()
+            self.__frontAutoBrightStatus = value
             # update LEDs
             self.adjustBrightness(0, "FRONT")
-        elif (setting == "BackAutoBright"):
             # update config file
-            try:
-                self.__saveInUserConfigQueue.put_nowait(UserConfigSetting('BACK', 'ActiveAutoBright', str(value)))
-            except queue.Full:
-                print("Queue is full!!")
-            
-            #self.__saved_userConfig.set('BACK', 'ActiveAutoBright', str(value))
-            #self.__updateConfigFile()
+            self.__saveToUserConfigAsync(UserConfigSetting('FRONT', 'ActiveAutoBright', str(value)))
+        elif (setting == "BackAutoBright"):
+            self.__backAutoBrightStatus = value
             # update LEDs
             self.adjustBrightness(0, "BACK")
+            # update config file
+            self.__saveToUserConfigAsync(UserConfigSetting('BACK', 'ActiveAutoBright', str(value)))
         elif (setting == "CustomItIs"):
-            # update config file   
-            self.__saved_userConfig.set('CUSTOM', 'ItIs', str(value))
-            self.__updateConfigFile()
             # update LEDs
             self.__customItIs = value
+            # update LEDs
             self.__timer_updateTime()
+            # update config file   
+            self.__saveToUserConfigAsync(UserConfigSetting('CUSTOM', 'ItIs', str(value)))
         elif (setting == "CustomExact"):
-            # update config file
-            self.__saved_userConfig.set('CUSTOM', 'Exact', str(value))
-            self.__updateConfigFile()
             # update LEDs
             self.__customExact = value 
             self.__timer_updateTime()
-        elif (setting == "CustomTwenty"):
             # update config file
-            self.__saved_userConfig.set('CUSTOM', 'Twenty', str(value))
-            self.__updateConfigFile()
+            self.__saveToUserConfigAsync(UserConfigSetting('CUSTOM', 'Exact', str(value)))
+        elif (setting == "CustomTwenty"):
             # update LEDs
             self.__customTwenty = value
             self.__timer_updateTime()
+            # update config file
+            self.__saveToUserConfigAsync(UserConfigSetting('CUSTOM', 'Twenty', str(value)))
 
     def saveAlarmTime(self, status: bool, wakeTime: dTime = NotImplemented, sleepTime: dTime = NotImplemented, consideredParts: str = NotImplemented):
-        self.__saved_userConfig.set('ALARM', 'Status', str(status))
+        # TODO: save in ram as well
+        # save alarm to file
+        self.__saveToUserConfigAsync(UserConfigSetting('ALARM', 'Status', str(status)))
         if(consideredParts != NotImplemented):
-            self.__saved_userConfig.set('ALARM', 'Parts', consideredParts)
+            self.__saveToUserConfigAsync(UserConfigSetting('ALARM', 'Parts', consideredParts))
         if(wakeTime != NotImplemented):   
-            self.__saved_userConfig.set('ALARM', 'WakeHour', str(wakeTime.hour))
-            self.__saved_userConfig.set('ALARM', 'WakeMin', str(wakeTime.minute))
+            self.__saveToUserConfigAsync(UserConfigSetting('ALARM', 'WakeHour', str(wakeTime.hour)))
+            self.__saveToUserConfigAsync(UserConfigSetting('ALARM', 'WakeMin', str(wakeTime.minute)))
         if(sleepTime != NotImplemented): 
-            self.__saved_userConfig.set('ALARM', 'SleepHour', str(sleepTime.hour))
-            self.__saved_userConfig.set('ALARM', 'SleepMin', str(sleepTime.minute))
+            self.__saveToUserConfigAsync(UserConfigSetting('ALARM', 'SleepHour', str(sleepTime.hour)))
+            self.__saveToUserConfigAsync(UserConfigSetting('ALARM', 'SleepMin', str(sleepTime.minute)))
         self.__updateConfigFile()
 
 
@@ -828,6 +811,12 @@ class WordClock:
         else: colorDic = self.__backStrip.getPixelColorRGBW(10)
         colorStr = "R: %s G: %s B: %s W: %s " % (getattr(colorDic, 'r'), getattr(colorDic, 'g'), getattr(colorDic, 'b'), getattr(colorDic, 'w'))
         return colorStr
+
+    def __saveToUserConfigAsync(self, userConfigSetting: UserConfigSetting):
+        try:
+            self.__saveInUserConfigQueue.put_nowait(userConfigSetting)
+        except queue.Full:
+            logging.error("Error on saving to config file. The queue is full!")
 
     def __getNextPixelColor(self, part: str, pixelNum: int) -> int:
         colorForPixel: int = Color(0, 0, 0, 0)
