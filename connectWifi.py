@@ -46,5 +46,5 @@ def getAvailableWifiNetworks():
     # displaying the information
     for elem in ssidList:
         # remove whitespaces in front
-        elem.strip()
+        elem = elem.strip()
         print(elem)
