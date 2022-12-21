@@ -47,6 +47,7 @@ def getAvailableWifiNetworks() -> bool:
         # using the check_output() for having the network term retrieval
         iwlist = subprocess.Popen(('iwlist','wlan0','scan'), stdout=subprocess.PIPE)
         # scanning WiFi worked, leave retry loop
+        print("return code:", iwlist.returncode)
         if (iwlist.returncode == 0): break
         # scanning WiFi not working. retry..
         else:
