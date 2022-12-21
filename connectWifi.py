@@ -34,9 +34,20 @@ def setToDefault():
     # close file
     text_file.close()
 
-def getAvailableWifiNetworks():
-    # using the check_output() for having the network term retrieval
-    iwlist = subprocess.Popen(('iwlist','wlan0','scan'), stdout=subprocess.PIPE)
+def getAvailableWifiNetworks() -> bool:
+    maxRetry = 5
+    iwlist: subprocess.Popen = NotImplemented
+    SSIDs: bytes = NotImplemented
+    signalQuality: bytes = NotImplemented
+
+    for x in range(maxRetry):
+        # DEBUG
+        print("Scanning for WiFi... Try:", x+1)
+        # using the check_output() for having the network term retrieval
+        iwlist = subprocess.Popen(('iwlist','wlan0','scan'), stdout=subprocess.PIPE)
+        # return false if we reach maxRetry and still getting error on wifi scanning
+        if (iwlist.returncode != 0 and x == (maxRetry-1)): return False
+    
     SSIDs = subprocess.check_output(('grep', 'ESSID'), stdin=iwlist.stdout)
     signalQuality = subprocess.check_output(('grep', 'Quality'), stdin=iwlist.stdout)
     iwlist.wait()
@@ -52,15 +63,17 @@ def getAvailableWifiNetworks():
         elem =elem.strip('"')
 
     # parse quality into list
-    signalQualityList: list = SSIDs.decode("utf-8").splitlines()
+    signalQualityList: list = signalQuality.decode("utf-8").splitlines()
     for elem in signalQualityList:
         # remove whitespaces at beginning and end
         elem = elem.strip()
         # get quality only by removing signal level
         elem = elem.split(" ", 1)[0]
 
-    # print SSID and signal quality
+    # DEBUG print SSID and signal quality
     i = 0
     for elem in ssidList:
         print(ssidList[i], signalQualityList[i])
         i += 1
+
+    return True
