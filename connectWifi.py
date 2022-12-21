@@ -41,7 +41,7 @@ def getAvailableWifiNetworks():
     iwlist.wait()
 
     # parse ssids into list
-    ssidList: list = SSIDs.decode("utf-8").splitlines()
+    ssidList: list = SSIDs.decode("utf-8").strip().splitlines()
     
     # displaying the information
     for elem in ssidList:
