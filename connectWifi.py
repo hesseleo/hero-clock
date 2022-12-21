@@ -80,4 +80,11 @@ def getAvailableWifiNetworks(wifiList: list) -> bool:
             quality = quality.lstrip("Quality=")
             signalQualityList.append(quality)
 
+    # build wifi list to return by value
+    i = 0
+    for elem in ssidList:
+        wifiList.append(ssidList[i])
+        wifiList.append(signalQualityList[i])
+        i += 1
+
     return True
