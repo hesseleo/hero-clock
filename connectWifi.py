@@ -9,7 +9,6 @@ import subprocess
 STR_DEFAULT_WPA_CONFIG_FILE = 'ctrl_interface=DIR=/var/run/wpa_supplicant GROUP=netdev\ncountry=DE\nap_scan=1\nupdate_config=1\n\n' 
 
 def connectNewWifi(str_SSID, str_Password):
-
     result = subprocess.run(["wpa_passphrase", str_SSID, str_Password], capture_output=True, text=True)
     str_network = result.stdout
     
@@ -34,3 +33,14 @@ def setToDefault():
     text_file.write(STR_DEFAULT_WPA_CONFIG_FILE)
     # close file
     text_file.close()
+
+def getAvailableWifiNetworks():
+    # using the check_output() for having the network term retrieval
+    devices = subprocess.check_output(['netsh','wlan','show','network'])
+    
+    # decode it to strings
+    devices = devices.decode('ascii')
+    devices= devices.replace("\r","")
+    
+    # displaying the information
+    print(devices)

@@ -16,7 +16,7 @@ from waitress import serve
 from HeRo.KY040 import Encoder
 from rpi_ws281x import Color
 
-from connectWifi import connectNewWifi
+from connectWifi import connectNewWifi, getAvailableWifiNetworks
 import config.wordclock_config as wordclock_config
 from autoBrightness import AutoBrightness
 from heroEnums import WifiMode, ColorMode
@@ -286,6 +286,9 @@ if __name__ == '__main__':
     print('Set BackColor: bc 255-128-0-0')
     print('Get Bightness: gb')
     print('Connect Wifi: cw')
+
+    # TESTING
+    getAvailableWifiNetworks()
 
     # run forever
     while True:
