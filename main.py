@@ -297,7 +297,7 @@ if __name__ == '__main__':
         i = 0
         for i in range(len(availableWifiNetwork_list)-1):
             print(availableWifiNetwork_list[i], availableWifiNetwork_list[i+1])
-            i += 2
+            i = i + 2
 
     # run forever
     while True:
