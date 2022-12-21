@@ -37,14 +37,14 @@ def setToDefault():
 
 def getAvailableWifiNetworks() -> bool:
     maxRetry = 5
-    output: bytes = NotImplemented
+    output: str = NotImplemented
 
     for x in range(maxRetry):
         # DEBUG
         print("Scanning for WiFi... Try:", x+1)
         # using the check_output() for having the network term retrieval
         iwlist = subprocess.Popen(('iwlist','wlan0','scan'))
-        output, errorCode = iwlist.communicate()
+        output = str(iwlist.stdout)
         iwlist.wait()
 
         print("return code:", iwlist.returncode)
