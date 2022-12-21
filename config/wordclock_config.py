@@ -5,6 +5,9 @@
 # Time Update Interval
 UPDATE_INTERVAL_S = 1   # Update interval of the clock
 
+# Save User Confi Queue Size
+QUEUE_SIZE = 50
+
 # Pinning Encoder
 PIN_CLK = 5
 PIN_DT = 6

@@ -7,8 +7,10 @@ import colorsys
 import logging
 import math
 import os
+import threading
 import time
 from configparser import ConfigParser
+import queue
 from threading import Lock
 from typing import Callable
 
@@ -27,6 +29,12 @@ from repeatableTimer import RepeatableTimer
 
 WORKING_DIR = os.path.dirname(__file__)
 CONFIG_FILE_PATH = WORKING_DIR + "/config/saved_user_config.ini"
+
+class UserConfigSetting:
+    def __init__(self, section: str, setting: str, value: str) -> None:
+        self.__section = section
+        self.__setting = setting
+        self.__value = value
 
 def roundTimeUpDown(x, base=5):
     return base * round(x/base)
@@ -47,6 +55,9 @@ class WordClock:
         self.__saved_userConfig.read(CONFIG_FILE_PATH)
         # when user config is empty load default values
         if (not self.__saved_userConfig.has_section("SETTINGS")): self.__restoreDefaultConfig()
+
+        # create queue to process saving data to file without blocking main thread
+        self.__saveInUserConfigQueue = queue.Queue(wordclock_config.QUEUE_SIZE)
 
         # create timer for update led matrix within fix interval
         self.__timer_updateClock = RepeatableTimer(wordclock_config.UPDATE_INTERVAL_S, self.__timer_updateTime)
@@ -121,6 +132,9 @@ class WordClock:
         # start timer to update front led matrix on time change
         self.__timer_updateClock.start()
 
+        # start the queue worker for saving config to file
+        threading.Thread(target=self.__saveInUserConfigQueue_worker, daemon=True).start()
+
     def __restoreDefaultConfig(self):
         self.__saved_userConfig.add_section("SETTINGS")
         self.__saved_userConfig.set('SETTINGS', 'SyncBrightness', str(default_user_config.CONFIG_DEFAULT_SYNC_BRIGHTNESS))
@@ -168,7 +182,7 @@ class WordClock:
 
 
     #############################################################################################################################
-    ## TIMER FUNCTIONS ##########################################################################################################
+    ## TIMER/QUEUE FUNCTIONS ####################################################################################################
     #############################################################################################################################
 
     # timer callback for updating front led matrix when time changes
@@ -189,6 +203,21 @@ class WordClock:
         # update front / back depending on if there using flow mode
         if (self.__curFrontColorMode == ColorMode.PARTY): self.updateFront()
         if (self.__curBackColorMode == ColorMode.PARTY): self.updateBack()
+
+    # queue worker to save setting permanently in the userConfig file
+    def __saveInUserConfigQueue_worker(self):
+        while True:
+            item: UserConfigSetting = self.__saveInUserConfigQueue.get()
+            self.__saved_userConfig.set(item.__section, item.__setting, item.__value)
+            self.__updateConfigFile()
+            
+            # DEBUG
+            print("Queue task has finished.")
+            print("Saved item:" + item.__section + item.__setting + item.__value)
+            print("Value in file is:", self.__saved_userConfig.getboolean('BACK', 'ActiveAutoBright'))
+
+            self.__saveInUserConfigQueue.task_done()
+            
 
 
     #############################################################################################################################
@@ -720,8 +749,9 @@ class WordClock:
             self.adjustBrightness(0, "FRONT")
         elif (setting == "BackAutoBright"):
             # update config file
-            self.__saved_userConfig.set('BACK', 'ActiveAutoBright', str(value))
-            self.__updateConfigFile()
+            self.__saveInUserConfigQueue.put_nowait(UserConfigSetting('BACK', 'ActiveAutoBright', str(value)))
+            #self.__saved_userConfig.set('BACK', 'ActiveAutoBright', str(value))
+            #self.__updateConfigFile()
             # update LEDs
             self.adjustBrightness(0, "BACK")
         elif (setting == "CustomItIs"):
