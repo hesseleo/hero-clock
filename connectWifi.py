@@ -78,6 +78,8 @@ def getAvailableWifiNetworks() -> bool:
             quality = elem.strip()
             # get quality only by removing signal level
             quality = quality.split(" ", 1)[0]
+            # remove Quality= at beginning
+            quality = quality.lstrip("Quality=")
             signalQualityList.append(quality)
 
     # DEBUG print SSID and signal quality
