@@ -749,7 +749,11 @@ class WordClock:
             self.adjustBrightness(0, "FRONT")
         elif (setting == "BackAutoBright"):
             # update config file
-            self.__saveInUserConfigQueue.put_nowait(UserConfigSetting('BACK', 'ActiveAutoBright', str(value)))
+            try:
+                self.__saveInUserConfigQueue.put_nowait(UserConfigSetting('BACK', 'ActiveAutoBright', str(value)))
+            except queue.Full:
+                print("Queue is full!!")
+            
             #self.__saved_userConfig.set('BACK', 'ActiveAutoBright', str(value))
             #self.__updateConfigFile()
             # update LEDs
