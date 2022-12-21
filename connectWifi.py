@@ -46,8 +46,6 @@ def getAvailableWifiNetworks(wifiList: list) -> bool:
         iwlist = subprocess.run(['iwlist','wlan0','scan'],capture_output=True, text=True)
         output: str = iwlist.stdout
         returnCode = iwlist.returncode
-
-        print("return code:", returnCode)
         
         # scanning WiFi worked, leave retry loop
         if (returnCode == 0): break
@@ -81,12 +79,5 @@ def getAvailableWifiNetworks(wifiList: list) -> bool:
             # remove Quality= at beginning
             quality = quality.lstrip("Quality=")
             signalQualityList.append(quality)
-
-    # DEBUG print SSID and signal quality
-    i = 0
-    for elem in ssidList:
-        wifiList.append(ssidList[i])
-        wifiList.append(signalQualityList[i])
-        i += 1
 
     return True
