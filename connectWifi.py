@@ -47,7 +47,7 @@ def getAvailableWifiNetworks() -> bool:
         output, errorCode = iwlist.communicate()
         iwlist.wait()
 
-        print("return code:", errorCode)
+        print("return code:", iwlist.returncode)
         
         # scanning WiFi worked, leave retry loop
         if (iwlist.returncode == 0): break
@@ -61,7 +61,6 @@ def getAvailableWifiNetworks() -> bool:
     temp: list = output.decode("utf-8").splitlines()
     ssidList: list = list()
     signalQualityList: list = list()
-    
     for elem in temp:
         # parse ssids into list
         if ("ESSID" in str(elem)):
