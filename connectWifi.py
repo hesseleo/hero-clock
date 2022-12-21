@@ -52,7 +52,7 @@ def getAvailableWifiNetworks(wifiList: list) -> bool:
         # scanning WiFi not working. retry..
         else:
             # return false if we reach maxRetry and still getting error on wifi scanning
-            if(x == (maxRetry-1)): return False
+            if(x == (maxRetry-1)): return True
             # if not wait 200 ms
             else: time.sleep(0.2) 
 
@@ -87,4 +87,4 @@ def getAvailableWifiNetworks(wifiList: list) -> bool:
         wifiList.append(signalQualityList[i])
         i += 1
 
-    return True
+    return False

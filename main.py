@@ -289,14 +289,15 @@ if __name__ == '__main__':
 
     # TESTING
     availableWifiNetwork_list: list = list()
-    getAvailableWifiNetworks(availableWifiNetwork_list)
+    error: bool = getAvailableWifiNetworks(availableWifiNetwork_list)
 
-    # DEBUG print SSID and signal quality
-    print("reachable wifi networks:")
-    i = 0
-    for i in range(len(availableWifiNetwork_list)-1):
-        print(availableWifiNetwork_list[i], availableWifiNetwork_list[i+1])
-        i += 2
+    if (not error):
+        # DEBUG print SSID and signal quality
+        print("reachable wifi networks:")
+        i = 0
+        for i in range(len(availableWifiNetwork_list)-1):
+            print(availableWifiNetwork_list[i], availableWifiNetwork_list[i+1])
+            i += 2
 
     # run forever
     while True:
