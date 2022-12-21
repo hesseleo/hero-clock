@@ -35,7 +35,7 @@ def setToDefault():
     # close file
     text_file.close()
 
-def getAvailableWifiNetworks() -> bool:
+def getAvailableWifiNetworks(wifiList: list) -> bool:
     maxRetry = 5
     output: str = NotImplemented
 
@@ -85,7 +85,8 @@ def getAvailableWifiNetworks() -> bool:
     # DEBUG print SSID and signal quality
     i = 0
     for elem in ssidList:
-        print(ssidList[i], signalQualityList[i])
+        wifiList.append(ssidList[i])
+        wifiList.append(signalQualityList[i])
         i += 1
 
     return True
