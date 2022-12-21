@@ -37,24 +37,18 @@ def setToDefault():
 
 def getAvailableWifiNetworks() -> bool:
     maxRetry = 5
-    iwlist: subprocess.Popen = NotImplemented
-    SSIDs: bytes = NotImplemented
-    signalQuality: bytes = NotImplemented
+    output: bytes = NotImplemented
 
     for x in range(maxRetry):
         # DEBUG
         print("Scanning for WiFi... Try:", x+1)
         # using the check_output() for having the network term retrieval
         iwlist = subprocess.Popen(('iwlist','wlan0','scan'))
-        output = str(iwlist.stdout)
+        output, errorCode = iwlist.communicate()
         iwlist.wait()
 
-        print("return code:", iwlist.returncode)
+        print("return code:", errorCode)
         
-        SSIDs = subprocess.check_output(('grep', 'ESSID', output))
-        signalQuality = subprocess.check_output(('grep', 'Quality', output))
-        
-
         # scanning WiFi worked, leave retry loop
         if (iwlist.returncode == 0): break
         # scanning WiFi not working. retry..
@@ -64,23 +58,28 @@ def getAvailableWifiNetworks() -> bool:
             # if not wait 200 ms
             else: time.sleep(0.2) 
 
-    # parse ssids into list
-    ssidList: list = SSIDs.decode("utf-8").splitlines()
-    for elem in ssidList:
-        # remove whitespaces at beginning and end
-        elem = elem.strip()
-        # remove ESSID: at beginning
-        elem = elem.lstrip("ESSID:")
-        # remove " at beginning and end
-        elem =elem.strip('"')
+    temp: list = output.decode("utf-8").splitlines()
+    ssidList: list = list()
+    signalQualityList: list = list()
+    
+    for elem in temp:
+        # parse ssids into list
+        if ("ESSID" in str(elem)):
+            # remove whitespaces at beginning and end
+            ssid = elem.strip()
+            # remove ESSID: at beginning
+            ssid = ssid.lstrip("ESSID:")
+            # remove " at beginning and end
+            ssid = ssid.strip('"')
+            ssidList.append(ssid)
 
-    # parse quality into list
-    signalQualityList: list = signalQuality.decode("utf-8").splitlines()
-    for elem in signalQualityList:
-        # remove whitespaces at beginning and end
-        elem = elem.strip()
-        # get quality only by removing signal level
-        elem = elem.split(" ", 1)[0]
+        # parse quality into list
+        if ("Qality" in str(elem)):
+            # remove whitespaces at beginning and end
+            quality = elem.strip()
+            # get quality only by removing signal level
+            quality = quality.split(" ", 1)[0]
+            signalQualityList.append(quality)
 
     # DEBUG print SSID and signal quality
     i = 0
