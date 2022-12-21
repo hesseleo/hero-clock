@@ -24,7 +24,7 @@ def connectNewWifi(str_SSID, str_Password):
     logging.debug("CONNECT WIFI: New Network set in wpa_supplicant")
 
     # reboot system delayed by 2 seconds
-    result = subprocess.Popen("sleep 2 &&  sudo reboot", shell=True)
+    result = subprocess.Popen("sleep 2 && sudo reboot", shell=True)
 
 def setToDefault():
     # open wpa_supplicant config file
@@ -36,7 +36,9 @@ def setToDefault():
 
 def getAvailableWifiNetworks():
     # using the check_output() for having the network term retrieval
-    SSIDs = subprocess.run(['iwlist','wlan0','scan', '|', 'grep', 'ESSID'], capture_output=True, text=True)
+    iwlist = subprocess.Popen(('iwlist','wlan0','scan'), stdout=subprocess.PIPE)
+    SSIDs = subprocess.check_output(('grep', 'ESSID'), stdin=iwlist.stdout)
+    iwlist.wait()
     
     # displaying the information
     print(SSIDs)
