@@ -36,11 +36,7 @@ def setToDefault():
 
 def getAvailableWifiNetworks():
     # using the check_output() for having the network term retrieval
-    devices = subprocess.check_output(['netsh','wlan','show','network'])
-    
-    # decode it to strings
-    devices = devices.decode('ascii')
-    devices= devices.replace("\r","")
+    SSIDs = subprocess.check_output(['sudo','iwlist','wlan0','scan', '|', 'grep', 'ESSID'])
     
     # displaying the information
-    print(devices)
+    print(SSIDs)
