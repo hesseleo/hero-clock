@@ -4,6 +4,7 @@
 
 import logging
 import subprocess
+import time
 
 
 STR_DEFAULT_WPA_CONFIG_FILE = 'ctrl_interface=DIR=/var/run/wpa_supplicant GROUP=netdev\ncountry=DE\nap_scan=1\nupdate_config=1\n\n' 
@@ -45,8 +46,14 @@ def getAvailableWifiNetworks() -> bool:
         print("Scanning for WiFi... Try:", x+1)
         # using the check_output() for having the network term retrieval
         iwlist = subprocess.Popen(('iwlist','wlan0','scan'), stdout=subprocess.PIPE)
-        # return false if we reach maxRetry and still getting error on wifi scanning
-        if (iwlist.returncode != 0 and x == (maxRetry-1)): return False
+        # scanning WiFi worked, leave retry loop
+        if (iwlist.returncode == 0): break
+        # scanning WiFi not working. retry..
+        else:
+            # return false if we reach maxRetry and still getting error on wifi scanning
+            if(x == (maxRetry-1)): return False
+            # if not wait 200 ms
+            else: time.sleep(0.2) 
     
     SSIDs = subprocess.check_output(('grep', 'ESSID'), stdin=iwlist.stdout)
     signalQuality = subprocess.check_output(('grep', 'Quality'), stdin=iwlist.stdout)
