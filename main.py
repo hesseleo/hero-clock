@@ -294,7 +294,7 @@ if __name__ == '__main__':
     # DEBUG print SSID and signal quality
     print("reachable wifi networks:")
     i = 0
-    for i in range(len(availableWifiNetwork_list)):
+    for i in range(len(availableWifiNetwork_list)-1):
         print(availableWifiNetwork_list[i], availableWifiNetwork_list[i+1])
         i += 2
 
