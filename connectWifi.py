@@ -46,13 +46,13 @@ def getAvailableWifiNetworks() -> bool:
         print("Scanning for WiFi... Try:", x+1)
         # using the check_output() for having the network term retrieval
         iwlist = subprocess.Popen(('iwlist','wlan0','scan'), stdout=subprocess.PIPE)
-
+        output = iwlist.stdout
         iwlist.wait()
 
         print("return code:", iwlist.returncode)
         
-        #SSIDs = subprocess.check_output(('grep', 'ESSID'), stdin=iwlist.stdout)
-        signalQuality = subprocess.check_output(('grep', 'Quality'), stdin=iwlist.stdout)
+        SSIDs = subprocess.check_output(('grep', 'ESSID'), stdin=output)
+        signalQuality = subprocess.check_output(('grep', 'Quality'), stdin=output)
         
 
         # scanning WiFi worked, leave retry loop
