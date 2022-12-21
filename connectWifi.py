@@ -51,7 +51,7 @@ def getAvailableWifiNetworks() -> bool:
 
         print("return code:", iwlist.returncode)
         
-        SSIDs = subprocess.check_output(('grep', 'ESSID'), stdin=iwlist.stdout)
+        #SSIDs = subprocess.check_output(('grep', 'ESSID'), stdin=iwlist.stdout)
         signalQuality = subprocess.check_output(('grep', 'Quality'), stdin=iwlist.stdout)
         
 
