@@ -39,6 +39,10 @@ def getAvailableWifiNetworks():
     iwlist = subprocess.Popen(('iwlist','wlan0','scan'), stdout=subprocess.PIPE)
     SSIDs = subprocess.check_output(('grep', 'ESSID'), stdin=iwlist.stdout)
     iwlist.wait()
+
+    # parse ssids into list
+    ssidList: list = SSIDs.splitlines()
     
     # displaying the information
-    print(SSIDs)
+    for elem in ssidList:
+        print(elem)
