@@ -59,10 +59,6 @@ def setSettings():
     setting = str(request.json['setting'])
     value = bool(request.json['value'])
 
-    # DEBUG
-    print("setting:", setting)
-    print ("value:", value)
-
     wordClock.changeSettings(setting, value)
 
     # respond 201 CREATED
@@ -168,21 +164,12 @@ timer_buttonOnHold: threading.Timer
 def encoderRotationCallback(clockwise: bool):
     userMenu.handleRotation(clockwise)
 
-    # DEBUG
-    # if clockwise:
-    #     print ("ENCODER: Clockwise")
-    # else:
-    #     print ("ENCODER: Counterclockwise")
-
 def encoderButtonPressedCallback(pressed: bool):
     global timer_buttonOnHold 
     if pressed:
         # create new timer for detecting button on hold
         timer_buttonOnHold = threading.Timer(wordclock_config.BUTTON_HOLD_DELAY_S, encoderButtonOnHold)
         timer_buttonOnHold.start()
-
-        # DEBUG
-        # print ("ENCODER: Button pressed")
         
     else:
         # button was released befor timer has finished
@@ -190,13 +177,7 @@ def encoderButtonPressedCallback(pressed: bool):
             timer_buttonOnHold.cancel()
             userMenu.handleButtonPressed()
 
-        # DEBUG
-        # print ("ENCODER: Button released")
-
 def encoderButtonOnHold():
-    # DEBUG
-    # print ("ENCODER: Button on hold")
-
     userMenu.handleButtonOnHold()
         
 encoder = Encoder(  wordclock_config.PIN_CLK, wordclock_config.PIN_DT, wordclock_config.PIN_BUTTON, 
