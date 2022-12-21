@@ -73,7 +73,7 @@ def getAvailableWifiNetworks() -> bool:
             ssidList.append(ssid)
 
         # parse quality into list
-        if ("Qality" in str(elem)):
+        if ("Quality" in str(elem)):
             # remove whitespaces at beginning and end
             quality = elem.strip()
             # get quality only by removing signal level
