@@ -81,7 +81,7 @@ def getAvailableWifiNetworks() -> bool:
             signalQualityList.append(quality)
 
     # DEBUG print SSID and signal quality
-    i = 1
+    i = 0
     for elem in ssidList:
         print(ssidList[i], signalQualityList[i])
         i += 1
