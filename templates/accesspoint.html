@@ -52,7 +52,7 @@
          btn_getWifi.onclick = function() {
             let xhr_get = new XMLHttpRequest();
             xhr_get.withCredentials = true;
-            let url = "http://heroclock:5000/getWifiList";
+            let url = "http://10.0.0.5:5000/getWifiList";
             xhr_get.open("GET", url);
             xhr_get.setRequestHeader("Content-Type", "application/json");
             xhr_get.send( null );
