@@ -633,19 +633,24 @@ class WordClock:
                 self.__curBackStatus = self.__saved_userConfig.getboolean('BACK', 'Status')
                 self.setColor("FRONT", self.__saved_userConfig.getint('FRONT', 'Color'), False)
                 self.setColor("BACK", self.__saved_userConfig.getint('BACK', 'Color'), False)
+                self.__curFrontColorMode = ColorMode(self.__saved_userConfig.getint('FRONT', 'ColorMode'))
+                self.__curBackColorMode = ColorMode(self.__saved_userConfig.getint('BACK', 'ColorMode'))
 
             elif (mode == WifiMode.ACCESS_POINT):
                 # start wifi screen
                 if (self.__timerWifiScreen is NotImplemented or (self.__timerWifiScreen is not NotImplemented and not self.__timerWifiScreen.is_alive())):
-                    # save current led state and color
+                    # save current led state, mode and color
                     self.__saveToUserConfigAsync(UserConfigSetting('FRONT', 'Status', str(self.__curFrontStatus)))
                     self.__saveToUserConfigAsync(UserConfigSetting('BACK', 'Status', str(self.__curBackStatus)))
+                    self.__saveToUserConfigAsync(UserConfigSetting('FRONT', 'ColorMode', str(self.__curFrontColorMode.value)))
+                    self.__saveToUserConfigAsync(UserConfigSetting('BACK', 'ColorMode', str(self.__curBackColorMode.value)))
                     self.__saveToUserConfigAsync(UserConfigSetting('FRONT', 'Color', str(self.__curFrontColor)))
                     self.__saveToUserConfigAsync(UserConfigSetting('BACK', 'Color', str(self.__curBackColor)))
                     # cleare front
                     self.clearFront()
                     # set wifi screen specific color
                     self.setColor("FRONT", Color(0, 255, 0, 255), False, False)
+                    self.__curFrontColorMode = ColorMode.SELECTION
                     self.power("BACK", False, False)
                     # start new timer
                     self.__timerWifiScreen = RepeatableTimer(0.65, self.__timer_updateWifiScreen)
