@@ -15,6 +15,13 @@
    <body class="container" style="text-align:center; background-color:rgb(9, 81, 83);">
 
       <div>
+         <h2 style="color: aliceblue; margin-bottom: 10px; margin-top: 30px;">Get Wifi Networks</h2>
+      </div>
+      <div>
+         <input type="button" id="btn_getWifi" value="Get WiFi Networks">
+      </div>
+
+      <div>
          <h2 style="color: aliceblue; margin-bottom: 10px; margin-top: 30px;">Wifi Settings</h2> 
 
          <label for="SSID">SSID:</label>
@@ -40,6 +47,22 @@
             openConnection(url)
             sendData(data)
          });
+
+         var btn_getWifi = document.getElementById("btn_getWifi")
+         btn_getWifi.onclick = function() {
+            let xhr_get = new XMLHttpRequest();
+            xhr_get.withCredentials = true;
+            let url = "http://heroclock:5000/getWifiList";
+            xhr_get.open("GET", url);
+            xhr_get.setRequestHeader("Content-Type", "application/json");
+            xhr_get.send( null );
+            xhr_get.addEventListener("readystatechange", function() {
+               if(this.readyState === 4) {
+                  curWifiList = JSON.parse(JSON.parse(this.responseText))   
+                  console.log(curWifiList)
+               }
+            })
+         }
 
          let xhr_post = new XMLHttpRequest();
 
