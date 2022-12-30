@@ -138,6 +138,20 @@ def setAlarm():
 def getData():
     return jsonify(json.dumps(wordClock.getCurrentConfig())), 200
 
+@app.route('/getWifiList', methods=['GET'])
+def getWifiList():
+    # get available networks
+    availableWifiNetwork_list: list = list()
+    error: bool = getAvailableWifiNetworks(availableWifiNetwork_list)
+
+    if (error): abort(400)
+    else: return jsonify(json.dumps(availableWifiNetwork_list)), 200
+    
+    # DEBUG print SSID and signal quality
+    print("reachable wifi networks:")
+    for i in range(0, len(availableWifiNetwork_list)-1, 2):
+        print(availableWifiNetwork_list[i], availableWifiNetwork_list[i+1])
+
 @app.route('/addWifi', methods=['POST'])
 def addWifi():
     if not request.json:
@@ -286,16 +300,6 @@ if __name__ == '__main__':
     print('Set BackColor: bc 255-128-0-0')
     print('Get Bightness: gb')
     print('Connect Wifi: cw')
-
-    # TESTING
-    # availableWifiNetwork_list: list = list()
-    # error: bool = getAvailableWifiNetworks(availableWifiNetwork_list)
-
-    # if (not error):
-    #     # DEBUG print SSID and signal quality
-    #     print("reachable wifi networks:")
-    #     for i in range(0, len(availableWifiNetwork_list)-1, 2):
-    #         print(availableWifiNetwork_list[i], availableWifiNetwork_list[i+1])
 
     # run forever
     while True:

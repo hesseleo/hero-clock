@@ -165,6 +165,12 @@
          <input type="time" id="txt_alarmSleepTime" name="alarmSleepTime">
       </div>
 
+      <div>
+         <h2 style="color: aliceblue; margin-bottom: 10px; margin-top: 30px;">Testing</h2>
+      </div>
+      <div>
+         <input type="button" id="btn_getWifi" value="Get WiFi Networks">
+      </div>
 
       <script>
          
@@ -403,6 +409,22 @@
             let url = "http://heroclock:5000/setAlarm";
             openConnection(url)
             sendData(data)
+         }
+
+         var btn_getWifi = document.getElementById("btn_getWifi")
+         btn_getWifi.onclick = function() {
+            let xhr_get = new XMLHttpRequest();
+            xhr_get.withCredentials = true;
+            let url = "http://heroclock:5000/getWifiList";
+            xhr_get.open("GET", url);
+            xhr_get.setRequestHeader("Content-Type", "application/json");
+            xhr_get.send( null );
+            xhr_get.addEventListener("readystatechange", function() {
+               if(this.readyState === 4) {
+                  curWifiList = JSON.parse(JSON.parse(this.responseText))   
+                  console.log(curWifiList)
+               }
+            })
          }
 
          let xhr_post = new XMLHttpRequest();
