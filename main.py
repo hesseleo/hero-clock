@@ -72,6 +72,8 @@ def setBrightness():
     part = str(request.json['part'])
     brightness = int(request.json['value'])
 
+    logging.debug("RECEIVED OFFSET: " %brightness)
+
     wordClock.setBrightness(brightness, part)
 
     # respond 201 CREATED
