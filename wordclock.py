@@ -4,6 +4,7 @@
 
 from collections import OrderedDict
 import colorsys
+import inspect
 import logging
 import math
 import os
@@ -343,6 +344,13 @@ class WordClock:
         # write data to led strip
         self.__frontStrip.show()
 
+        # DEBUG
+        print("DEBUGGING SETTING BRIGHTNESS USER OFFSET - FRONT")
+        print("Caller:", inspect.stack()[1].function)
+        print("Brightness:", self.__curFrontBrightness)
+        print("AutoBrightness:", self.__curAutoBrightness)
+        print("Useroffset:", self.__curFrontBrightnessOffset)
+
         self.__lock_updateFront.release()
 
     def clearFront(self):
@@ -379,6 +387,8 @@ class WordClock:
             self.__curBackBrightnessOffset = userInput
             self.__curFrontBrightness = self.__brightnessToRange(userBrightness)
             self.__curBackBrightness = self.__brightnessToRange(userBrightness)
+            self.updateFront()
+            self.updateBack()
             # save to config file
             self.__saveToUserConfigAsync(UserConfigSetting('FRONT', 'BrightOffset', str(userInput)))
             self.__saveToUserConfigAsync(UserConfigSetting('BACK', 'BrightOffset', str(userInput)))
@@ -388,6 +398,8 @@ class WordClock:
             userInput = self.__brightnessToRange(userInput)
             self.__curFrontBrightness = userInput
             self.__curBackBrightness = userInput
+            self.updateFront()
+            self.updateBack()
             # save to config file
             self.__saveToUserConfigAsync(UserConfigSetting('FRONT', 'Brightness', str(userInput)))
             self.__saveToUserConfigAsync(UserConfigSetting('BACK', 'Brightness', str(userInput)))
@@ -407,6 +419,8 @@ class WordClock:
                     self.__curFrontBrightness = userInput
                     # save to config file
                     self.__saveToUserConfigAsync(UserConfigSetting('FRONT', 'Brightness', str(userInput)))
+                
+                self.updateFront()
 
             # BACK
             else:
@@ -423,8 +437,7 @@ class WordClock:
                     # save to config file
                     self.__saveToUserConfigAsync(UserConfigSetting('BACK', 'Brightness', str(userInput)))
 
-        self.updateFront()
-        self.updateBack()
+                self.updateBack()
 
         self.__lock_brightness.release()
     
@@ -432,20 +445,17 @@ class WordClock:
         self.__lock_brightness.acquire()
 
         if (frontBack == "FRONT"):
-
             if (self.__frontAutoBrightStatus):
                 self.__curAutoBrightness = autoBrightness
                 userBrightness = self.__curAutoBrightness + self.__curFrontBrightnessOffset
                 self.__curFrontBrightness = self.__brightnessToRange(userBrightness)
-
                 self.updateFront()
 
         else:
             if (self.__backAutoBrightStatus):
                 userBrightness = self.__curAutoBrightness + self.__curBackBrightnessOffset
                 self.__curBackBrightness = self.__brightnessToRange(userBrightness)
-
-            self.updateBack()
+                self.updateBack()
 
         self.__lock_brightness.release()
 

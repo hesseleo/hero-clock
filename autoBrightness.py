@@ -2,6 +2,7 @@
 # Author: Leonhard Hesse
 # Created: September 2022
 
+import logging
 import time
 
 import adafruit_tsl2591
@@ -50,7 +51,7 @@ class AutoBrightness():
                     self._curVisibleLight = round(self._sensor.visible / self.LIGHT_DIV)
 
                 except:
-                    print ("ERROR: reading light sensor")
+                    logging.error("AUTOBRIGHTNESS: error reading light sensor")
 
                 else:
                     # check for min max sensor values
