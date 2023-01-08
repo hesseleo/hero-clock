@@ -345,11 +345,11 @@ class WordClock:
         self.__frontStrip.show()
 
         # DEBUG
-        logging.debug("DEBUGGING SETTING BRIGHTNESS USER OFFSET - FRONT")
-        logging.debug(' '.join(['Caller :', inspect.stack()[1].function]))
-        logging.debug(' '.join(["Brightness :", str(self.__curFrontBrightness)]))
-        logging.debug(' '.join(["AutoBrightness :", str(self.__curAutoBrightness)]))
-        logging.debug(' '.join(["Useroffset :", str(self.__curFrontBrightnessOffset)]))
+        # logging.debug("DEBUGGING SETTING BRIGHTNESS USER OFFSET - FRONT")
+        # logging.debug(' '.join(['Caller :', inspect.stack()[1].function]))
+        # logging.debug(' '.join(["Brightness :", str(self.__curFrontBrightness)]))
+        # logging.debug(' '.join(["AutoBrightness :", str(self.__curAutoBrightness)]))
+        # logging.debug(' '.join(["Useroffset :", str(self.__curFrontBrightnessOffset)]))
 
         self.__lock_updateFront.release()
 
