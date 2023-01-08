@@ -346,7 +346,7 @@ class WordClock:
 
         # DEBUG
         logging.debug("DEBUGGING SETTING BRIGHTNESS USER OFFSET - FRONT")
-        logging.debug("Caller :" %inspect.stack()[1].function)
+        logging.debug("Caller :" + inspect.stack()[1].function)
         logging.debug("Brightness :" %self.__curFrontBrightness)
         logging.debug("AutoBrightness :" %self.__curAutoBrightness)
         logging.debug("Useroffset :" %self.__curFrontBrightnessOffset)
