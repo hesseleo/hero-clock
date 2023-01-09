@@ -88,10 +88,16 @@ def setColor():
     part = str(request.json['part'])
     colorHue = float(request.json['value'])
     (r, g, b) = colorsys.hsv_to_rgb(colorHue, 1.0, 1.0)
-    frontColor = Color(r, g, b)
+    # DEBUG
+    print("Color Changed")
+    print("R:", r)
+    print("G:", g)
+    print("B:", b)
 
-    wordClock.setColorMode(ColorMode.SELECTION, part)
-    wordClock.setColor(part, frontColor, True)
+    #frontColor = Color(r, g, b)
+
+    #wordClock.setColorMode(ColorMode.SELECTION, part)
+    #wordClock.setColor(part, frontColor, True)
 
     # respond 201 CREATED
     return "", 201
