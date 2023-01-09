@@ -87,13 +87,14 @@ def setColor():
 
     part = str(request.json['part'])
     colorHue = float(request.json['value'])
-    (r, g, b) = colorsys.hsv_to_rgb(colorHue, 100.0, 100.0)
+    (r, g, b) = colorsys.hsv_to_rgb(colorHue, 1.0, 1.0)
+    R, G, B = int(255 * r), int(255 * g), int(255 * b)
 
     # DEBUG
     print("Color Changed")
-    print("R:", r)
-    print("G:", g)
-    print("B:", b)
+    print("R:", R)
+    print("G:", G)
+    print("B:", B)
 
     #frontColor = Color(r, g, b)
 
