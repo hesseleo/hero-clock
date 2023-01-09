@@ -92,6 +92,7 @@ def setColor():
 
     # DEBUG
     print("Color Changed")
+    print("hue:", colorHue)
     print("R:", R)
     print("G:", G)
     print("B:", B)
