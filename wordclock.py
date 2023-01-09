@@ -810,7 +810,7 @@ class WordClock:
     
     def __getHueFromColor(self, color: int) -> float:
         (hue, sat, val) = colorsys.rgb_to_hsv((color >> 16 & 0xff), (color >> 8 & 0xff), (color & 0xff))
-        return hue
+        return hue * 360
 
     def __saveToUserConfigAsync(self, userConfigSetting: UserConfigSetting):
         try:

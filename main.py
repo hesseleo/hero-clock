@@ -90,17 +90,10 @@ def setColor():
     (r, g, b) = colorsys.hsv_to_rgb((colorHue/360), 1.0, 1.0)
     R, G, B = int(255 * r), int(255 * g), int(255 * b)
 
-    # DEBUG
-    print("Color Changed")
-    print("hue:", colorHue)
-    print("R:", R)
-    print("G:", G)
-    print("B:", B)
+    frontColor = Color(R, G, B)
 
-    #frontColor = Color(r, g, b)
-
-    #wordClock.setColorMode(ColorMode.SELECTION, part)
-    #wordClock.setColor(part, frontColor, True)
+    wordClock.setColorMode(ColorMode.SELECTION, part)
+    wordClock.setColor(part, frontColor, True)
 
     # respond 201 CREATED
     return "", 201
