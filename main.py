@@ -88,6 +88,7 @@ def setColor():
     part = str(request.json['part'])
     colorHue = float(request.json['value'])
     (r, g, b) = colorsys.hsv_to_rgb(colorHue, 1.0, 1.0)
+    
     # DEBUG
     print("Color Changed")
     print("R:", r)
