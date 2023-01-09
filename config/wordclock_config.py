@@ -15,6 +15,3 @@ PIN_BUTTON = 13
 
 # User Interface
 BUTTON_HOLD_DELAY_S = 1.5
-
-# LED Color Shift Degree
-LED_COLOR_SHIFT = 5
