@@ -276,14 +276,14 @@ class WordClock:
         dataDict["FrontAutoBright"] = str(self.__frontAutoBrightStatus)
         dataDict["FrontBright"] = str(self.__curFrontBrightness)
         dataDict["FrontBrightOffset"] = str(self.__curFrontBrightnessOffset)
-        dataDict["FrontColor"] = self.__getHexStringFromColor(self.__curFrontColor)
+        dataDict["FrontColor"] = str(self.__getHueFromColor(self.__curFrontColor))
         dataDict["FrontColorMode"] = self.__curFrontColorMode.name
         # BACK
         dataDict["BackStatus"] = str(self.__curBackStatus)
         dataDict["BackAutoBright"] = str(self.__backAutoBrightStatus)
         dataDict["BackBright"] = str(self.__curBackBrightness)
         dataDict["BackBrightOffset"] = str(self.__curBackBrightnessOffset)
-        dataDict["BackColor"] = self.__getHexStringFromColor(self.__curBackColor)
+        dataDict["BackColor"] = str(self.__getHueFromColor(self.__curBackColor))
         dataDict["BackColorMode"] = self.__curBackColorMode.name
         # ALARM
         dataDict["AlarmStatus"] = str(self.__saved_userConfig.getboolean('ALARM', 'Status'))
@@ -807,22 +807,10 @@ class WordClock:
         newColor = self.__getWwOnly(oldColor)
         newColor |= (color & 0xffffff)
         return newColor
-
-    def __setWwOnly(self, oldColor: int, color: int) -> int:
-        newColor = self.__getColorOnly(oldColor)
-        newColor |= (color & (0xff << 24))
-        return newColor
-
-    def __getHexStringFromColor(self, color:int) -> str:
-        # build hex string
-        hexStr = "#" + f'{(color >> 16 & 0xff):0>2X}' + f'{(color >> 8 & 0xff):0>2X}' + f'{(color & 0xff):0>2X}'
-        return hexStr
-
-    def __DEBUG_getColorRGBW(self, part: str) -> str:
-        if (part == "FRONT"): colorDic = self.__frontStrip.getPixelColorRGBW(1)
-        else: colorDic = self.__backStrip.getPixelColorRGBW(10)
-        colorStr = "R: %s G: %s B: %s W: %s " % (getattr(colorDic, 'r'), getattr(colorDic, 'g'), getattr(colorDic, 'b'), getattr(colorDic, 'w'))
-        return colorStr
+    
+    def __getHueFromColor(self, color: int) -> float:
+        (hue, sat, val) = colorsys.rgb_to_hsv((color >> 16 & 0xff), (color >> 8 & 0xff), (color & 0xff))
+        return hue
 
     def __saveToUserConfigAsync(self, userConfigSetting: UserConfigSetting):
         try:

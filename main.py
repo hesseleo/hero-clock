@@ -2,6 +2,7 @@
 # Author: Leonhard Hesse
 # Created: September 2022
 
+import colorsys
 import json
 import logging
 import os
@@ -85,10 +86,9 @@ def setColor():
         abort(400)
 
     part = str(request.json['part'])
-    colorStr = str(request.json['value'])
-
-    fcInts = tuple(int((colorStr.lstrip('#'))[i:i+2], 16) for i in (0, 2, 4))
-    frontColor = Color(fcInts[0], fcInts[1], fcInts[2], 0)
+    colorHue = float(request.json['value'])
+    (r, g, b) = colorsys.hsv_to_rgb(colorHue, 1.0, 1.0)
+    frontColor = Color(r, g, b)
 
     wordClock.setColorMode(ColorMode.SELECTION, part)
     wordClock.setColor(part, frontColor, True)
