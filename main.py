@@ -87,7 +87,7 @@ def setColor():
 
     part = str(request.json['part'])
     colorHue = float(request.json['value'])
-    (r, g, b) = colorsys.hsv_to_rgb(((colorHue/360) + LED_COLOR_SHIFT), 1.0, 1.0)
+    (r, g, b) = colorsys.hsv_to_rgb(((colorHue/360) + wordclock_config.LED_COLOR_SHIFT), 1.0, 1.0)
     R, G, B = int(255 * r), int(255 * g), int(255 * b)
 
     frontColor = Color(R, G, B)
