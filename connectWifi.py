@@ -51,7 +51,7 @@ def getAvailableWifiNetworks(wifiList: list) -> bool:
         if (returnCode == 0): break
         # scanning WiFi not working. retry..
         else:
-            # return false if we reach maxRetry and still getting error on wifi scanning
+            # return error = true if we reach maxRetry and still getting error on wifi scanning
             if(x == (maxRetry-1)): return True
             # if not wait 200 ms
             else: time.sleep(0.2) 
@@ -73,12 +73,12 @@ def getAvailableWifiNetworks(wifiList: list) -> bool:
         # parse quality into list
         if ("Quality" in str(elem)):
             # remove whitespaces at beginning and end
-            quality = elem.strip()
-            # get quality only by removing signal level
-            quality = quality.split(" ", 1)[0]
-            # remove Quality= at beginning
-            quality = quality.lstrip("Quality=")
-            signalQualityList.append(quality)
+            level = elem.strip()
+            # get level only by removing Quality
+            level = level.split(" ", 4)[3]
+            # remove level= at beginning
+            level = level.lstrip("level=")
+            signalQualityList.append(level)
 
     # build wifi list to return by value
     for i in range(0, len(ssidList), 1):
