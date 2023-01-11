@@ -2,31 +2,31 @@
 # Author: Leonhard Hesse
 # Created: September 2022
 
-from collections import OrderedDict
 import colorsys
-import inspect
 import logging
 import math
 import os
+import screenWifi
 import threading
 import time
-from configparser import ConfigParser
+import time2Word
 import queue
-from threading import Lock
-from typing import Callable
 
 import numpy as np
-from rpi_ws281x import Color, PixelStrip
-from datetime import datetime, timedelta, time as dTime
-
-from alarmSleepWake import AlarmSleepWake
 import config.default_user_config as default_user_config
 import config.ledstrip_config as ledstrip_config
 import config.wordclock_config as wordclock_config
+
+from alarmSleepWake import AlarmSleepWake
+from collections import OrderedDict
+from configparser import ConfigParser
+from datetime import datetime, time as dTime
 from heroEnums import WifiMode, ColorMode
-import screenWifi
-import time2Word
+from rpi_ws281x import Color, PixelStrip
 from repeatableTimer import RepeatableTimer
+from threading import Lock
+from typing import Callable
+
 
 WORKING_DIR = os.path.dirname(__file__)
 CONFIG_FILE_PATH = WORKING_DIR + "/config/saved_user_config.ini"
@@ -95,7 +95,7 @@ class WordClock:
         self.__frontAutoBrightStatus: bool = self.__saved_userConfig.getboolean('FRONT','ActiveAutoBright')
         # LED current front color
         self.__curFrontColor: int = self.__saved_userConfig.getint('FRONT', 'Color')
-        # LED front special color rainbow
+        # LED front color mode
         self.__curFrontColorMode: ColorMode = ColorMode(self.__saved_userConfig.getint('FRONT', 'ColorMode'))
 
         # LED current back status
@@ -108,7 +108,7 @@ class WordClock:
         self.__backAutoBrightStatus: bool = self.__saved_userConfig.getboolean('BACK','ActiveAutoBright')
         # LED current back color
         self.__curBackColor:int = self.__saved_userConfig.getint('BACK', 'Color')
-        # LED front special color rainbow
+        # LED back color mode
         self.__curBackColorMode: ColorMode = ColorMode(self.__saved_userConfig.getint('BACK', 'ColorMode'))
 
         # LED front customization "ES IST"
@@ -214,7 +214,7 @@ class WordClock:
 
     # timer callback for animated color mode
     def __timer_animatedColor(self):
-        # update front / back depending on if there using flow mode
+        # update front / back depending on if there using party mode
         if (self.__curFrontColorMode == ColorMode.PARTY): self.updateFront()
         if (self.__curBackColorMode == ColorMode.PARTY): self.updateBack()
 
@@ -661,6 +661,7 @@ class WordClock:
                     # set wifi screen specific color
                     self.setColor("FRONT", Color(0, 255, 0, 255), False, False)
                     self.__curFrontColorMode = ColorMode.SELECTION
+                    self.power("FRONT", True, False)
                     self.power("BACK", False, False)
                     # start new timer
                     self.__timerWifiScreen = RepeatableTimer(0.65, self.__timer_updateWifiScreen)
@@ -835,9 +836,22 @@ class WordClock:
         elif (part == "FRONT" and self.__curFrontColorMode == ColorMode.COLDWHITE): colorForPixel = Color(255, 255, 255)
         elif (part == "BACK" and self.__curBackColorMode == ColorMode.COLDWHITE): colorForPixel = Color(255, 255, 255)
 
+        ## BAVARIA MODE #################################################################################################
+        elif (part == "FRONT" and self.__curFrontColorMode == ColorMode.BAVARIA):
+            # alternately blue and warm white
+            if ((pixelNum % 2) == 0): colorForPixel = Color(0, 0, 0, 255) # warm white
+            else: colorForPixel = Color(0, 0, 255) # blue
+        
+        elif (part == "BACK" and self.__curBackColorMode == ColorMode.BAVARIA):
+            # mirrow left side
+            if (pixelNum < int(ledstrip_config.LED_BACK_COUNT / 2)): pixelNum = (int(ledstrip_config.LED_BACK_COUNT / 2) - 1) - pixelNum
+            # set color blue and warm white alternately
+            if ((pixelNum % 2) == 0): colorForPixel = Color(0, 0, 0, 255) # warm white
+            else: colorForPixel = Color(0, 0, 255) # blue
+
         ## RAINBOW ######################################################################################################
-        # front rainbow colors is activated make a rainbow from left to right
         elif (part == "FRONT" and self.__curFrontColorMode == ColorMode.RAINBOW): 
+            # rainbow from left to right
             colorIter = (int(pixelNum / 10))
             colorSteps = 11
             hue = (colorIter * (1.0 / colorSteps))
@@ -845,10 +859,10 @@ class WordClock:
             R, G, B = int(255 * r), int(255 * g), int(255 * b)
             colorForPixel = Color(R, G, B)
 
-        # back rainbow colors is activated create a split between left and right rainbow from top to bottom
         elif (part == "BACK" and self.__curBackColorMode == ColorMode.RAINBOW): 
             # mirrow left side
-            if(pixelNum < int(ledstrip_config.LED_BACK_COUNT / 2)): pixelNum = (int(ledstrip_config.LED_BACK_COUNT / 2) - 1) - pixelNum
+            if (pixelNum < int(ledstrip_config.LED_BACK_COUNT / 2)): pixelNum = (int(ledstrip_config.LED_BACK_COUNT / 2) - 1) - pixelNum
+            # rainbow from top to bottom
             colorIter = (int(pixelNum % (ledstrip_config.LED_BACK_COUNT / 2)))
             colorSteps = ledstrip_config.LED_BACK_COUNT 
             hue = (colorIter * (1.0 / colorSteps))

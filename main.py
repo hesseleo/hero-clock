@@ -39,7 +39,7 @@ wordClock = WordClock()
 # LIGHTSENSOR ####################################################################
 lightSensor = AutoBrightness(wordClock)
 
-# WEBSERVER #####################################################################
+# WEBSERVER ######################################################################
 app = Flask(__name__)
 
 @app.route('/')
@@ -261,7 +261,8 @@ def runAutohotspotService():
         logging.debug("AUTOHOTSPOT: Set Clinet Mode")
 
         # stop timer for autohotspot
-        timer_autohotspot.cancel()
+        if (not wordclock_config.AUTOHOTSPOT_PERMANENT):
+            timer_autohotspot.cancel()
 
         # DEBUG
         logging.info("AUTOHOTSPOT: Stop autohotspot")

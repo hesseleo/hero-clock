@@ -5,7 +5,7 @@
 # Time Update Interval
 UPDATE_INTERVAL_S = 1   # Update interval of the clock
 
-# Save User Confi Queue Size
+# Save User Config Queue Size
 QUEUE_SIZE = 50
 
 # Pinning Encoder
@@ -15,3 +15,6 @@ PIN_BUTTON = 13
 
 # User Interface
 BUTTON_HOLD_DELAY_S = 1.5
+
+# run autohotspot permanently
+AUTOHOTSPOT_PERMANENT = True
