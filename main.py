@@ -306,9 +306,9 @@ if __name__ == '__main__':
     long_options = ["Help", "Debug"]
 
     # Parsing argument
-    arguments = getopt.getopt(argumentList, options, long_options)
+    arguments, values = getopt.getopt(argumentList, options, long_options)
     # # checking each argument
-    for currentArgument in arguments:
+    for currentArgument, currentValue in arguments:
         if currentArgument in ("-h", "--Help"):
             # TODO
             pass
