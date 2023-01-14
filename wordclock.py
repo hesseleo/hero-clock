@@ -381,7 +381,10 @@ class WordClock:
         self.__lock_updateBack.release()
 
     def setBrightness(self, userInput, frontBack: str) -> None:
-        self.__lock_brightness.acquire() 
+        self.__lock_brightness.acquire()
+        # activate front/back if disabled
+        if (self.__syncBrightness): self.power("BOTH", True)
+        else: self.power(frontBack, True)
 
         # auto brightness and sync on
         if (self.__frontAutoBrightStatus and self.__syncBrightness):
@@ -576,6 +579,9 @@ class WordClock:
     def setColorMode(self, specialColor: ColorMode, part: str = "NONE"):
         # check for color sync
         if (self.__syncColor):
+            # switch on front and back
+            self.power("BOTH", True)
+            # set color mode
             self.__curFrontColorMode = specialColor
             self.__curBackColorMode = specialColor
             # refresh LEDs
@@ -586,6 +592,9 @@ class WordClock:
             self.__saveToUserConfigAsync(UserConfigSetting('BACK', 'ColorMode', str(specialColor.value)))  
 
         elif (part == 'FRONT'):
+            # switch on front
+            self.power("FRONT", True)
+            # set color mode
             self.__curFrontColorMode = specialColor
             # refresh LEDs
             self.updateFront()
@@ -593,6 +602,9 @@ class WordClock:
             self.__saveToUserConfigAsync(UserConfigSetting('FRONT', 'ColorMode', str(specialColor.value)))
 
         elif (part == "BACK"):
+            # switch on back
+            self.power("BACK", True)
+            # set color mode
             self.__curBackColorMode = specialColor
             # refresh LEDs
             self.updateBack()
@@ -678,29 +690,26 @@ class WordClock:
         self.updateFront()
 
     def power(self, part: str, powerOn: bool, storeState: bool = True):
-        if (part == "FRONT"):
+        if (part == "FRONT" and self.__curFrontStatus != powerOn):
             self.__curFrontStatus = powerOn
             self.updateFront()
             # save current led state
             if (storeState): self.__saveToUserConfigAsync(UserConfigSetting('FRONT', 'Status', str(self.__curFrontStatus)))
             
-        elif (part == "BACK"):
+        elif (part == "BACK" and self.__curBackStatus != powerOn):
             self.__curBackStatus = powerOn
             self.updateBack()
             # save current led state
             if (storeState): self.__saveToUserConfigAsync(UserConfigSetting('BACK', 'Status', str(self.__curBackStatus)))
 
-        # only used from encoder to set clock to "sleep"
-        # special: save current LED state befor changing to make it possible to restore them on wakeup
-        elif (part == "BOTH"):
-            # save current led state
-            if (storeState): self.__saveToUserConfigAsync(UserConfigSetting('FRONT', 'Status', str(self.__curFrontStatus)))
-            if (storeState): self.__saveToUserConfigAsync(UserConfigSetting('BACK', 'Status', str(self.__curBackStatus)))
-            # switch off leds front and back -> "SLEEP"
+        elif (part == "BOTH" and (self.__curFrontStatus != powerOn or self.__curBackStatus != powerOn)):
             self.__curFrontStatus = powerOn
             self.__curBackStatus = powerOn
             self.updateFront()
             self.updateBack()
+            # save current led state
+            if (storeState): self.__saveToUserConfigAsync(UserConfigSetting('FRONT', 'Status', str(self.__curFrontStatus)))
+            if (storeState): self.__saveToUserConfigAsync(UserConfigSetting('BACK', 'Status', str(self.__curBackStatus)))
 
         self.__userMenuManipulaterCallback()
         # update config file
@@ -709,12 +718,26 @@ class WordClock:
     def getCurPowerState(self, part: str) -> bool:
         if (part == "FRONT"): return self.__curFrontStatus
         else: return self.__curBackStatus
+
+    def sleepClock(self):
+        # only used from encoder to set clock to "sleep"
+        # special: save current LED state befor changing to make it possible to restore them on wakeup
+        self.__saveToUserConfigAsync(UserConfigSetting('FRONT', 'Status', str(self.__curFrontStatus)))
+        self.__saveToUserConfigAsync(UserConfigSetting('BACK', 'Status', str(self.__curBackStatus)))
+        # switch off leds front and back -> "SLEEP"
+        self.__curFrontStatus = False
+        self.__curBackStatus = False
+        self.updateFront()
+        self.updateBack()
     
     def wakeupClock(self):
         if (self.clockIsSleeping()):
             # restore last led state
             self.__curFrontStatus = self.__saved_userConfig.getboolean('FRONT', 'Status')
             self.__curBackStatus = self.__saved_userConfig.getboolean('BACK', 'Status')
+            # if clock is still sleeping force front and back activation
+            if (self.clockIsSleeping()): self.power("BOTH", True)
+            # update LEDs
             self.updateFront()
             self.updateBack()
 

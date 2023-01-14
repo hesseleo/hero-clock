@@ -122,10 +122,7 @@ class ClockMenu():
         # wakeup clock if currently switched off
         if (self.wordClock.clockIsSleeping()): 
             self.wordClock.wakeupClock()
-            if (curFrontState):
-                self.activeItem = self.MenuItem.FRONT_COLOR
-            else:
-                self.activeItem = self.MenuItem.BACK_COLOR
+            self.adjustCurrentActiveMenu()
         else:
             # switch to next menu item
             # only front is active
@@ -150,14 +147,15 @@ class ClockMenu():
                     self.activeItem = self.MenuItem.FRONT_COLOR
 
             # user feedback
-            if (self.activeItem == self.MenuItem.FRONT_BRIGHT):
-                self.wordClock.menuBlink("FRONT", "BRIGHT")
-            elif (self.activeItem == self.MenuItem.FRONT_COLOR):
+            if (self.activeItem == self.MenuItem.FRONT_COLOR):
                 self.wordClock.menuBlink("FRONT", "COLOR")
-            elif (self.activeItem == self.MenuItem.BACK_BRIGHT):
-                self.wordClock.menuBlink("BACK", "BRIGHT")
+            elif (self.activeItem == self.MenuItem.FRONT_BRIGHT):
+                self.wordClock.menuBlink("FRONT", "BRIGHT")
             elif (self.activeItem == self.MenuItem.BACK_COLOR):
                 self.wordClock.menuBlink("BACK", "COLOR")
+            elif (self.activeItem == self.MenuItem.BACK_BRIGHT):
+                self.wordClock.menuBlink("BACK", "BRIGHT")
+            
         
         # DEBUG
         # print ("Active Menu Item: ", self.activeItem.name)
@@ -166,11 +164,14 @@ class ClockMenu():
         # wakeup clock if currently switched off
         if (self.wordClock.clockIsSleeping()): 
             self.wordClock.wakeupClock()
-        # power off clock but do not store states
-        else: self.wordClock.power("BOTH", False, False)
+        # sleep clock
+        else: self.wordClock.sleepClock()
 
     def adjustCurrentActiveMenu(self):
         # get current led state
         curFrontState = self.wordClock.getCurPowerState("FRONT")
-        if (curFrontState): self.activeItem = self.MenuItem.FRONT_COLOR
-        else: self.activeItem = self.MenuItem.BACK_COLOR
+        curBackState = self.wordClock.getCurPowerState("BACK")
+        # front off and back on -> go to menu back color
+        if (not curFrontState and curBackState): self.activeItem = self.MenuItem.BACK_COLOR
+        # else go to menu front color
+        else: self.activeItem = self.MenuItem.FRONT_COLOR
