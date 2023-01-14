@@ -3,11 +3,13 @@
 # Created: September 2022
 
 import colorsys
+import getopt
 import json
 import logging
 import os
 import shutil
 import subprocess
+import sys
 import threading
 import time
 
@@ -34,6 +36,8 @@ logging.basicConfig(
         datefmt = "%H:%M:%S")
 
 # WORDCLOCK ######################################################################
+DEBUG = False
+
 wordClock = WordClock()
 
 # LIGHTSENSOR ####################################################################
@@ -284,11 +288,34 @@ def startup():
     # start auto brightness
     threading.Thread(target=lambda: lightSensor.run()).start()
     # start webserver
-    threading.Thread(target=lambda: serve(app, host="0.0.0.0", port=5000)).start()
-    #threading.Thread(target=lambda: app.run(host="0.0.0.0", port=5000, debug=True, use_reloader=False)).start()
+    if (not DEBUG):
+        threading.Thread(target=lambda: serve(app, host="0.0.0.0", port=5000)).start()
+    else:
+        threading.Thread(target=lambda: app.run(host="0.0.0.0", port=5000, debug=True, use_reloader=False)).start()
 
 # wordclock main program
 if __name__ == '__main__':
+
+    # Remove 1st argument from the
+    # list of command line arguments
+    argumentList = sys.argv[1:]
+
+    # Options
+    options = "hd:"
+    # Long options
+    long_options = ["Help", "Debug"]
+
+    # Parsing argument
+    arguments, values = getopt.getopt(argumentList, options, long_options)
+    # # checking each argument
+    for currentArgument, currentValue in arguments:
+        if currentArgument in ("-h", "--Help"):
+            # TODO
+            pass
+
+        elif currentArgument in ("-d", "--Debug"):
+            DEBUG = True
+
     # log application start
     logging.info("HEROCKLOCK APPLICATION: STARTUP")
 
