@@ -166,8 +166,8 @@ class ClockMenu():
         # wakeup clock if currently switched off
         if (self.wordClock.clockIsSleeping()): 
             self.wordClock.wakeupClock()
-        # power off clock
-        else: self.wordClock.power("BOTH", False)
+        # power off clock but do not store states
+        else: self.wordClock.power("BOTH", False, False)
 
     def adjustCurrentActiveMenu(self):
         # get current led state

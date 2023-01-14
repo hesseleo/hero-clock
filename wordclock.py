@@ -261,6 +261,9 @@ class WordClock:
         else: timeArrayHour = time2Word.lst_timeHours[myHour]
 
         return time2Word.m_combine(timeArrayHour, timeArrayMinutes, timeArrayAddon)
+    
+    def getCurrentWifiMode(self) -> WifiMode:
+        return self.__curWifiMode
 
     def getCurrentConfig(self) -> OrderedDict:
 
@@ -336,7 +339,7 @@ class WordClock:
             # set brightness
             self.__frontStrip.setBrightness(self.__curFrontBrightness)
         
-        # Front LED is switched off
+        # Front LED is switched off or we are in WifiMode.UNKNOWN
         else:
             # switch leds off
             self.__frontStrip.setBrightness(0)
@@ -367,7 +370,7 @@ class WordClock:
                 self.__backStrip.setPixelColor(i, self.__getNextPixelColor("BACK", i))
             # set brightness
             self.__backStrip.setBrightness(self.__curBackBrightness)
-        # Back LED is switched off
+        # Back LED is switched off or we are in WifiMode.UNKNOWN
         else:
             # switch leds off
             self.__backStrip.setBrightness(0)

@@ -3,11 +3,14 @@
 # Created: December 2022
 
 from datetime import datetime, time
+from heroEnums import WifiMode
 from repeatableTimer import RepeatableTimer
+
+from wordclock import WordClock
 
 class AlarmSleepWake():
 
-    def __init__(self, wordClock) -> None:
+    def __init__(self, wordClock: WordClock) -> None:
         self.__heroClock = wordClock
         self.__alarmIsUsed: bool = False
         self.__alarmAlreadyExecuted: bool = False
@@ -20,8 +23,8 @@ class AlarmSleepWake():
         return timeBaseMicrosec.replace(second=0, microsecond=0)
 
     def __checkForAlarm(self) -> None:
-        # check if we are still using the alarm feature
-        if (self.__alarmIsUsed):
+        # check if we are still using the alarm feature and if clock is in normal mode
+        if (self.__alarmIsUsed and (self.__heroClock.getCurrentWifiMode == WifiMode.CLIENT)):
             # get current time
             currentTime_Bmin: time = self.__timeBaseMinute(datetime.now().time())
 
