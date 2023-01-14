@@ -6,11 +6,9 @@ from datetime import datetime, time
 from heroEnums import WifiMode
 from repeatableTimer import RepeatableTimer
 
-from wordclock import WordClock
-
 class AlarmSleepWake():
 
-    def __init__(self, wordClock: WordClock) -> None:
+    def __init__(self, wordClock) -> None:
         self.__heroClock = wordClock
         self.__alarmIsUsed: bool = False
         self.__alarmAlreadyExecuted: bool = False
