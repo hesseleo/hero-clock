@@ -865,12 +865,12 @@ class WordClock:
         ## BAVARIA MODE #################################################################################################
         elif (part == "FRONT" and self.__curFrontColorMode == ColorMode.BAVARIA):
             # alternately blue and warm white
-            if ((pixelNum % 2) == 0): colorForPixel = Color(255, 255, 255, 0) # cold white
+            if ((pixelNum % 2) == 0): colorForPixel = Color(255, 255, 255) # cold white
             else: colorForPixel = Color(0, 153, 213) # blue
         
         elif (part == "BACK" and self.__curBackColorMode == ColorMode.BAVARIA):
             # set color blue and warm white alternately
-            if ((int(pixelNum/2) % 2) == 0): colorForPixel = Color(255, 255, 255, 0) # cold white
+            if ((int(pixelNum/2) % 2) == 0): colorForPixel = Color(255, 255, 255) # cold white
             else: colorForPixel = Color(0, 153, 213) # blue
 
         ## RAINBOW ######################################################################################################
