@@ -872,7 +872,7 @@ class WordClock:
             # mirrow left side
             if (pixelNum < int(ledstrip_config.LED_BACK_COUNT / 2)): pixelNum = (int(ledstrip_config.LED_BACK_COUNT / 2) - 1) - pixelNum
             # set color blue and warm white alternately
-            if ((int(pixelNum/4) % 2) == 0): colorForPixel = Color(255, 255, 255, 0) # cold white
+            if ((int(pixelNum/3) % 2) == 0): colorForPixel = Color(255, 255, 255, 0) # cold white
             else: colorForPixel = Color(0, 153, 213) # blue
 
         ## RAINBOW ######################################################################################################
