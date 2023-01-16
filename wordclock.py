@@ -866,7 +866,7 @@ class WordClock:
         elif (part == "FRONT" and self.__curFrontColorMode == ColorMode.BAVARIA):
             # alternately blue and warm white
             if ((pixelNum % 2) == 0): colorForPixel = Color(0, 0, 0, 255) # warm white
-            else: colorForPixel = Color(0, 0, 255) # blue
+            else: colorForPixel = Color(0, 153, 213) # blue
         
         elif (part == "BACK" and self.__curBackColorMode == ColorMode.BAVARIA):
             # mirrow left side
