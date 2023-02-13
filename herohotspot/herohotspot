@@ -8,10 +8,12 @@
 # Works at startup or with a seperate timer or manually without a reboot
 
 getSSIDsInRange() {
-    for network in $(nmcli -t -f SSID dev wifi)
-    do
-        echo $network
-    done
+    SSIDsInRange=$(nmcli -t -f SSID dev wifi)
 }
 
 getSSIDsInRange
+
+for network in $SSIDsInRange
+do
+    echo $network
+done
