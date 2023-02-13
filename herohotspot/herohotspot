@@ -9,5 +9,7 @@
 
 getSSIDsInRange() {
     for network in $(nmcli -t -f SSID dev wifi)
+    do
         echo "$network"
+    done
 }
