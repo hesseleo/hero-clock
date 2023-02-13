@@ -13,7 +13,7 @@ if __name__ == '__main__':
     while(True):
         # Read and calculate the visible light
         try:
-            adafruitVisibleLight = adafruitSensor.visible
+            adafruitVisibleLight = round(adafruitSensor.visible / 10000)
             print("Adafruit:", adafruitVisibleLight)
 
         except:
