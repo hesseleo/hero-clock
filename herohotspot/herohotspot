@@ -13,7 +13,8 @@ getSSIDsInRange() {
 
 getKnownSSIDs() {
     SSIDsKnown=$(nmcli -t -f Name connection)
-    "${SSIDsKnown[@]/Hotspot}" 
+    SSIDsKnown="${SSIDsKnown[@]/Hotspot}" 
+    #array=("${(@)array:#<element to remove>}")
 }
 
 
