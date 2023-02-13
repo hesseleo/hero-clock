@@ -11,9 +11,26 @@ getSSIDsInRange() {
     SSIDsInRange=$(nmcli -t -f SSID dev wifi)
 }
 
-getSSIDsInRange
+getKnownSSIDs() {
+    SSIDsKnown=$(nmcli -t -f Name connection)
+    "${SSIDsKnown[@]/Hotspot}" 
+}
 
-for network in $SSIDsInRange
+
+# MAIN PROGRAMM ##############################################
+
+while true
 do
-    echo $network
+    # get all wifi networks in range and store them in SSIDsInRange
+    getSSIDsInRange
+
+    # get all known SSIDs and store them in SSIDsKnown
+    getKnownSSIDs
+
+    for network in $SSIDsKnown
+    do
+        echo $network
+    done
+
+    sleep 10
 done
