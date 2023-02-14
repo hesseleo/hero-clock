@@ -205,23 +205,8 @@ def encoderButtonOnHold():
 encoder = Encoder(  wordclock_config.PIN_CLK, wordclock_config.PIN_DT, wordclock_config.PIN_BUTTON, 
                     encoderRotationCallback, encoderButtonPressedCallback, "BCM" )
 
-# AUTOHOTSPOT ########################################################################
 
-PATH_AUTOHOTSPOT_SERVICE = "/etc/systemd/system/autohotspot.service"
-
-def activateAutohotspotService():
-    # check if autohotspot service already exists
-    if (not os.path.isfile(PATH_AUTOHOTSPOT_SERVICE)):
-        # create autohotspot service
-        shutil.copy("autohotspot/autohotspot.service", PATH_AUTOHOTSPOT_SERVICE)
-        # copy autohotspot script
-        shutil.copy("autohotspot/autohotspot", "/usr/bin/autohotspot")
-        # make the script executable 
-        subprocess.run(["sudo", "chmod", "+x", "/usr/bin/autohotspot"])
-        # disable service autostart
-        subprocess.run(["sudo", "systemctl", "disable", "hostapd.service"])
-        subprocess.run(["sudo", "systemctl", "disable", "dnsmasq.service"])
-        subprocess.run(["sudo", "systemctl", "disable", "autohotspot.service"])
+# AUTOSTART HEROCLOCK ################################################################
 
 PATH_AUTOSTART_SERVICE = "/etc/systemd/system/heroclockstartup.service"
 
@@ -238,41 +223,69 @@ def activateAutostart():
         subprocess.run(["sudo", "systemctl", "enable", "heroclockstartup.service"])
 
 
+# HEROHOTSPOT ########################################################################
+
+NAME_HOTSPOT = "herohotspot"
+NAME_HOTSPOT_SERVICE = NAME_HOTSPOT + ".service"
+PATH_HOTSPOT_SERVICE = "/etc/systemd/system/" + NAME_HOTSPOT_SERVICE
+LOCAL_FOLDER_HOTSPOT = "herohotspot/"
+
+def activateAutohotspotService():
+    # check if hotspot service already exists
+    if (not os.path.isfile(PATH_HOTSPOT_SERVICE)):
+        # create hotspot service
+        shutil.copy(LOCAL_FOLDER_HOTSPOT + NAME_HOTSPOT_SERVICE, PATH_HOTSPOT_SERVICE)
+        # copy hotspot script
+        shutil.copy(LOCAL_FOLDER_HOTSPOT + NAME_HOTSPOT, "/usr/bin/" + NAME_HOTSPOT)
+        # make the script executable 
+        subprocess.run(["sudo", "chmod", "+x", "/usr/bin/" + NAME_HOTSPOT])
+        # disable service autostart
+        subprocess.run(["sudo", "systemctl", "disable", NAME_HOTSPOT_SERVICE])
+
+# get name of current wifi connection
+def getConnectionName() -> str:
+    nmcli = subprocess.run(["nmcli", "-g", "general.connection", "device", "show", "wlan0"], capture_output=True, text=True)
+    return (nmcli.stdout).strip()
+
+# check if hotspot is active
+def hotspotIsActive() -> bool:
+    nmcli = subprocess.run(["nmcli", "-g", "general.state", "device", "show", "wlan0"], capture_output=True, text=True)
+    output: str = nmcli.stdout
+    curConState = (int(output.split(" ", 2)[0]) == 100)
+
+    if (curConState): return (getConnectionName() == NAME_HOTSPOT)
+    else: return False
+
 def runAutohotspotService():
     # start autohotspot service
-    subprocess.run(["sudo", "systemctl", "start", "autohotspot.service"])
+    subprocess.run(["sudo", "systemctl", "start", NAME_HOTSPOT_SERVICE])
 
     # wait for autohotspot to finish
-    time.sleep(10)
+    time.sleep(4)
 
     # switch either we have a hotspot or wifi connection
-    result = subprocess.run(["systemctl", "is-active", "hostapd"], capture_output=True, text=True)
-    resultStr = ''.join(e for e in result.stdout if e.isalnum())
-
+    hotspotState = hotspotIsActive()
     # DEBUG
-    logging.debug("AUTOHOTSPOT: hostapd " + resultStr)
+    logging.debug("AUTOHOTSPOT: active=" + str(hotspotState))
 
-    if (resultStr == "active"): 
+    if (hotspotState): 
         wordClock.setWifiMode(WifiMode.ACCESS_POINT)
-
         # DEBUG
         logging.debug("AUTOHOTSPOT: Set AP Mode")
 
-    elif (resultStr == "inactive"): 
+    else: 
         wordClock.setWifiMode(WifiMode.CLIENT)
-
         # DEBUG
         logging.debug("AUTOHOTSPOT: Set Clinet Mode")
 
         # stop timer for autohotspot
         if (not wordclock_config.AUTOHOTSPOT_PERMANENT):
             timer_autohotspot.cancel()
-
-        # DEBUG
-        logging.info("AUTOHOTSPOT: Stop autohotspot")
+            # DEBUG
+            logging.info("AUTOHOTSPOT: Stop autohotspot")
 
 # create timer for autohotspot
-timer_autohotspot = RepeatableTimer(10, runAutohotspotService)
+timer_autohotspot = RepeatableTimer(5, runAutohotspotService)
 
 def startup():
     # install and activate autohotspot service
