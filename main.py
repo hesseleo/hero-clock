@@ -218,9 +218,11 @@ def activateAutostart():
         # copy autohoautostarat script
         shutil.copy("autostart/heroclockstartup", "/usr/bin/heroclockstartup")
         # make the script executable 
-        subprocess.run(["sudo", "chmod", "+x", "/usr/bin/heroclockstartup"])
+        #subprocess.run(["sudo", "chmod", "+x", "/usr/bin/heroclockstartup"])
+        subprocess.run(["chmod", "+x", "/usr/bin/heroclockstartup"])
         # enable service autostart
-        subprocess.run(["sudo", "systemctl", "enable", "heroclockstartup.service"])
+        #subprocess.run(["sudo", "systemctl", "enable", "heroclockstartup.service"])
+        subprocess.run(["systemctl", "enable", "heroclockstartup.service"])
 
 
 # HEROHOTSPOT ########################################################################
@@ -238,9 +240,11 @@ def activateAutohotspotService():
         # copy hotspot script
         shutil.copy(LOCAL_FOLDER_HOTSPOT + NAME_HOTSPOT, "/usr/bin/" + NAME_HOTSPOT)
         # make the script executable 
-        subprocess.run(["sudo", "chmod", "+x", "/usr/bin/" + NAME_HOTSPOT])
+        #subprocess.run(["sudo", "chmod", "+x", "/usr/bin/" + NAME_HOTSPOT])
+        subprocess.run(["chmod", "+x", "/usr/bin/" + NAME_HOTSPOT])
         # disable service autostart
-        subprocess.run(["sudo", "systemctl", "disable", NAME_HOTSPOT_SERVICE])
+        #subprocess.run(["sudo", "systemctl", "disable", NAME_HOTSPOT_SERVICE])
+        subprocess.run(["systemctl", "disable", NAME_HOTSPOT_SERVICE])
 
 # get name of current wifi connection
 def getConnectionName() -> str:
@@ -258,7 +262,8 @@ def hotspotIsActive() -> bool:
 
 def runAutohotspotService():
     # start autohotspot service
-    subprocess.run(["sudo", "systemctl", "start", NAME_HOTSPOT_SERVICE])
+    #subprocess.run(["sudo", "systemctl", "start", NAME_HOTSPOT_SERVICE])
+    subprocess.run(["systemctl", "start", NAME_HOTSPOT_SERVICE])
 
     # wait for autohotspot to finish
     time.sleep(4)
