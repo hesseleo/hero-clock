@@ -73,6 +73,7 @@ if [ $ConState = "connected" ]; then
             # disable hotspot
             nmcli con down $hotspotName
             echo "herohotspot: disabling hotspot."
+            systemctl start dnsmasq.service
             # connect to known network
             echo "herohotspot: connect to known wifi in range."
             nmcli con up $KnownNetworkInRangeName
@@ -93,12 +94,14 @@ else
     if [ "$KnownNetworkIsInRange" = true ]; then
         # connect to known network
         echo "herohotspot: connect to known wifi in range."
+        systemctl start dnsmasq.service
         nmcli con up $KnownNetworkInRangeName
     
     # no known network reachable
     else
         # create hotspot
         echo "herohotspot: create hotspot."
+        systemctl stop dnsmasq.service
         nmcli con up $hotspotName
     fi
 fi
