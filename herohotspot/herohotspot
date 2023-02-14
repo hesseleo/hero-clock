@@ -7,31 +7,97 @@
 # A script to switch between a wifi network and a non internet routed Hotspot
 # Works at startup or with a seperate timer or manually without a reboot
 
+# device name to use. Default: wlan0
+wifidev="wlan0" 
+# hotspot connection name. Default: Hotspot
+hotspotName="Hotspot"
+
 getSSIDsInRange() {
     SSIDsInRange=$(nmcli -t -f SSID dev wifi)
 }
 
 getKnownSSIDs() {
     SSIDsKnown=$(nmcli -t -f Name connection)
-    SSIDsKnown="${SSIDsKnown[@]/Hotspot}" 
-    #array=("${(@)array:#<element to remove>}")
+    # remove connection Hotspot from list
+    SSIDsKnown="${SSIDsKnown[@]/$hotspotName}" 
 }
 
+getConnectionState() {
+    ConState=$(nmcli -t -f STATE dev status)
+    # remove unmanged device from list
+    ConState="${ConState[@]/unmanaged}" 
+}
+
+getConnectionName() {
+    CurConName=$(nmcli -g general.connection device show $wifidev)
+}
+
+checkForKnownNetworkInRange() {
+    KnownNetworkIsInRange=false
+    # get all wifi networks in range and store them in SSIDsInRange
+    getSSIDsInRange
+    # get all known SSIDs and store them in SSIDsKnown
+    getKnownSSIDs
+    # check for known network in range
+    for SSID_Known in $SSIDsKnown; do
+        for SSID_InRange in $SSIDsInRange; do 
+            if [ "$SSID_Known" = "$SSID_InRange" ]; then
+                KnownNetworkIsInRange=true
+                KnownNetworkInRangeName=$SSID_Known
+            fi
+        done
+    done
+}
 
 # MAIN PROGRAMM ##############################################
 
-while true
-do
-    # get all wifi networks in range and store them in SSIDsInRange
-    getSSIDsInRange
+echo "herohotspot: started"
 
-    # get all known SSIDs and store them in SSIDsKnown
-    getKnownSSIDs
+# check if we have a wifi connection established
+getConnectionState
 
-    for network in $SSIDsKnown
-    do
-        echo $network
-    done
+# active connection
+if [ $ConState = "connected" ]; then
+    # get connection name
+    getConnectionName
 
-    sleep 10
-done
+    # hotspot is active
+    if [ $CurConName = $hotspotName ]; then
+        echo "herohotspot: hotspot is active"
+
+        # check if a known network is reachable
+        checkForKnownNetworkInRange
+
+        # known network is reachable
+        if [ "$KnownNetworkIsInRange" = true ]; then
+            # disable hotspot
+            nmcli con down $hotspotName
+            echo "herohotspot: disabling hotspot."
+            # connect to known network
+            echo "herohotspot: connect to known wifi in range."
+            nmcli con up $KnownNetworkInRangeName
+        fi
+
+    # already connected to known network
+    else
+        echo "herohotspot: already connected to known wifi"
+    fi
+
+# no active connection
+else
+    echo "herohotspot: no active connection."
+    # check if a known network is reachable
+    checkForKnownNetworkInRange
+
+    # known network is reachable
+    if [ "$KnownNetworkIsInRange" = true ]; then
+        # connect to known network
+        echo "herohotspot: connect to known wifi in range."
+        nmcli con up $KnownNetworkInRangeName
+    
+    # no known network reachable
+    else
+        # create hotspot
+        echo "herohotspot: create hotspot."
+        nmcli con up $hotspotName
+    fi
