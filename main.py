@@ -41,7 +41,7 @@ DEBUG = False
 wordClock = WordClock()
 
 # LIGHTSENSOR ####################################################################
-lightSensor = AutoBrightness(wordClock)
+#lightSensor = AutoBrightness(wordClock)
 
 # WEBSERVER ######################################################################
 app = Flask(__name__)
@@ -299,7 +299,7 @@ def startup():
     timer_autohotspot.start()
     
     # start auto brightness
-    threading.Thread(target=lambda: lightSensor.run()).start()
+    #threading.Thread(target=lambda: lightSensor.run()).start()
     # start webserver
     if (not DEBUG):
         threading.Thread(target=lambda: serve(app, host="0.0.0.0", port=5000)).start()
