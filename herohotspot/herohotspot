@@ -10,7 +10,7 @@
 # device name to use. Default: wlan0
 wifidev="wlan0" 
 # hotspot connection name. Default: Hotspot
-hotspotName="Hotspot"
+hotspotName="herohotspot"
 
 getSSIDsInRange() {
     SSIDsInRange=$(nmcli -t -f SSID dev wifi)
@@ -22,6 +22,7 @@ getKnownSSIDs() {
     SSIDsKnown="${SSIDsKnown[@]/$hotspotName}" 
 }
 
+# ToDo: use: nmcli -g general.state device show $wifidev
 getConnectionState() {
     ConState=$(nmcli -t -f STATE dev status)
     # remove unmanged device from list
