@@ -7,5 +7,5 @@
 # script to start the HeRoClock on system boot
 
 #sudo python3 /home/HeRo/HeRoClock/main.py
-python3 /home/HeRo/HeRoClock/main.py
+python3 /home/root/HeRoClock/main.py
 echo "HeRoClock started"
