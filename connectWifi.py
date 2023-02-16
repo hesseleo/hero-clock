@@ -11,7 +11,7 @@ STR_DEFAULT_WPA_CONFIG_FILE = 'ctrl_interface=DIR=/var/run/wpa_supplicant GROUP=
 
 def connectNewWifi(str_SSID, str_Password):
     # try to connect to wifi
-    result = subprocess.run(["nmcli", "-t", "dev", "wifi", "connect", str_SSID, "password", str_Password], capture_output=True, text=True)
+    result = subprocess.run(["nmcli", "-t", "dev", "wifi", "connect", "\"" + str_SSID + "\"", "password", str_Password], capture_output=True, text=True)
     str_output = result.stdout
 
     # print result for testing
