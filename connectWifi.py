@@ -10,22 +10,24 @@ import time
 STR_DEFAULT_WPA_CONFIG_FILE = 'ctrl_interface=DIR=/var/run/wpa_supplicant GROUP=netdev\ncountry=DE\nap_scan=1\nupdate_config=1\n\n' 
 
 def connectNewWifi(str_SSID, str_Password):
-    result = subprocess.run(["wpa_passphrase", str_SSID, str_Password], capture_output=True, text=True)
-    str_network = result.stdout
-    
-    # open wpa_supplicant config file
-    text_file = open("/etc/wpa_supplicant/wpa_supplicant.conf", "w")
-    # set new network config
-    # text_file.write(STR_DEFAULT_WPA_CONFIG_FILE)
-    text_file.write(STR_DEFAULT_WPA_CONFIG_FILE + str_network)
-    # close file
-    text_file.close()
+    # try to connect to wifi
+    result = subprocess.run(["nmcli", "-t", "dev", "wifi", "connect", str_SSID, "password", str_Password], capture_output=True, text=True)
+    str_output = result.stdout
+
+    # print result for testing
+    print("Result:", result)
+    print("Output:", str_output)
+
+    # ToDo: check if connection worked
+    # result =
+    # "Error: 802-11-wireless-security.psk: property is invalid."
+
+    # result = 
+    #"Device 'wlan0' successfully activated with '8e1422f9-1057-489a-b83e-34f2099bfba4'."
+
 
     # DEBUG
-    logging.debug("CONNECT WIFI: New Network set in wpa_supplicant")
-
-    # reboot system delayed by 2 seconds
-    result = subprocess.Popen("sleep 2 && sudo reboot", shell=True)
+    logging.debug("CONNECT WIFI: new wifi connection created")
 
 def setToDefault():
     # open wpa_supplicant config file
