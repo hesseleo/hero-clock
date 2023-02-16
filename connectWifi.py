@@ -11,7 +11,7 @@ STR_DEFAULT_WPA_CONFIG_FILE = 'ctrl_interface=DIR=/var/run/wpa_supplicant GROUP=
 
 def connectNewWifi(str_SSID, str_Password):
     # remove connection if it already exists
-    _ = subprocess.run(["nmcli", "con", "delete", str_SSID], capture_output=True, text=True)
+    _ = subprocess.run(["nmcli", "con", "delete", str_SSID])
     # try to connect to wifi
     result = subprocess.run(["nmcli", "-t", "-w", "10", "dev", "wifi", "connect", str_SSID, "password", str_Password], capture_output=True, text=True)
     int_err = result.returncode
@@ -34,14 +34,14 @@ def connectNewWifi(str_SSID, str_Password):
         logging.debug("CONNECT WIFI: unknown connection error e.g. password wrong")
 
    
-
 def setToDefault():
-    # open wpa_supplicant config file
-    text_file = open("/etc/wpa_supplicant/wpa_supplicant.conf", "w")
-    # add network config
-    text_file.write(STR_DEFAULT_WPA_CONFIG_FILE)
-    # close file
-    text_file.close()
+    # delete all connections exept from herohotspot
+    nmcli = subprocess.run(["nmcli", "-t", "-f", "NAME", "con", "show"],capture_output=True, text=True)
+    output: str = nmcli.stdout
+    temp: list = output.splitlines()
+    for elem in temp:
+        if (elem != "herohotspot"): _ = subprocess.run(["nmcli", "con", "delete", elem])
+        
 
 def getAvailableWifiNetworks(wifiList: list) -> bool:
     maxRetry = 5
@@ -51,9 +51,9 @@ def getAvailableWifiNetworks(wifiList: list) -> bool:
         # DEBUG
         print("Scanning for WiFi... Try:", x+1)
         # using the check_output() for having the network term retrieval
-        iwlist = subprocess.run(["nmcli", "-t", "-f", "SSID,BARS", "dev", "wifi"],capture_output=True, text=True)
-        output: str = iwlist.stdout
-        returnCode = iwlist.returncode
+        nmcli = subprocess.run(["nmcli", "-t", "-f", "SSID,BARS", "dev", "wifi"],capture_output=True, text=True)
+        output: str = nmcli.stdout
+        returnCode = nmcli.returncode
         
         # scanning WiFi worked, leave retry loop
         if (returnCode == 0): break
