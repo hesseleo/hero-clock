@@ -44,9 +44,7 @@ checkForKnownNetworkInRange() {
         echo "KnownSSID=$SSID_Known"
         for SSID_InRange in $SSIDsInRange; do 
             echo "SSIDinRange=$SSID_InRange"
-            equalIs=[ "$SSID_Known" == "$SSID_InRange" ]
-            echo "equalIs=$equalIs"
-            if [ "$SSID_Known" == "$SSID_InRange" ]; then
+            if [ "$SSID_Known" = "$SSID_InRange" ]; then
                 KnownNetworkIsInRange=true
                 KnownNetworkInRangeName=$SSID_Known
             fi
