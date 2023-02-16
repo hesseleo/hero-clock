@@ -13,10 +13,14 @@ def connectNewWifi(str_SSID, str_Password):
     # try to connect to wifi
     result = subprocess.run(["nmcli", "-t", "dev", "wifi", "connect", str_SSID, "password", str_Password], capture_output=True, text=True)
     str_output = result.stdout
+    int_err = result.returncode
+    str_err = result.stderr
 
     # print result for testing
     print("Result:", result)
     print("Output:", str_output)
+    print("ErrorCode:", int_err)
+    print("Error:", str_err)
 
     # ToDo: check if connection worked
     # result =
