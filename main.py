@@ -346,15 +346,6 @@ if __name__ == '__main__':
     print('Get Bightness: gb')
     print('Connect Wifi: cw SSID PASWD')
 
-    # WIFI TEST
-    # get available networks
-    availableWifiNetwork_list: list = list()
-    error: bool = getAvailableWifiNetworks(availableWifiNetwork_list)
-    # print SSID and signal quality
-    print("reachable wifi networks:")
-    for i in range(0, len(availableWifiNetwork_list)-1, 2):
-        print(availableWifiNetwork_list[i], availableWifiNetwork_list[i+1])
-
     # run forever
     while True:
         inputStr = input(">>> ")
