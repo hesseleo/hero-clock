@@ -252,6 +252,8 @@ def hotspotIsActive() -> bool:
     nmcli = subprocess.run(["nmcli", "-g", "general.state", "device", "show", "wlan0"], capture_output=True, text=True)
     output: str = nmcli.stdout
     curConState = (int(output.split(" ", 2)[0]) == 100)
+    # DEBUG
+    logging.debug("AUTOHOTSPOT: curConState=" + str(curConState))
 
     if (curConState): return (getConnectionName() == NAME_HOTSPOT)
     else: return False
