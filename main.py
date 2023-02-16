@@ -373,7 +373,7 @@ if __name__ == '__main__':
         elif (inputStr.split(' ')[0]== 'cw'):
             connectNewWifi(inputStr.split(' ')[1], inputStr.split(' ')[2])
         elif (inputStr.split(' ')[0]== 'exit'):
-            sys.exit()
+            os.system('kill %d' % os.getpid())
         else:
             print('command not supported.')
         
