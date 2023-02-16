@@ -373,7 +373,7 @@ if __name__ == '__main__':
         elif (inputStr.split(' ')[0]== 'cw'):
             connectNewWifi("MyWifi", "***REMOVED***")
         elif (inputStr.split(' ')[0]== 'exit'):
-            exit()
+            sys.exit()
         else:
             print('command not supported.')
         
