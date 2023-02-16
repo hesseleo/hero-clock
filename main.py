@@ -344,7 +344,7 @@ if __name__ == '__main__':
     print('Set FrontColor: fc 0-255-210-0')
     print('Set BackColor: bc 255-128-0-0')
     print('Get Bightness: gb')
-    print('Connect Wifi: cw')
+    print('Connect Wifi: cw SSID PASWD')
 
     # WIFI TEST
     connectNewWifi("HeRo_Friends", "wrongWrong")
@@ -371,7 +371,7 @@ if __name__ == '__main__':
             w = int(rgbw.split('-')[3])
             wordClock.setColor("BACK", Color(r,g,b,w), False)
         elif (inputStr.split(' ')[0]== 'cw'):
-            connectNewWifi("MyWifi", "***REMOVED***")
+            connectNewWifi(inputStr.split(' ')[1], inputStr.split(' ')[2])
         elif (inputStr.split(' ')[0]== 'exit'):
             sys.exit()
         else:
