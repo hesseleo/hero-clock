@@ -7,13 +7,15 @@
 # A script to switch between a wifi network and a non internet routed Hotspot
 # Works at startup or with a seperate timer or manually without a reboot
 
-# device name to use. Default: wlan0
-wifidev="wlan0" 
-# hotspot connection name. Default: Hotspot
+# wifi divice client
+wificlient="wlan0" 
+# wifi device access point 
+wifiap="wlan1"
+# hotspot connection name. Default: herohotspot
 hotspotName="herohotspot"
 
 getSSIDsInRange() {
-    SSIDsInRange=$(nmcli -t -f SSID dev wifi)
+    SSIDsInRange=$(nmcli -t -f SSID dev wifi list --rescan yes ifname $wificlient)
 }
 
 getKnownSSIDs() {
@@ -22,11 +24,24 @@ getKnownSSIDs() {
     SSIDsKnown="${SSIDsKnown[@]/$hotspotName}" 
 }
 
-# ToDo: use: nmcli -g general.state device show $wifidev
-getConnectionState() {
-    ConState=$(nmcli -t -f STATE dev status)
-    # remove unmanged device from list
-    ConState="${ConState[@]/unmanaged}"
+getClientConnectionState() {
+    ConState=$(nmcli -g general.state device show $wificlient)
+    ConState=$(echo $ConState | cut -d' ' -f1)
+    if [ $ConState = "100" ]; then
+        ClientConnected=true
+    else
+        ClientConnected=false
+    fi
+}
+
+getApConnectionState() {
+    ConState=$(nmcli -g general.state device show $wifiap)
+    ConState=$(echo $ConState | cut -d' ' -f1)
+    if [ $ConState = "100" ]; then
+        HotspotConnected=true
+    else
+        HotspotConnected=false
+    fi
 }
 
 getConnectionName() {
@@ -57,54 +72,55 @@ checkForKnownNetworkInRange() {
 echo "herohotspot: started"
 
 # check if we have a wifi connection established
-getConnectionState
+getClientConnectionState
 
-# active connection
-if [ $ConState = "connected" ]; then
-    # get connection name
-    getConnectionName
+# client connection
+if [ "$ClientConnected" = true ]; then
+    # already connected to known network
+    echo "herohotspot: already connected to known wifi"
 
-    # hotspot is active
-    if [ $CurConName = $hotspotName ]; then
+# no client connection
+else
+    # no client connection
+    echo "herohotspot: no active connection"
+    # check if hotspot is active
+    getApConnectionState
+
+    # hotspot connection
+    if [ "$ApConnected" = true ]; then
+        # hotspot is running
         echo "herohotspot: hotspot is active"
+        # known network is reachable
+        if [ "$KnownNetworkIsInRange" = true ]; then
+            # disable hotspot
+            nmcli con down $hotspotName
+            echo "herohotspot: disabling hotspot"
+            systemctl start dnsmasq.service
+            # connect to known network
+            echo "herohotspot: connect to known wifi in range"
+            nmcli con up $KnownNetworkInRangeName
+        fi
 
+    # no hotspot connection
+    else
+        echo "herohotspot: hotspot is inactive"
         # check if a known network is reachable
         checkForKnownNetworkInRange
 
         # known network is reachable
         if [ "$KnownNetworkIsInRange" = true ]; then
-            # disable hotspot
-            nmcli con down $hotspotName
-            echo "herohotspot: disabling hotspot."
-            systemctl start dnsmasq.service
             # connect to known network
-            echo "herohotspot: connect to known wifi in range."
+            echo "herohotspot: connect to known wifi in range"
+            systemctl start dnsmasq.service
             nmcli con up $KnownNetworkInRangeName
+        
+        # no known network reachable
+        else
+            # create hotspot
+            echo "herohotspot: create hotspot"
+            systemctl stop dnsmasq.service
+            nmcli con up $hotspotName
         fi
-
-    # already connected to known network
-    else
-        echo "herohotspot: already connected to known wifi"
-    fi
-
-# no active connection
-else
-    echo "herohotspot: no active connection."
-    # check if a known network is reachable
-    checkForKnownNetworkInRange
-
-    # known network is reachable
-    if [ "$KnownNetworkIsInRange" = true ]; then
-        # connect to known network
-        echo "herohotspot: connect to known wifi in range."
-        systemctl start dnsmasq.service
-        nmcli con up $KnownNetworkInRangeName
-    
-    # no known network reachable
-    else
-        # create hotspot
-        echo "herohotspot: create hotspot."
-        systemctl stop dnsmasq.service
-        nmcli con up $hotspotName
     fi
 fi
+   
