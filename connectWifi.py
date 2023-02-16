@@ -11,7 +11,7 @@ STR_DEFAULT_WPA_CONFIG_FILE = 'ctrl_interface=DIR=/var/run/wpa_supplicant GROUP=
 
 def connectNewWifi(str_SSID, str_Password):
     # remove connection if it already exists
-    subprocess.run(["nmcli", "con", "delete", str_SSID])
+    _ = subprocess.run(["nmcli", "con", "delete", str_SSID])
     # try to connect to wifi
     result = subprocess.run(["nmcli", "-t", "-w", "10", "dev", "wifi", "connect", str_SSID, "password", str_Password], capture_output=True, text=True)
     int_err = result.returncode
