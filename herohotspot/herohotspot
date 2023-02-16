@@ -87,7 +87,7 @@ else
     getApConnectionState
 
     # hotspot connection
-    if [ "$ApConnected" = true ]; then
+    if [ "$HotspotConnected" = true ]; then
         # hotspot is running
         echo "herohotspot: hotspot is active"
         # known network is reachable
