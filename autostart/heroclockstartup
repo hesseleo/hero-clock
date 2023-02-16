@@ -6,5 +6,6 @@
 
 # script to start the HeRoClock on system boot
 
-python3 /home/root/HeRoClock/main.py
+# start HeRoClock with niceness -10 -> higher priority
+nice -n -10 python3 /home/root/HeRoClock/main.py
 echo "HeRoClock started"
