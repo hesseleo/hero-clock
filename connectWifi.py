@@ -10,28 +10,30 @@ import time
 STR_DEFAULT_WPA_CONFIG_FILE = 'ctrl_interface=DIR=/var/run/wpa_supplicant GROUP=netdev\ncountry=DE\nap_scan=1\nupdate_config=1\n\n' 
 
 def connectNewWifi(str_SSID, str_Password):
+    # remove connection if it already exists
+    subprocess.run(["nmcli", "con", "delete", str_SSID])
     # try to connect to wifi
     result = subprocess.run(["nmcli", "-t", "-w", "10", "dev", "wifi", "connect", str_SSID, "password", str_Password], capture_output=True, text=True)
-    str_output = result.stdout
     int_err = result.returncode
-    str_err = result.stderr
 
-    # print result for testing
-    print("Result:", result)
-    print("Output:", str_output)
-    print("ErrorCode:", int_err)
-    print("Error:", str_err)
+    if (int_err == 0):
+        # connection established correctly
 
-    # ToDo: check if connection worked
-    # result =
-    # "Error: 802-11-wireless-security.psk: property is invalid."
+         # DEBUG
+        logging.debug("CONNECT WIFI: new wifi connection created")
 
-    # result = 
-    #"Device 'wlan0' successfully activated with '8e1422f9-1057-489a-b83e-34f2099bfba4'."
+    elif (int_err == 10):
+        # SSID not found
 
+        # DEBUG
+        logging.debug("CONNECT WIFI: connection error SSID: " + str_SSID + " not found")
+    else:
+        # connection faild e.g. password is wrong
+        
+        # DEBUG
+        logging.debug("CONNECT WIFI: unknown connection error e.g. password wrong")
 
-    # DEBUG
-    logging.debug("CONNECT WIFI: new wifi connection created")
+   
 
 def setToDefault():
     # open wpa_supplicant config file
@@ -49,7 +51,7 @@ def getAvailableWifiNetworks(wifiList: list) -> bool:
         # DEBUG
         print("Scanning for WiFi... Try:", x+1)
         # using the check_output() for having the network term retrieval
-        iwlist = subprocess.run(['iwlist','wlan0','scan'],capture_output=True, text=True)
+        iwlist = subprocess.run(["nmcli", "-t", "-f", "SSID,BARS", "dev", "wifi"],capture_output=True, text=True)
         output: str = iwlist.stdout
         returnCode = iwlist.returncode
         
@@ -66,25 +68,8 @@ def getAvailableWifiNetworks(wifiList: list) -> bool:
     ssidList: list = list()
     signalQualityList: list = list()
     for elem in temp:
-        # parse ssids into list
-        if ("ESSID" in str(elem)):
-            # remove whitespaces at beginning and end
-            ssid = elem.strip()
-            # remove ESSID: at beginning
-            ssid = ssid.lstrip("ESSID:")
-            # remove " at beginning and end
-            ssid = ssid.strip('"')
-            ssidList.append(ssid)
-
-        # parse quality into list
-        if ("Quality" in str(elem)):
-            # remove whitespaces at beginning and end
-            level = elem.strip()
-            # get level only by removing Quality
-            level = level.split(" ", 4)[3]
-            # remove level= at beginning
-            level = level.lstrip("level=")
-            signalQualityList.append(level)
+        ssidList.append(elem.split(":", 2)[0])
+        signalQualityList.append(elem.split(":", 2)[1].count('*'))
 
     # build wifi list to return by value
     for i in range(0, len(ssidList), 1):
