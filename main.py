@@ -339,11 +339,10 @@ if __name__ == '__main__':
     logging.info("HEROCKLOCK APPLICATION: RUNNING")
     
     # print "menu"
-    print('Press Ctrl-C to quit.')
+    print('Quit: exit')
     print('Set Brightness: b 0-255')
     print('Set FrontColor: fc 0-255-210-0')
     print('Set BackColor: bc 255-128-0-0')
-    print('Get Bightness: gb')
     print('Connect Wifi: cw SSID PASWD')
 
     # run forever
