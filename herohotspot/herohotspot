@@ -56,9 +56,7 @@ checkForKnownNetworkInRange() {
     getKnownSSIDs
     # check for known network in range
     for SSID_Known in $SSIDsKnown; do
-        echo "KnownSSID=$SSID_Known"
         for SSID_InRange in $SSIDsInRange; do 
-            echo "SSIDinRange=$SSID_InRange"
             if [ "$SSID_Known" = "$SSID_InRange" ]; then
                 KnownNetworkIsInRange=true
                 KnownNetworkInRangeName=$SSID_Known
@@ -90,6 +88,9 @@ else
     if [ "$HotspotConnected" = true ]; then
         # hotspot is running
         echo "herohotspot: hotspot is active"
+        # check if a known network is reachable
+        checkForKnownNetworkInRange
+
         # known network is reachable
         if [ "$KnownNetworkIsInRange" = true ]; then
             # disable hotspot
