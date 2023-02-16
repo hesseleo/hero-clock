@@ -37,11 +37,12 @@ logging.basicConfig(
 
 # WORDCLOCK ######################################################################
 DEBUG = False
+TEST = False
 
 wordClock = WordClock()
 
 # LIGHTSENSOR ####################################################################
-lightSensor = AutoBrightness(wordClock)
+if (not TEST): lightSensor = AutoBrightness(wordClock)
 
 # WEBSERVER ######################################################################
 app = Flask(__name__)
@@ -301,7 +302,7 @@ def startup():
     timer_autohotspot.start()
     
     # start auto brightness
-    threading.Thread(target=lambda: lightSensor.run()).start()
+    if (not TEST): threading.Thread(target=lambda: lightSensor.run()).start()
     # start webserver
     if (not DEBUG):
         threading.Thread(target=lambda: serve(app, host="0.0.0.0", port=5000)).start()
@@ -316,9 +317,9 @@ if __name__ == '__main__':
     argumentList = sys.argv[1:]
 
     # Options
-    options = "hd:"
+    options = "hdt:"
     # Long options
-    long_options = ["Help", "Debug"]
+    long_options = ["Help", "Debug", "Test"]
 
     # Parsing argument
     arguments, values = getopt.getopt(argumentList, options, long_options)
@@ -330,6 +331,9 @@ if __name__ == '__main__':
 
         elif currentArgument in ("-d", "--Debug"):
             DEBUG = True
+
+        elif currentArgument in ("-t", "--Test"):
+            TEST = True
 
     # log application start
     logging.info("HEROCKLOCK APPLICATION: STARTUP")
