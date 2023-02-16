@@ -26,7 +26,7 @@ getKnownSSIDs() {
 getConnectionState() {
     ConState=$(nmcli -t -f STATE dev status)
     # remove unmanged device from list
-    ConState="${ConState[@]/unmanaged}" 
+    ConState="${ConState[@]/unmanaged}"
 }
 
 getConnectionName() {
@@ -41,7 +41,11 @@ checkForKnownNetworkInRange() {
     getKnownSSIDs
     # check for known network in range
     for SSID_Known in $SSIDsKnown; do
+        echo "KnownSSID=$SSID_Known"
         for SSID_InRange in $SSIDsInRange; do 
+            echo "SSIDinRange=$SSID_InRange"
+            equalIs=[ "$SSID_Known" == "$SSID_InRange" ]
+            echo "equalIs=$equalIs"
             if [ "$SSID_Known" == "$SSID_InRange" ]; then
                 KnownNetworkIsInRange=true
                 KnownNetworkInRangeName=$SSID_Known
