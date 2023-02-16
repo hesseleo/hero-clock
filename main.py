@@ -372,6 +372,8 @@ if __name__ == '__main__':
             wordClock.setColor("BACK", Color(r,g,b,w), False)
         elif (inputStr.split(' ')[0]== 'cw'):
             connectNewWifi("MyWifi", "***REMOVED***")
+        elif (inputStr.split(' ')[0]== 'exit'):
+            exit()
         else:
             print('command not supported.')
         
