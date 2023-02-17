@@ -9,7 +9,7 @@ import time
 
 STR_DEFAULT_WPA_CONFIG_FILE = 'ctrl_interface=DIR=/var/run/wpa_supplicant GROUP=netdev\ncountry=DE\nap_scan=1\nupdate_config=1\n\n' 
 
-def connectNewWifi(str_SSID, str_Password):
+def connectNewWifi(str_SSID, str_Password) -> int:
     # remove connection if it already exists
     _ = subprocess.run(["nmcli", "con", "delete", str_SSID])
     # try to connect to wifi
@@ -18,20 +18,16 @@ def connectNewWifi(str_SSID, str_Password):
 
     if (int_err == 0):
         # connection established correctly
-
-         # DEBUG
         logging.debug("CONNECT WIFI: new wifi connection created")
 
     elif (int_err == 10):
         # SSID not found
-
-        # DEBUG
         logging.debug("CONNECT WIFI: connection error SSID: " + str_SSID + " not found")
     else:
-        # connection faild e.g. password is wrong
-        
-        # DEBUG
+        # connection failed e.g. password is wrong
         logging.debug("CONNECT WIFI: unknown connection error e.g. password wrong")
+
+    return int_err
 
    
 def setToDefault():

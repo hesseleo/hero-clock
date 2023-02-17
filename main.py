@@ -168,11 +168,23 @@ def addWifi():
 
     # add the new wifi ond reboot the system delayd 
     # to give time for api response and setting the front led
-    connectNewWifi(ssid, password)
-    wordClock.setWifiScreenFinished()
+    errCode = connectNewWifi(ssid, password)
 
-    # respond 201 CREATED
-    return "", 201
+    if (errCode == 0):
+        # wifi connected successfull
+        wordClock.setWifiScreenFinished()
+        # respond 201 CREATED
+        return "", 201
+    
+    elif (errCode == 10):
+        # SSID not found
+        # respond 404 NOT FOUND
+        return "", 404
+    
+    else:
+        # connection failed 
+        # respond 406 NOT ACCEPTABLE
+        return "", 406
 
 # ENCODER ########################################################################
 # create user menu for HMI
@@ -203,42 +215,9 @@ def encoderButtonOnHold():
 encoder = Encoder(  wordclock_config.PIN_CLK, wordclock_config.PIN_DT, wordclock_config.PIN_BUTTON, 
                     encoderRotationCallback, encoderButtonPressedCallback, "BCM" )
 
-
-# AUTOSTART HEROCLOCK ################################################################
-
-PATH_AUTOSTART_SERVICE = "/etc/systemd/system/heroclockstartup.service"
-
-def activateAutostart():
-     # check if autostart service already exists
-    if (not os.path.isfile(PATH_AUTOSTART_SERVICE)):
-        # create autostarat service
-        shutil.copy("autostart/heroclockstartup.service", PATH_AUTOSTART_SERVICE)
-        # copy autohoautostarat script
-        shutil.copy("autostart/heroclockstartup", "/usr/bin/heroclockstartup")
-        # make the script executable 
-        subprocess.run(["chmod", "+x", "/usr/bin/heroclockstartup"])
-        # enable service autostart
-        subprocess.run(["systemctl", "enable", "heroclockstartup.service"])
-
-
 # HEROHOTSPOT ########################################################################
-
 NAME_HOTSPOT = "herohotspot"
 NAME_HOTSPOT_SERVICE = NAME_HOTSPOT + ".service"
-PATH_HOTSPOT_SERVICE = "/etc/systemd/system/" + NAME_HOTSPOT_SERVICE
-LOCAL_FOLDER_HOTSPOT = "herohotspot/"
-
-def activateAutohotspotService():
-    # check if hotspot service already exists
-    if (not os.path.isfile(PATH_HOTSPOT_SERVICE)):
-        # create hotspot service
-        shutil.copy(LOCAL_FOLDER_HOTSPOT + NAME_HOTSPOT_SERVICE, PATH_HOTSPOT_SERVICE)
-        # copy hotspot script
-        shutil.copy(LOCAL_FOLDER_HOTSPOT + NAME_HOTSPOT, "/usr/bin/" + NAME_HOTSPOT)
-        # make the script executable 
-        subprocess.run(["chmod", "+x", "/usr/bin/" + NAME_HOTSPOT])
-        # disable service autostart
-        subprocess.run(["systemctl", "disable", NAME_HOTSPOT_SERVICE])
 
 # get name of current wifi connection
 def getConnectionName() -> str:
@@ -258,7 +237,7 @@ def hotspotIsActive() -> bool:
 
 def runAutohotspotService():
     # start autohotspot service
-    subprocess.run(["systemctl", "start", NAME_HOTSPOT_SERVICE])
+    subprocess.run(["systemctl", "restart", NAME_HOTSPOT_SERVICE])
 
     # wait for autohotspot to finish
     time.sleep(4)
@@ -287,18 +266,15 @@ def runAutohotspotService():
 # create timer for autohotspot
 timer_autohotspot = RepeatableTimer(5, runAutohotspotService)
 
+# STARTUP ########################################################################
 def startup():
-    # install and activate autohotspot service
-    activateAutohotspotService()
-    # init autostart on system boot
-    activateAutostart()
     # run autohotspot service
     runAutohotspotService()
 
     # start timer for autohotspot
     timer_autohotspot.start()
     
-    # LIGHTSENSOR ####################################################################
+    # LIGHTSENSOR ################################################################
     if (not TEST): lightSensor = AutoBrightness(wordClock)
     # start auto brightness
     if (not TEST): threading.Thread(target=lambda: lightSensor.run()).start()
@@ -308,7 +284,7 @@ def startup():
     else:
         threading.Thread(target=lambda: app.run(host="0.0.0.0", port=5000, debug=True, use_reloader=False)).start()
 
-# wordclock main program
+# MAIN PROGRAM ########################################################################
 if __name__ == '__main__':
 
     # Remove 1st argument from the
