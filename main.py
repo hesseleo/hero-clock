@@ -174,14 +174,9 @@ def addWifi():
 
     if (errCode == 0):
         # wifi connected successfull
-        #wordClock.setWifiScreenFinished()
+        wordClock.setWifiScreenFinished()
         # respond 201 CREATED
         return "", 201
-    
-    elif (errCode == 10):
-        # SSID not found
-        # respond 404 NOT FOUND
-        return "", 404
     
     else:
         # connection failed 
