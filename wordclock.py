@@ -7,6 +7,7 @@ import logging
 import math
 import os
 import screenWifi
+import sys
 import threading
 import time
 import time2Word
@@ -27,8 +28,13 @@ from repeatableTimer import RepeatableTimer
 from threading import Lock
 from typing import Callable
 
+# determine if application is a script file or frozen exe
 
-WORKING_DIR = os.path.dirname(__file__)
+if getattr(sys, 'frozen', False):
+    WORKING_DIR = os.path.dirname(sys.executable)
+else:
+    WORKING_DIR = os.path.dirname(__file__)
+
 CONFIG_FILE_PATH = WORKING_DIR + "/config/saved_user_config.ini"
 
 class UserConfigSetting:
