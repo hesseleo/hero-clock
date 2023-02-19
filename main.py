@@ -219,21 +219,15 @@ encoder = Encoder(  wordclock_config.PIN_CLK, wordclock_config.PIN_DT, wordclock
 NAME_HOTSPOT = "herohotspot"
 NAME_HOTSPOT_SERVICE = NAME_HOTSPOT + ".service"
 
-# get name of current wifi connection
-def getConnectionName() -> str:
-    nmcli = subprocess.run(["nmcli", "-g", "general.connection", "device", "show", "wlan0"], capture_output=True, text=True)
-    return (nmcli.stdout).strip()
-
 # check if hotspot is active
 def hotspotIsActive() -> bool:
-    nmcli = subprocess.run(["nmcli", "-g", "general.state", "device", "show", "wlan0"], capture_output=True, text=True)
+    nmcli = subprocess.run(["nmcli", "-g", "general.state", "device", "show", "wlan1"], capture_output=True, text=True)
     output: str = nmcli.stdout
     curConState = (int(output.split(" ", 2)[0]) == 100)
     # DEBUG
     logging.debug("AUTOHOTSPOT: curConState=" + str(curConState))
 
-    if (curConState): return (getConnectionName() == NAME_HOTSPOT)
-    else: return False
+    return curConState
 
 def runAutohotspotService():
     # start autohotspot service
