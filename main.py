@@ -170,6 +170,8 @@ def addWifi():
     # to give time for api response and setting the front led
     errCode = connectNewWifi(ssid, password)
 
+    print("send response")
+
     if (errCode == 0):
         # wifi connected successfull
         wordClock.setWifiScreenFinished()
