@@ -25,13 +25,11 @@ def connectNewWifi(str_SSID, str_Password) -> int:
     if (int_err == 0):
         # connection established correctly
         logging.debug("CONNECT WIFI: new wifi connection created")
-
-    elif (int_err == 10):
-        # SSID not found
-        logging.debug("CONNECT WIFI: connection error SSID: " + str_SSID + " not found")
     else:
         # connection failed e.g. password is wrong
         logging.debug("CONNECT WIFI: unknown connection error e.g. password wrong")
+        # remove created connection
+        _ = subprocess.run(["nmcli", "con", "delete", str_SSID])
 
     return int_err
 
