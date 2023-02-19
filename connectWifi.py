@@ -13,7 +13,7 @@ def connectNewWifi(str_SSID, str_Password) -> int:
     # remove connection if it already exists
     _ = subprocess.run(["nmcli", "con", "delete", str_SSID])
     # try to connect to wifi
-    result = subprocess.run(["nmcli", "-t", "-w", "10", "dev", "wifi", "connect", str_SSID, "password", str_Password], capture_output=True, text=True)
+    result = subprocess.run(["nmcli", "-t", "-w", "10", "dev", "wifi", "connect", str_SSID, "password", str_Password, "ifname", "wlan0"], capture_output=True, text=True)
     int_err = result.returncode
 
     if (int_err == 0):
