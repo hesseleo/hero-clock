@@ -47,7 +47,7 @@ def getAvailableWifiNetworks(wifiList: list) -> bool:
         # DEBUG
         print("Scanning for WiFi... Try:", x+1)
         # using the check_output() for having the network term retrieval
-        nmcli = subprocess.run(["nmcli", "-t", "-f", "SSID,BARS", "dev", "wifi"],capture_output=True, text=True)
+        nmcli = subprocess.run(["nmcli", "-t", "-f", "SSID,BARS", "dev", "wifi", "list", "--rescan", "yes", "ifname", "wlan0"],capture_output=True, text=True)
         output: str = nmcli.stdout
         returnCode = nmcli.returncode
         
