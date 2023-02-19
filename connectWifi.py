@@ -18,13 +18,24 @@ def connectNewWifi(str_SSID, str_Password) -> int:
     result = subprocess.run(["nmcli", "-t", "-w", "10", "dev", "wifi", "connect", str_SSID, "password", str_Password, "ifname", "wlan0"], capture_output=True, text=True)
     int_err = result.returncode
 
+    
+
+
     print("out:", result.stdout)
     print("ErrorCode:", int_err)
     print("Error:", result.stderr)
 
     if (int_err == 0):
-        # connection established correctly
-        logging.debug("CONNECT WIFI: new wifi connection created")
+        # ceck special case: password to short -> no error in result.returncode
+        if (result.stdout.split(":", 2)[0] == "Error"):
+            # connection failed password to short
+            logging.debug("CONNECT WIFI: password to short")
+            int_err = 99
+            # remove created connection
+            _ = subprocess.run(["nmcli", "con", "delete", str_SSID])
+        else:
+            # connection established correctly
+            logging.debug("CONNECT WIFI: new wifi connection created")
     else:
         # connection failed e.g. password is wrong
         logging.debug("CONNECT WIFI: unknown connection error e.g. password wrong")
