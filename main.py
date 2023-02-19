@@ -176,7 +176,7 @@ def addWifi():
         # wifi connected successfull
         wordClock.setWifiScreenFinished()
         # respond 201 CREATED
-        return "", 201
+        return "HalloSabi", 201
     
     else:
         # connection failed 
