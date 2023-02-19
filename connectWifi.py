@@ -79,8 +79,11 @@ def getAvailableWifiNetworks(wifiList: list) -> bool:
     ssidList: list = list()
     signalQualityList: list = list()
     for elem in temp:
-        ssidList.append(elem.split(":", 2)[0])
-        signalQualityList.append(elem.split(":", 2)[1].count('*'))
+        ssid=elem.split(":", 2)[0]
+        quality=elem.split(":", 2)[1].count('*')
+        if (ssid != "HeRoClock"):
+            ssidList.append(ssid)
+            signalQualityList.append(quality)
 
     # build wifi list to return by value
     for i in range(0, len(ssidList), 1):
