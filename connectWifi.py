@@ -13,14 +13,8 @@ def connectNewWifi(str_SSID, str_Password) -> int:
     # remove connection if it already exists
     _ = subprocess.run(["nmcli", "con", "delete", str_SSID])
     # try to connect to wifi
-    # DEBUG
-    print("Try to connect wifi...")
     result = subprocess.run(["nmcli", "-t", "-w", "10", "dev", "wifi", "connect", str_SSID, "password", str_Password, "ifname", "wlan0"], capture_output=True, text=True)
     int_err = result.returncode
-
-    print("out:", result.stdout)
-    print("ErrorCode:", int_err)
-    print("Error:", result.stderr)
 
     if (int_err == 0):
         # ceck special case: password to short -> no error in result.returncode
@@ -56,8 +50,6 @@ def getAvailableWifiNetworks(wifiList: list) -> bool:
     output: str = NotImplemented
 
     for x in range(maxRetry):
-        # DEBUG
-        print("Scanning for WiFi... Try:", x+1)
         # using the check_output() for having the network term retrieval
         nmcli = subprocess.run(["nmcli", "-t", "-f", "SSID,BARS", "dev", "wifi", "list", "--rescan", "yes", "ifname", "wlan0"],capture_output=True, text=True)
         output: str = nmcli.stdout
