@@ -109,6 +109,7 @@ else
             echo "herohotspot: connect to known wifi in range"
             nmcli con up $KnownNetworkInRangeName
         fi
+    fi
 
     # no hotspot connection
     else
