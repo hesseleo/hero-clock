@@ -84,6 +84,7 @@ if [ "$ClientConnected" = true ]; then
         nmcli con down $hotspotName
         echo "herohotspot: disabling hotspot"
         systemctl start dnsmasq.service
+    fi
 
 # no client connection
 else
@@ -109,7 +110,6 @@ else
             echo "herohotspot: connect to known wifi in range"
             nmcli con up $KnownNetworkInRangeName
         fi
-    fi
 
     # no hotspot connection
     else
