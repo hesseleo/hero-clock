@@ -75,7 +75,15 @@ getClientConnectionState
 # client connection
 if [ "$ClientConnected" = true ]; then
     # already connected to known network
-    echo "herohotspot: already connected to known wifi"
+    echo "herohotspot: connected to known wifi"
+    # hotspot connection
+    if [ "$HotspotConnected" = true ]; then
+        # hotspot is running
+        echo "herohotspot: hotspot is active"
+        # disable hotspot
+        nmcli con down $hotspotName
+        echo "herohotspot: disabling hotspot"
+        systemctl start dnsmasq.service
 
 # no client connection
 else
