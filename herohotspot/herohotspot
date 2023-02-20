@@ -106,8 +106,8 @@ else
         # known network is reachable
         if [ "$KnownNetworkIsInRange" = true ]; then
             # disable hotspot
-            nmcli con down $hotspotName
             echo "herohotspot: disabling hotspot"
+            nmcli con down $hotspotName
             systemctl start dnsmasq.service
             # connect to known network
             echo "herohotspot: connect to known wifi in range"
