@@ -76,6 +76,9 @@ getClientConnectionState
 if [ "$ClientConnected" = true ]; then
     # already connected to known network
     echo "herohotspot: connected to known wifi"
+
+    # check if hotspot is active
+    getApConnectionState
     # hotspot connection
     if [ "$HotspotConnected" = true ]; then
         # hotspot is running
