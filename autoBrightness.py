@@ -41,7 +41,11 @@ class AutoBrightness():
 
                 # Read and calculate the visible light
                 try:
+                    # DEBUG
+                    startTime = time.time()
                     self._curVisibleLight, _ = self._sensor.get_full_luminosity()
+                    endTime = time.time()
+                    print("Sensor read time:", endTime-startTime)
 
                 except:
                     logging.error("AUTOBRIGHTNESS: error reading light sensor")
