@@ -5,7 +5,8 @@
 import logging
 import time
 
-import python_tsl2591
+import adafruit_tsl2591
+import board
 import numpy as np
 
 import config.ledstrip_config as ledstrip_config
@@ -16,15 +17,18 @@ class AutoBrightness():
 
     UPDATE_INTERVAL_S = 0.1
 
+    LIGHT_DIV = 10000
     LIGHT_MAX = 2500
     LIGHT_MIN = 1
 
     MAX_CHANGE_STEPS_PER_CALL = 5
 
-    FILTER_SIZE = 5
+    FILTER_SIZE = 10
 
     def __init__(self, wordClock: WordClock) -> None:
-        self._sensor = python_tsl2591.tsl2591()
+        self._i2c = board.I2C()
+        self._sensor = adafruit_tsl2591.TSL2591(self._i2c)
+        self._curLux = 0
         self._curVisibleLightFilter = np.array([0]*self.FILTER_SIZE)
         self._curFilterIndex = 0
         self._wordClock = wordClock
@@ -41,11 +45,7 @@ class AutoBrightness():
 
                 # Read and calculate the visible light
                 try:
-                    # DEBUG
-                    startTime = time.time()
-                    self._curVisibleLight, _ = self._sensor.get_full_luminosity()
-                    endTime = time.time()
-                    print("Sensor read time:", endTime-startTime)
+                    self._curVisibleLight = round(self._sensor.visible / self.LIGHT_DIV)
 
                 except:
                     logging.error("AUTOBRIGHTNESS: error reading light sensor")
