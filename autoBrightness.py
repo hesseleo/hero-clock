@@ -15,7 +15,7 @@ from wordclock import WordClock
 
 class AutoBrightness():
 
-    UPDATE_INTERVAL_S = 0.1
+    UPDATE_INTERVAL_S = 0.05
 
     LIGHT_DIV = 10000
     LIGHT_MAX = 2500
