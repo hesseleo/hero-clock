@@ -21,9 +21,9 @@ class AutoBrightness():
     LIGHT_MAX = 2500
     LIGHT_MIN = 1
 
-    MAX_CHANGE_STEPS_PER_CALL = 5
+    MAX_CHANGE_STEPS_PER_CALL = 2
 
-    FILTER_SIZE = 10
+    FILTER_SIZE = 15
 
     def __init__(self, wordClock: WordClock) -> None:
         self._i2c = board.I2C()
