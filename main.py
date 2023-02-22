@@ -7,7 +7,6 @@ import getopt
 import json
 import logging
 import os
-import shutil
 import subprocess
 import sys
 import threading
@@ -26,6 +25,7 @@ from heroEnums import WifiMode, ColorMode
 from hmiMenu import ClockMenu
 from repeatableTimer import RepeatableTimer
 from wordclock import WordClock
+
 
 # LOGGING ########################################################################
 WORKING_DIR = os.path.dirname(__file__)
@@ -302,13 +302,13 @@ if __name__ == '__main__':
             TEST = True
 
     # log application start
-    logging.info("HEROCKLOCK APPLICATION: STARTUP")
+    logging.info("HEROCLOCK APPLICATION: STARTUP")
 
     # runs startup procedure
     startup()
 
     # log application start
-    logging.info("HEROCKLOCK APPLICATION: RUNNING")
+    logging.info("HEROCLOCK APPLICATION: RUNNING")
     
     # print "menu"
     print('Quit: exit')

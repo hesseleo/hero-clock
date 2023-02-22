@@ -19,12 +19,9 @@ class AutoBrightness():
     LIGHT_MAX = 2500
     LIGHT_MIN = 1
 
-    BRIGHT_MAX = 255
-    BRIGHT_MIN = 3
-
     MAX_CHANGE_STEPS_PER_CALL = 5
 
-    FILTER_SIZE = 10
+    FILTER_SIZE = 5
 
     def __init__(self, wordClock: WordClock) -> None:
         self._sensor = python_tsl2591.tsl2591()
