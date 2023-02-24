@@ -7,7 +7,6 @@ import logging
 import math
 import os
 import screenWifi
-import sys
 import threading
 import time
 import time2Word
@@ -27,6 +26,7 @@ from rpi_ws281x import Color, PixelStrip
 from repeatableTimer import RepeatableTimer
 from threading import Lock
 from typing import Callable
+
 
 WORKING_DIR = os.path.dirname(__file__)
 CONFIG_FILE_PATH = WORKING_DIR + "/config/saved_user_config.ini"

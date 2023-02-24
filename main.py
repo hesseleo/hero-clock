@@ -7,6 +7,7 @@ import getopt
 import json
 import logging
 import os
+import signal
 import subprocess
 import sys
 import threading
@@ -38,6 +39,12 @@ logging.basicConfig(
 # WORDCLOCK ######################################################################
 DEBUG = False
 TEST = False
+
+# handler for caching Ctrl-c to terminate program
+def handler(signum, frame):
+    os.system('kill %d' % os.getpid())
+ 
+signal.signal(signal.SIGINT, handler)
 
 wordClock = WordClock()
 
