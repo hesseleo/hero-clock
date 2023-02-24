@@ -125,6 +125,12 @@ def setAlarm():
     sleepHour = int(request.json['sleepHour']) 
     sleepMin = int(request.json['sleepMin']) 
 
+    # DEBUG
+    print("WEBSERVER: SetAlarm was called")
+    print("Status:", status, "part:", part, \
+        "wakeHour:", wakeHour, "wakeMin", wakeMin, \
+        "sleepHour", sleepHour, "sleepMin", sleepMin)
+
     # alarm will be activated
     if(status):
         # build wake and sleep time
