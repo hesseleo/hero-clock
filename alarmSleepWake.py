@@ -21,13 +21,16 @@ class AlarmSleepWake():
         return timeBaseMicrosec.replace(second=0, microsecond=0)
 
     def __checkForAlarm(self) -> None:
+        # DEBUG
+        print("check for alarm")
+                  
         # check if we are still using the alarm feature and if clock is in normal mode
         if (self.__alarmIsUsed and (self.__heroClock.getCurrentWifiMode == WifiMode.CLIENT)):
             # get current time
             currentTime_Bmin: time = self.__timeBaseMinute(datetime.now().time())
 
             # DEBUG
-            print("check for alarm time:", str(time.__eq__(currentTime_Bmin, self.__wakeTime_Bmin)))
+            print("alarm now:", str(time.__eq__(currentTime_Bmin, self.__wakeTime_Bmin)))
 
             # check if current time is wake time
             if(time.__eq__(currentTime_Bmin, self.__wakeTime_Bmin)):
@@ -54,6 +57,9 @@ class AlarmSleepWake():
         # enable alarm timer and reset multible execution blocker
         self.__alarmIsUsed = True
         self.__alarmAlreadyExecuted: bool = False
+        
+        # cancel old timer if existing
+        if (self.__alarmTimer != NotImplemented): self.__alarmTimer.cancel()
         # init and start new alarm timer. running once a second
         self.__alarmTimer = RepeatableTimer(1, self.__checkForAlarm)
         self.__alarmTimer.start()
