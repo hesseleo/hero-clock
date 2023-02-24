@@ -25,7 +25,7 @@ class AlarmSleepWake():
         print("check for alarm")
                   
         # check if we are still using the alarm feature and if clock is in normal mode
-        if (self.__alarmIsUsed and (self.__heroClock.getCurrentWifiMode == WifiMode.CLIENT)):
+        if (self.__alarmIsUsed and (self.__heroClock.getCurrentWifiMode() == WifiMode.CLIENT)):
             # get current time
             currentTime_Bmin: time = self.__timeBaseMinute(datetime.now().time())
 
