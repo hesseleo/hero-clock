@@ -107,7 +107,7 @@ class WordClock:
         # LED current back autobrightness status
         self.__backAutoBrightStatus: bool = self.__saved_userConfig.getboolean('BACK','ActiveAutoBright')
         # LED current back color
-        self.__curBackColor:int = self.__saved_userConfig.getint('BACK', 'Color')
+        self.__curBackColor: int = self.__saved_userConfig.getint('BACK', 'Color')
         # LED back color mode
         self.__curBackColorMode: ColorMode = ColorMode(self.__saved_userConfig.getint('BACK', 'ColorMode'))
 
@@ -712,8 +712,6 @@ class WordClock:
             if (storeState): self.__saveToUserConfigAsync(UserConfigSetting('BACK', 'Status', str(self.__curBackStatus)))
 
         self.__userMenuManipulaterCallback()
-        # update config file
-        if (storeState): self.__updateConfigFile()
 
     def getCurPowerState(self, part: str) -> bool:
         if (part == "FRONT"): return self.__curFrontStatus
@@ -801,18 +799,16 @@ class WordClock:
             self.__saveToUserConfigAsync(UserConfigSetting('CUSTOM', 'Twenty', str(value)))
 
     def saveAlarmTime(self, status: bool, wakeTime: dTime = NotImplemented, sleepTime: dTime = NotImplemented, consideredParts: str = NotImplemented):
-        # TODO: save in ram as well
-        # save alarm to file
+        # save alarm to config file
         self.__saveToUserConfigAsync(UserConfigSetting('ALARM', 'Status', str(status)))
         if(consideredParts != NotImplemented):
             self.__saveToUserConfigAsync(UserConfigSetting('ALARM', 'Parts', consideredParts))
-        if(wakeTime != NotImplemented):   
+        if(wakeTime != NotImplemented):
             self.__saveToUserConfigAsync(UserConfigSetting('ALARM', 'WakeHour', str(wakeTime.hour)))
             self.__saveToUserConfigAsync(UserConfigSetting('ALARM', 'WakeMin', str(wakeTime.minute)))
-        if(sleepTime != NotImplemented): 
+        if(sleepTime != NotImplemented):
             self.__saveToUserConfigAsync(UserConfigSetting('ALARM', 'SleepHour', str(sleepTime.hour)))
             self.__saveToUserConfigAsync(UserConfigSetting('ALARM', 'SleepMin', str(sleepTime.minute)))
-        self.__updateConfigFile()
 
 
     #############################################################################################################################

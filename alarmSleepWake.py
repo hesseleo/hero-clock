@@ -26,6 +26,9 @@ class AlarmSleepWake():
             # get current time
             currentTime_Bmin: time = self.__timeBaseMinute(datetime.now().time())
 
+            # DEBUG
+            print("check for alarm time:", str(time.__eq__(currentTime_Bmin, self.__wakeTime_Bmin)))
+
             # check if current time is wake time
             if(time.__eq__(currentTime_Bmin, self.__wakeTime_Bmin)):
                 # time to wakeup HeRoClock!
