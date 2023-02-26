@@ -20,10 +20,8 @@ class ClockMenu():
 
     NUMBER_OF_ITEMS = 4
     BRIGHTNESS_STEPS = 5
-    COLOR_STEPS = 50
-    NUMBER_OF_SPECIAL_COLORS = 4
-
-    HMI_START_COLOR = Color(0,0,0,255)
+    COLOR_STEPS = 45
+    NUMBER_OF_SPECIAL_COLORS = 5
 
     def __init__(self, WordClock: WordClock) -> None:
         self.wordClock = WordClock
@@ -63,8 +61,11 @@ class ClockMenu():
                 self.wordClock.setColorMode(ColorMode.COLDWHITE, "FRONT")
             elif (self.activeFrontColorStep == 2):
                 # set special color rainbow
-                self.wordClock.setColorMode(ColorMode.RAINBOW, "FRONT")    
+                self.wordClock.setColorMode(ColorMode.RAINBOW, "FRONT") 
             elif (self.activeFrontColorStep == 3):
+                # set special color bavaria
+                self.wordClock.setColorMode(ColorMode.BAVARIA, "FRONT")    
+            elif (self.activeFrontColorStep == 4):
                 # set special color party
                 self.wordClock.setColorMode(ColorMode.PARTY, "FRONT")
             else:
@@ -100,8 +101,11 @@ class ClockMenu():
                 self.wordClock.setColorMode(ColorMode.COLDWHITE, "BACK")
             elif (self.activeBackColorStep == 2):
                 # set special color rainbow
-                self.wordClock.setColorMode(ColorMode.RAINBOW, "BACK")    
+                self.wordClock.setColorMode(ColorMode.RAINBOW, "BACK")  
             elif (self.activeBackColorStep == 3):
+                # set special color bavaria
+                self.wordClock.setColorMode(ColorMode.BAVARIA, "BACK")      
+            elif (self.activeBackColorStep == 4):
                 # set special color party
                 self.wordClock.setColorMode(ColorMode.PARTY, "BACK")
             else:
@@ -158,7 +162,7 @@ class ClockMenu():
             
         
         # DEBUG
-        # print ("Active Menu Item: ", self.activeItem.name)
+        print ("Active Menu Item: ", self.activeItem.name)
 
     def handleButtonOnHold(self) -> None:
         # wakeup clock if currently switched off
