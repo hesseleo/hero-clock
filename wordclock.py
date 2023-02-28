@@ -575,6 +575,11 @@ class WordClock:
             if (storeColor): self.__saveToUserConfigAsync(UserConfigSetting('BACK', 'Color', str(color)))
             self.updateBack()
 
+    def getColor(self, part: str) -> int:
+        if (part == 'FRONT'): return self.__curFrontColor 
+        elif (part == "BACK"): return self.__curBackColor
+        else: return NotImplemented
+
 
     def setColorMode(self, specialColor: ColorMode, part: str = "NONE"):
         # check for color sync
@@ -611,6 +616,11 @@ class WordClock:
             # save settings remanent
             self.__saveToUserConfigAsync(UserConfigSetting('BACK', 'ColorMode', str(specialColor.value)))  
 
+    def getColorMode(self, part: str) -> ColorMode:
+        if (part == 'FRONT'): return self.__curFrontColorMode
+        elif (part == "BACK"): return self.__curBackColorMode
+        else: return NotImplemented
+        
 
     def menuBlink(self, part: str, setting: str) -> None:
         self.__lock_brightness.acquire()

@@ -39,6 +39,9 @@ class ClockMenu():
         # FRONT_COLOR
         if (self.activeItem is self.MenuItem.FRONT_COLOR):
 
+            # get colorstep from current color
+            self.activeFrontColorStep = self.getCurrentColorStep("FRONT")
+
             if (not clockwise): # counterclockweise
                 if ((self.activeFrontColorStep + 1) > self.COLOR_STEPS):
                     self.activeFrontColorStep = 0
@@ -80,6 +83,9 @@ class ClockMenu():
 
         # BACK_COLOR
         elif (self.activeItem is self.MenuItem.BACK_COLOR):
+
+            # get colorstep from current color
+            self.activeFrontColorStep = self.getCurrentColorStep("BACK")
             
             if (not clockwise): # counterclockweise
                 if ((self.activeBackColorStep + 1) > self.COLOR_STEPS):
@@ -189,3 +195,22 @@ class ClockMenu():
         # front enabled and back disabled 
         elif (curFrontState and not curBackState and (self.activeItem.value >= self.MenuItem.BACK_COLOR.value)):
             self.activeItem = self.MenuItem.FRONT_COLOR
+
+
+    def getCurrentColorStep(self, part: str) -> int:
+        curColorMode: ColorMode = self.wordClock.getColorMode(part)
+        # special color is set
+        if (curColorMode != ColorMode.SELECTION): return self.colorMode2ColorStep(curColorMode)
+        # color mode is selection
+        else: 
+            curColor = self.wordClock.getColor(part)
+            return self.color2closestColorStep(curColor)
+
+
+    def colorMode2ColorStep(self, colorMode: ColorMode) -> int:
+        return (colorMode.value - 2)
+
+
+    def color2closestColorStep(self, color: int) -> int:
+        (hue, sat, val) = colorsys.rgb_to_hsv((color >> 16 & 0xff), (color >> 8 & 0xff), (color & 0xff))
+        return round((hue / (1.0 / self.COLOR_STEPS)) + self.NUMBER_OF_SPECIAL_COLORS)
