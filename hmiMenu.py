@@ -42,6 +42,9 @@ class ClockMenu():
             # get colorstep from current color
             self.activeFrontColorStep = self.getCurrentColorStep("FRONT")
 
+            # DEBUG
+            print("Current color step:", self.activeFrontColorStep)
+
             if (not clockwise): # counterclockweise
                 if ((self.activeFrontColorStep + 1) > self.COLOR_STEPS):
                     self.activeFrontColorStep = 0
@@ -52,6 +55,9 @@ class ClockMenu():
                     self.activeFrontColorStep = self.COLOR_STEPS
                 else:
                     self.activeFrontColorStep -= 1
+
+            # DEBUG
+            print("New color step:", self.activeFrontColorStep)
 
             if (self.activeFrontColorStep == 0):
                 # set special color warm white
@@ -85,7 +91,7 @@ class ClockMenu():
         elif (self.activeItem is self.MenuItem.BACK_COLOR):
 
             # get colorstep from current color
-            self.activeFrontColorStep = self.getCurrentColorStep("BACK")
+            self.activeBackColorStep = self.getCurrentColorStep("BACK")
             
             if (not clockwise): # counterclockweise
                 if ((self.activeBackColorStep + 1) > self.COLOR_STEPS):
@@ -199,6 +205,10 @@ class ClockMenu():
 
     def getCurrentColorStep(self, part: str) -> int:
         curColorMode: ColorMode = self.wordClock.getColorMode(part)
+
+        # DEBUG
+        print("Current color mode:", curColorMode)
+
         # special color is set
         if (curColorMode != ColorMode.SELECTION): return self.colorMode2ColorStep(curColorMode)
         # color mode is selection
