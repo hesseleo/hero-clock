@@ -13,6 +13,6 @@ class ColorMode(Enum):
     SELECTION = 1
     WARMWHITE = 2
     COLDWHITE = 3
-    BAVARIA = 4
-    RAINBOW = 5
+    RAINBOW = 4
+    BAVARIA = 5
     PARTY = 6
