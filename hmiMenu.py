@@ -18,10 +18,12 @@ class ClockMenu():
         BACK_COLOR = 3
         BACK_BRIGHT = 4
 
+
     NUMBER_OF_ITEMS = 4
     BRIGHTNESS_STEPS = 5
     COLOR_STEPS = 45
     NUMBER_OF_SPECIAL_COLORS = 5
+
 
     def __init__(self, WordClock: WordClock) -> None:
         self.wordClock = WordClock
@@ -31,23 +33,18 @@ class ClockMenu():
 
         self.wordClock.initUserMenu(self.adjustCurrentActiveMenu)
 
+
     def handleRotation(self, clockwise: bool) -> None:
 
-        if (self.activeItem is self.MenuItem.FRONT_BRIGHT):
+        # FRONT_COLOR
+        if (self.activeItem is self.MenuItem.FRONT_COLOR):
 
-            rotationValue = self.BRIGHTNESS_STEPS
-            if clockwise: rotationValue *= -1
-
-            self.wordClock.adjustBrightness(rotationValue, "FRONT")
-
-        elif (self.activeItem is self.MenuItem.FRONT_COLOR):
-
-            if (not clockwise): # Clockwise
+            if (not clockwise): # counterclockweise
                 if ((self.activeFrontColorStep + 1) > self.COLOR_STEPS):
                     self.activeFrontColorStep = 0
                 else:
                     self.activeFrontColorStep += 1
-            else:   #Counterclockweise
+            else:   # clockweise
                 if ((self.activeFrontColorStep - 1) < 0):
                     self.activeFrontColorStep = self.COLOR_STEPS
                 else:
@@ -73,21 +70,23 @@ class ClockMenu():
                 self.wordClock.setColorMode(ColorMode.SELECTION, "FRONT")
                 self.wordClock.setColor("FRONT", self.generateNextColor((self.activeFrontColorStep - self.NUMBER_OF_SPECIAL_COLORS) * (1.0 / self.COLOR_STEPS)), False)
 
-        elif (self.activeItem is self.MenuItem.BACK_BRIGHT):
+        # FRONT_BRIGHT
+        elif (self.activeItem is self.MenuItem.FRONT_BRIGHT):
 
             rotationValue = self.BRIGHTNESS_STEPS
             if clockwise: rotationValue *= -1
 
-            self.wordClock.adjustBrightness(rotationValue, "BACK")
+            self.wordClock.adjustBrightness(rotationValue, "FRONT")
 
+        # BACK_COLOR
         elif (self.activeItem is self.MenuItem.BACK_COLOR):
             
-            if (not clockwise): # Clockwise
+            if (not clockwise): # counterclockweise
                 if ((self.activeBackColorStep + 1) > self.COLOR_STEPS):
                     self.activeBackColorStep = 0
                 else:
                     self.activeBackColorStep += 1
-            else:   #Counterclockweise
+            else:   # clockweise
                 if ((self.activeBackColorStep - 1) < 0):
                     self.activeBackColorStep = self.COLOR_STEPS
                 else:
@@ -113,10 +112,19 @@ class ClockMenu():
                 self.wordClock.setColorMode(ColorMode.SELECTION, "BACK")
                 self.wordClock.setColor("BACK", self.generateNextColor((self.activeBackColorStep - self.NUMBER_OF_SPECIAL_COLORS) * (1.0 / self.COLOR_STEPS)), False)
 
+        # BACK_BRIGHT
+        elif (self.activeItem is self.MenuItem.BACK_BRIGHT):
+
+            rotationValue = self.BRIGHTNESS_STEPS
+            if clockwise: rotationValue *= -1
+
+            self.wordClock.adjustBrightness(rotationValue, "BACK")
+
     def generateNextColor(self, hue) -> int:
         (r, g, b) = colorsys.hsv_to_rgb(hue, 1.0, 1.0)
         R, G, B = int(255 * r), int(255 * g), int(255 * b)
         return Color(R, G, B, 0)
+    
 
     def handleButtonPressed(self) -> None:
         # get current led state
@@ -160,9 +168,6 @@ class ClockMenu():
             elif (self.activeItem == self.MenuItem.BACK_BRIGHT):
                 self.wordClock.menuBlink("BACK", "BRIGHT")
             
-        
-        # DEBUG
-        print ("Active Menu Item:", self.activeItem.name)
 
     def handleButtonOnHold(self) -> None:
         # wakeup clock if currently switched off
@@ -171,14 +176,16 @@ class ClockMenu():
         # sleep clock
         else: self.wordClock.sleepClock()
 
+
     def adjustCurrentActiveMenu(self):
         # get current led state
         curFrontState = self.wordClock.getCurPowerState("FRONT")
         curBackState = self.wordClock.getCurPowerState("BACK")
-        # front off and back on -> go to menu back color
-        if (not curFrontState and curBackState): self.activeItem = self.MenuItem.BACK_COLOR
-        # else go to menu front color
-        else: self.activeItem = self.MenuItem.FRONT_COLOR
 
-        # DEBUG
-        print ("adjustCurrentActiveMenu:", self.activeItem.name)
+        # if active menu item of disabled part is selected change avtive menu item to enabled part
+        # back enabled and front disabled 
+        if (curBackState and not curFrontState and (self.activeItem.value <= self.MenuItem.FRONT_BRIGHT.value)):
+            self.activeItem = self.MenuItem.BACK_COLOR
+        # front enabled and back disabled 
+        elif (curFrontState and not curBackState and (self.activeItem.value >= self.MenuItem.BACK_COLOR.value)):
+            self.activeItem = self.MenuItem.FRONT_COLOR
