@@ -162,7 +162,7 @@ class ClockMenu():
             
         
         # DEBUG
-        print ("Active Menu Item: ", self.activeItem.name)
+        print ("Active Menu Item:", self.activeItem.name)
 
     def handleButtonOnHold(self) -> None:
         # wakeup clock if currently switched off
@@ -179,3 +179,6 @@ class ClockMenu():
         if (not curFrontState and curBackState): self.activeItem = self.MenuItem.BACK_COLOR
         # else go to menu front color
         else: self.activeItem = self.MenuItem.FRONT_COLOR
+
+        # DEBUG
+        print ("adjustCurrentActiveMenu:", self.activeItem.name)
