@@ -268,7 +268,7 @@ def runAutohotspotService():
             logging.info("AUTOHOTSPOT: Stop autohotspot")
 
 # create timer for autohotspot
-timer_autohotspot = RepeatableTimer(5, runAutohotspotService)
+timer_autohotspot = RepeatableTimer(wordclock_config.AUTOHOTSPOT_STARTUP_DELAY_S + 1, runAutohotspotService)
 
 # STARTUP ########################################################################
 def startup():
