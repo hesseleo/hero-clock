@@ -18,3 +18,5 @@ BUTTON_HOLD_DELAY_S = 1.5
 
 # run autohotspot permanently
 AUTOHOTSPOT_PERMANENT = False
+# wait for hotspot delay
+AUTOHOTSPOT_STARTUP_DELAY_S = 10

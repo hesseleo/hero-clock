@@ -244,7 +244,7 @@ def runAutohotspotService():
     subprocess.run(["systemctl", "restart", NAME_HOTSPOT_SERVICE])
 
     # wait for autohotspot to finish
-    time.sleep(4)
+    time.sleep(wordclock_config.AUTOHOTSPOT_STARTUP_DELAY_S)
 
     # switch either we have a hotspot or wifi connection
     hotspotState = hotspotIsActive()
