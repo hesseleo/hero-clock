@@ -17,6 +17,6 @@ PIN_BUTTON = 13
 BUTTON_HOLD_DELAY_S = 1.5
 
 # run autohotspot permanently
-AUTOHOTSPOT_PERMANENT = False
+AUTOHOTSPOT_PERMANENT = True
 # wait for hotspot delay
 AUTOHOTSPOT_STARTUP_DELAY_S = 10
