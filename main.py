@@ -35,6 +35,25 @@ logging.basicConfig(
         level = logging.INFO,
         format = "%(levelname)s %(name)s: %(message)s")
 
+# CRASH HANDLING #################################################################
+# An unhandled exception must end the whole process, so systemd restarts it
+# (Restart=on-failure). Otherwise only the crashing thread dies and the
+# remaining non-daemon threads keep a half-dead clock alive.
+def fatalError(excType, excValue, excTraceback, threadName: str = "MainThread") -> None:
+    logging.critical("unhandled exception in thread %s, exiting", threadName,
+                     exc_info=(excType, excValue, excTraceback))
+    logging.shutdown()
+    os._exit(1)
+
+def threadExceptHook(args) -> None:
+    if args.exc_type is SystemExit:
+        return
+    fatalError(args.exc_type, args.exc_value, args.exc_traceback,
+               args.thread.name if args.thread else "unknown")
+
+sys.excepthook = fatalError
+threading.excepthook = threadExceptHook
+
 # WORDCLOCK ######################################################################
 DEBUG = False
 TEST = False
@@ -287,6 +306,48 @@ def startup():
     else:
         threading.Thread(target=lambda: app.run(host="0.0.0.0", port=5000, debug=True, use_reloader=False)).start()
 
+# CONSOLE MENU ###################################################################
+def consoleMenu() -> None:
+    # print "menu"
+    print('Quit: exit')
+    print('Set Brightness: b 0-255')
+    print('Set FrontColor: fc 0-255-210-0')
+    print('Set BackColor: bc 255-128-0-0')
+    print('Connect Wifi: cw SSID PASWD')
+
+    # run forever
+    while True:
+        inputStr = input(">>> ")
+
+        try:
+            if(inputStr.split(' ')[0]== 'b'):
+                brightness = int(inputStr.split(' ')[1])
+                wordClock.setBrightness(brightness, "FRONT")
+            elif (inputStr.split(' ')[0] == 'fc'):
+                rgbw = inputStr.split(' ')[1]
+                r = int(rgbw.split('-')[0])
+                g = int(rgbw.split('-')[1])
+                b = int(rgbw.split('-')[2])
+                w = int(rgbw.split('-')[3])
+                wordClock.setColor("FRONT", Color(r,g,b,w), False)
+            elif (inputStr.split(' ')[0]== 'bc'):
+                rgbw = inputStr.split(' ')[1]
+                r = int(rgbw.split('-')[0])
+                g = int(rgbw.split('-')[1])
+                b = int(rgbw.split('-')[2])
+                w = int(rgbw.split('-')[3])
+                wordClock.setColor("BACK", Color(r,g,b,w), False)
+            elif (inputStr.split(' ')[0]== 'cw'):
+                connectNewWifi(inputStr.split(' ')[1], inputStr.split(' ')[2])
+            elif (inputStr.split(' ')[0]== 'exit'):
+                os.system('kill %d' % os.getpid())
+            else:
+                print('command not supported.')
+        except (IndexError, ValueError) as e:
+            print('invalid command: ' + str(e))
+
+        time.sleep(1)
+
 # MAIN PROGRAM ########################################################################
 if __name__ == '__main__':
 
@@ -323,39 +384,9 @@ if __name__ == '__main__':
     # log application start
     logging.info("HEROCLOCK APPLICATION: RUNNING")
     
-    # print "menu"
-    print('Quit: exit')
-    print('Set Brightness: b 0-255')
-    print('Set FrontColor: fc 0-255-210-0')
-    print('Set BackColor: bc 255-128-0-0')
-    print('Connect Wifi: cw SSID PASWD')
-
-    # run forever
-    while True:
-        inputStr = input(">>> ")
-
-        if(inputStr.split(' ')[0]== 'b'):
-            brightness = int(inputStr.split(' ')[1])
-            wordClock.setBrightness(brightness, "FRONT")
-        elif (inputStr.split(' ')[0] == 'fc'):
-            rgbw = inputStr.split(' ')[1]
-            r = int(rgbw.split('-')[0])
-            g = int(rgbw.split('-')[1])
-            b = int(rgbw.split('-')[2])
-            w = int(rgbw.split('-')[3])
-            wordClock.setColor("FRONT", Color(r,g,b,w), False)
-        elif (inputStr.split(' ')[0]== 'bc'):
-            rgbw = inputStr.split(' ')[1]
-            r = int(rgbw.split('-')[0])
-            g = int(rgbw.split('-')[1])
-            b = int(rgbw.split('-')[2])
-            w = int(rgbw.split('-')[3])
-            wordClock.setColor("BACK", Color(r,g,b,w), False)
-        elif (inputStr.split(' ')[0]== 'cw'):
-            connectNewWifi(inputStr.split(' ')[1], inputStr.split(' ')[2])
-        elif (inputStr.split(' ')[0]== 'exit'):
-            os.system('kill %d' % os.getpid())
-        else:
-            print('command not supported.')
-        
-        time.sleep(1)       
+    # interactive console menu only when started from a terminal; as a
+    # service there is no stdin (input() would raise EOFError right away)
+    if sys.stdin.isatty():
+        consoleMenu()
+    else:
+        threading.Event().wait()
