@@ -29,12 +29,11 @@ from wordclock import WordClock
 
 
 # LOGGING ########################################################################
-WORKING_DIR = os.path.dirname(__file__)
+# log to stderr: under systemd this ends up in the journal (journalctl -u heroclock),
+# which adds timestamps and takes care of rotation. -d/--Debug enables DEBUG.
 logging.basicConfig(
-        filename = WORKING_DIR + "/herolog.log", 
-        level = logging.DEBUG, 
-        format = "%(asctime)s - %(name)s - %(levelname)s - %(message)s", 
-        datefmt = "%H:%M:%S")
+        level = logging.INFO,
+        format = "%(levelname)s %(name)s: %(message)s")
 
 # WORDCLOCK ######################################################################
 DEBUG = False
@@ -310,6 +309,7 @@ if __name__ == '__main__':
 
         elif currentArgument in ("-d", "--Debug"):
             DEBUG = True
+            logging.getLogger().setLevel(logging.DEBUG)
 
         elif currentArgument in ("-t", "--Test"):
             TEST = True
