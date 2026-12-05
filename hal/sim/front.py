@@ -37,12 +37,13 @@ def frontPixelToCell(pixel: int) -> tuple[int, int]:
 
 
 # Back light: two strips behind the left and right edge, chained on one data
-# line. ASSUMPTION (to be verified on the real clock): pixels 0-12 left,
-# 13-25 right, both strips starting at the bottom.
+# line: pixels 0-12 left strip from the bottom up, 13-25 right strip from the
+# top down.
 BACK_SIDE_LENGTH = 13
 
 
 def backPixelToPosition(pixel: int) -> tuple[str, int]:
     """(side, position from the bottom) of a back pixel."""
-    side = "left" if pixel < BACK_SIDE_LENGTH else "right"
-    return side, pixel % BACK_SIDE_LENGTH
+    if pixel < BACK_SIDE_LENGTH:
+        return "left", pixel
+    return "right", 2 * BACK_SIDE_LENGTH - 1 - pixel

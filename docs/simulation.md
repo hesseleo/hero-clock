@@ -120,10 +120,9 @@ The page should look like the real clock (see the product photos in the project 
 - the back light is shown as a coloured glow on the **left and right** side of the panel
   (like on the wall), plus a small strip view of the 26 back pixels for debugging
 
-Back light layout (from memory, to be verified on the real clock): two strips behind the
-panel, one on the left and one on the right edge, chained on one data line, 13 pixels each.
-Assumption: pixels 0–12 are the left strip, 13–25 the right strip, both starting at the
-bottom. The mapping is one table in `hal/sim/front.py`, so it is easy to correct.
+Back light layout: two strips behind the panel, one on the left and one on the right edge,
+chained on one data line, 13 pixels each. Pixels 0–12 are the left strip from the bottom up,
+13–25 the right strip from the top down. The mapping is in `hal/sim/front.py`.
 
 Letters of the real front (V3, April 2022, matches the clock on the wall; `time2Word.py`
 writes the filler letters as `.`):

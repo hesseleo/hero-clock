@@ -84,7 +84,9 @@ def test_back_pixel_mapping():
     positions = [backPixelToPosition(p) for p in range(ledstrip_config.LED_BACK_COUNT)]
     assert len(set(positions)) == ledstrip_config.LED_BACK_COUNT
     assert positions[0] == ("left", 0)
-    assert positions[BACK_SIDE_LENGTH] == ("right", 0)
+    assert positions[BACK_SIDE_LENGTH - 1] == ("left", BACK_SIDE_LENGTH - 1)
+    assert positions[BACK_SIDE_LENGTH] == ("right", BACK_SIDE_LENGTH - 1)   # right strip starts at the top
+    assert positions[-1] == ("right", 0)
 
 
 def test_front_svg_has_every_letter():
