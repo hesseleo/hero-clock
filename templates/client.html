@@ -181,7 +181,7 @@
                "setting" : "FrontStatus",
                "value" : this.checked
             }
-            let url = "http://heroclock:5000/setSettings";
+            let url = "/setSettings";
             openConnection(url)
             sendData(data)
          }
@@ -193,7 +193,7 @@
                "colorMode" : this.value,
                "part"   : "FRONT",
             }
-            let url = "http://heroclock:5000/setColorMode";
+            let url = "/setColorMode";
             openConnection(url)
             sendData(data)
          }
@@ -206,7 +206,7 @@
                "part"   : "FRONT",
                "value"  : event.target.value
             }
-            let url = "http://heroclock:5000/setColor";
+            let url = "/setColor";
             openConnection(url)
             sendData(data)
          }
@@ -218,7 +218,7 @@
                "setting" : "FrontAutoBright",
                "value" : this.checked
             }
-            let url = "http://heroclock:5000/setSettings";
+            let url = "/setSettings";
             openConnection(url)
             sendData(data)
             // update screen delayed
@@ -235,7 +235,7 @@
                "part"   : "FRONT",
                "value" : this.value
             }
-            let url = "http://heroclock:5000/setBrightness";
+            let url = "/setBrightness";
             openConnection(url)
             sendData(data)
          }
@@ -247,7 +247,7 @@
                "setting" : "BackStatus",
                "value" : this.checked
             }
-            let url = "http://heroclock:5000/setSettings";
+            let url = "/setSettings";
             openConnection(url)
             sendData(data)
          }
@@ -259,7 +259,7 @@
                "colorMode" : this.value,
                "part"   : "BACK",
             }
-            let url = "http://heroclock:5000/setColorMode";
+            let url = "/setColorMode";
             openConnection(url)
             sendData(data)
          }
@@ -272,7 +272,7 @@
                "part"   : "BACK",
                "value"  : event.target.value
             }
-            let url = "http://heroclock:5000/setColor";
+            let url = "/setColor";
             openConnection(url)
             sendData(data)
          }
@@ -284,7 +284,7 @@
                "setting" : "BackAutoBright",
                "value" : this.checked
             }
-            let url = "http://heroclock:5000/setSettings";
+            let url = "/setSettings";
             openConnection(url)
             sendData(data)
             // update screen delayed
@@ -301,7 +301,7 @@
                "part"   : "BACK",
                "value" : this.value
             }
-            let url = "http://heroclock:5000/setBrightness";
+            let url = "/setBrightness";
             openConnection(url)
             sendData(data)
          }
@@ -318,7 +318,7 @@
                "setting" : "SyncBright",
                "value" : this.checked
             }
-            let url = "http://heroclock:5000/setSettings";
+            let url = "/setSettings";
             openConnection(url)
             sendData(data)
          }
@@ -338,7 +338,7 @@
                "setting" : "SyncColor",
                "value" : this.checked
             }
-            let url = "http://heroclock:5000/setSettings";
+            let url = "/setSettings";
             openConnection(url)
             sendData(data)
          }
@@ -350,7 +350,7 @@
                "setting" : "CustomItIs",
                "value" : this.checked
             }
-            let url = "http://heroclock:5000/setSettings";
+            let url = "/setSettings";
             openConnection(url)
             sendData(data)
          }
@@ -362,7 +362,7 @@
                "setting" : "CustomExact",
                "value" : this.checked
             }
-            let url = "http://heroclock:5000/setSettings";
+            let url = "/setSettings";
             openConnection(url)
             sendData(data)
          }
@@ -374,7 +374,7 @@
                "setting" : "CustomTwenty",
                "value" : this.checked
             }
-            let url = "http://heroclock:5000/setSettings";
+            let url = "/setSettings";
             openConnection(url)
             sendData(data)
          }
@@ -406,7 +406,7 @@
                "sleepMin" : parseInt(sleepTime[1]),
             }
 
-            let url = "http://heroclock:5000/setAlarm";
+            let url = "/setAlarm";
             openConnection(url)
             sendData(data)
          }
@@ -415,7 +415,7 @@
          btn_getWifi.onclick = function() {
             let xhr_get = new XMLHttpRequest();
             xhr_get.withCredentials = true;
-            let url = "http://heroclock:5000/getWifiList";
+            let url = "/getWifiList";
             xhr_get.open("GET", url);
             xhr_get.setRequestHeader("Content-Type", "application/json");
             xhr_get.send( null );
@@ -445,7 +445,7 @@
          function updateConfig(){
             let xhr_get = new XMLHttpRequest();
             xhr_get.withCredentials = true;
-            let url = "http://heroclock:5000/getCurConfig";
+            let url = "/getCurConfig";
             xhr_get.open("GET", url);
             xhr_get.setRequestHeader("Content-Type", "application/json");
             xhr_get.send( null );

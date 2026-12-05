@@ -1,6 +1,6 @@
 # Simulation mode
 
-Status: **design, not implemented yet**
+Status: **implemented on branch `scarthgap`**; Yocto integration (step 7) and tests (step 8) open
 
 ## Goal
 
@@ -41,17 +41,19 @@ firmware only talks to the HAL and never imports hardware libraries directly.
 
 ```
 hal/
-  __init__.py      create(config) -> Hardware(leds_front, leds_back, light_sensor, encoder, network)
+  __init__.py      Hardware(simulated): createLedStrips(), createLightSensor(), createEncoder(), createNetwork()
   config.py        which devices are simulated (CLI / env / config file)
   color.py         Color(), color helpers; replaces the rpi_ws281x import of Color
-  leds.py          LedStrip interface, RealLedStrip (rpi_ws281x), SimLedStrip
-  light.py         LightSensor interface, RealLightSensor (TSL2591), SimLightSensor
-  encoder.py       Encoder interface, RealEncoder (HeRo.KY040), SimEncoder
-  network.py       Network interface, RealNetwork (nmcli), SimNetwork
+  leds.py          LedStrip interface, RealLedStrip (rpi_ws281x)
+  light.py         LightSensor interface, RealLightSensor (TSL2591)
+  encoder.py       Encoder interface, RealEncoder (HeRo.KY040)
+  network.py       Network interface, RealNetwork (nmcli)
   sim/
     state.py       shared simulator state (pixels, lux, Wi-Fi mode), thread safe
     web.py         Flask blueprint /sim (page + JSON API), only registered in sim mode
-    static/, templates/sim.html
+    front.py       letters of the front, LED wiring (pixel -> letter, back pixel -> side)
+    devices.py     SimLedStrip, SimLightSensor, SimEncoder, SimNetwork
+    templates/sim.html
 ```
 
 Rules:
@@ -61,7 +63,7 @@ Rules:
 - The interfaces mirror what the firmware uses today (see above), so the first step is
   mostly replacing imports and constructor calls, not rewriting logic.
 - `Color` moves to `hal/color.py`; `config/*.py` and `hmiMenu.py` import it from there.
-  `ledstrip_config.LED_STRIP` (`ws.SK6812_STRIP_RGBW`) is only resolved in `RealLedStrip`.
+  `ledstrip_config.LED_STRIP_TYPE` (`"SK6812_STRIP_RGBW"`) is only resolved in `RealLedStrip`.
 
 ### Interfaces
 
@@ -102,7 +104,7 @@ The existing functions in `connectWifi.py` and `hotspotIsActive()` in `main.py` 
 | LEDs | `SimLedStrip` keeps a pixel buffer and the brightness. `show()` copies a snapshot into the simulator state, which is exactly what a real strip would display. The web view maps the 110 front pixels back to the 10 × 11 letter grid **using the inverse of the serpentine wiring** from `WordClock.updateFront()` (column by column, even columns bottom-up, odd columns top-down), so wiring bugs show up in the simulation too. RGBW is rendered as RGB plus the white channel. |
 | Light sensor | `SimLightSensor.visible` returns the value set in the simulator state (slider on the web page, default: medium room light). |
 | Encoder | `SimEncoder` stores the callbacks. The web page sends *rotate left/right*, *press*, *release*; *long press* is press + release after `BUTTON_HOLD_DELAY_S`, so the hold detection in `main.py` stays in use. |
-| Network | `SimNetwork` keeps the mode (client / access point), a fixed list of fake SSIDs and the "known" networks. Connect succeeds for a configurable password, the mode can be switched on the web page to test the AP and client screens. |
+| Network | `SimNetwork` keeps the mode (client / access point), a fixed list of fake SSIDs and the "known" networks. Connect succeeds for a fake SSID and a password of at least 8 characters (error 99 otherwise, like nmcli). Without a known network in range the hotspot check switches to the access point, like `herohotspot`. The mode can be switched on the web page to test the AP and client screens. |
 
 ### Web view `/sim`
 
@@ -145,14 +147,14 @@ system font is used first; an SVG of the front exported from CAD (one path per l
 can replace it later for the exact stencil look.
 
 
-A Flask blueprint registered on the existing web server (port 5000) **only in sim mode**:
+A Flask blueprint registered on the existing web server (port 5080) **only in sim mode**:
 
 - `GET /sim`: page showing the front as the real letter grid (letters from `time2Word.py`),
   lit letters in their colour and brightness, the back light as a strip of 26 pixels,
   plus controls: encoder buttons, light slider, Wi-Fi mode switch
 - `GET /sim/state`: JSON snapshot (pixels, brightness, lux, Wi-Fi mode), polled by the page
   every 200 ms (no websockets, no extra dependencies)
-- `POST /sim/encoder` (`{"action": "cw" | "ccw" | "press" | "release"}`),
+- `POST /sim/encoder` (`{"action": "cw" | "ccw" | "press" | "release" | "hold"}`),
   `POST /sim/light` (`{"visible": int}`), `POST /sim/wifi` (`{"mode": "client" | "ap"}`)
 
 The page also works from the phone, next to the Android app talking to the same firmware.
@@ -179,10 +181,10 @@ and which are simulated.
 
 ### Runtime state
 
-`config/saved_user_config.ini` is tracked in git and written at runtime. New option
-`HEROCLOCK_STATE_DIR` (default: the firmware directory, so the device behaves as today):
-in sim mode on a development machine it defaults to `~/.local/state/heroclock`, so a
-simulation run never modifies the repository.
+`config/saved_user_config.ini` is tracked in git and written at runtime. The directory for
+it is `HEROCLOCK_STATE_DIR` if set. Otherwise it is `config/` of the firmware as before, unless
+any device is simulated: then it is `~/.local/state/heroclock`, so a simulation run never
+modifies the repository or the user config of the real clock.
 
 ## Running it
 
@@ -190,14 +192,12 @@ simulation run never modifies the repository.
 
 ```sh
 python3 -m venv .venv && . .venv/bin/activate
-pip install flask waitress numpy
-HEROCLOCK_PORT=5055 python3 main.py --sim     # then open http://localhost:5055/sim
+pip install -r requirements-sim.txt
+python3 main.py --sim     # then open http://localhost:5080/sim
 ```
 
-The web server port is configurable via `HEROCLOCK_PORT` (default 5000), because port 5000
-is taken by the AirPlay receiver on macOS.
-
-`requirements-sim.txt` lists exactly these packages.
+The web server listens on port 5080 (`WEBSERVER_PORT` in `config/wordclock_config.py`), not on
+5000 as before, because macOS uses 5000 for the AirPlay receiver.
 
 **Bare Pi with the Yocto image**
 
@@ -206,7 +206,7 @@ is taken by the AirPlay receiver on macOS.
   `/etc/systemd/system/heroclock.service.d/simulation.conf`; a kas variant
   `kas/heroclock-sim.yml` adds it to the image. Same firmware, same image otherwise.
 
-Then open `http://heroclock:5000/sim`.
+Then open `http://heroclock:5080/sim`.
 
 ## Tests
 
@@ -225,7 +225,7 @@ Each step is one commit and keeps the real clock working:
 3. `hal/config.py`: selection via CLI / env / file, remove `-t/--Test`, startup log
 4. `SimLedStrip`, `SimLightSensor`, `SimEncoder`, `SimNetwork` + simulator state
 5. `/sim` web view
-6. `HEROCLOCK_STATE_DIR`, `HEROCLOCK_PORT`, `requirements-sim.txt`, README section
+6. `HEROCLOCK_STATE_DIR`, web server port 5080, `requirements-sim.txt`, README section
 7. layer: `heroclock-sim` package + `kas/heroclock-sim.yml`
 8. first unit tests
 

@@ -29,8 +29,7 @@ from threading import Lock
 from typing import Callable
 
 
-WORKING_DIR = os.path.dirname(__file__)
-CONFIG_FILE_PATH = WORKING_DIR + "/config/saved_user_config.ini"
+CONFIG_FILE_NAME = "saved_user_config.ini"
 
 class UserConfigSetting:
     def __init__(self, section: str, setting: str, value: str) -> None:
@@ -45,7 +44,11 @@ def roundTimeUp(x, base=5):
     return base * int(math.ceil(x/base))
 
 class WordClock:
-    def __init__(self, frontStrip: LedStrip, backStrip: LedStrip) -> None:
+    def __init__(self, frontStrip: LedStrip, backStrip: LedStrip, stateDir: str) -> None:
+        # user configuration, persisted in the state directory
+        os.makedirs(stateDir, exist_ok=True)
+        self.__configFilePath = os.path.join(stateDir, CONFIG_FILE_NAME)
+
         # create thread synchronization locks
         self.__lock_brightness = Lock()
         self.__lock_updateFront = Lock()
@@ -54,7 +57,7 @@ class WordClock:
 
         # read saved user configuration
         self.__saved_userConfig = ConfigParser()
-        self.__saved_userConfig.read(CONFIG_FILE_PATH)
+        self.__saved_userConfig.read(self.__configFilePath)
         # when user config is empty load default values
         if (not self.__saved_userConfig.has_section("SETTINGS")): self.__restoreDefaultConfig()
 
@@ -187,7 +190,7 @@ class WordClock:
     def __updateConfigFile(self):
         self.__lock_AccessConfig.acquire()
 
-        with open(CONFIG_FILE_PATH, 'w') as file:
+        with open(self.__configFilePath, 'w') as file:
             self.__saved_userConfig.write(file)
 
         self.__lock_AccessConfig.release()

@@ -20,3 +20,7 @@ BUTTON_HOLD_DELAY_S = 1.5
 AUTOHOTSPOT_PERMANENT = True
 # wait for hotspot delay
 AUTOHOTSPOT_STARTUP_DELAY_S = 10
+
+# Web server (REST API for the app, web pages, /sim)
+# not 5000: macOS uses it for the AirPlay receiver
+WEBSERVER_PORT = 5080

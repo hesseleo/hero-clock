@@ -1,5 +1,20 @@
 # WordClock_Test
 
+## Simulation mode
+The firmware can run without the clock hardware, on a bare Raspberry Pi or directly on a
+development machine. Simulated devices are shown and controlled on the web page `/sim`.
+
+    python3 -m venv .venv && . .venv/bin/activate
+    pip install -r requirements-sim.txt
+    python3 main.py --sim     # open http://localhost:5080/sim
+
+- `--sim` simulates everything, `--sim=leds,light,encoder,wifi` only the listed devices
+  (also via `HEROCLOCK_SIM` or `/etc/heroclock/hardware.ini`)
+- `HEROCLOCK_STATE_DIR`: where `saved_user_config.ini` is kept; when simulating the default
+  is `~/.local/state/heroclock`, so the repository stays unchanged
+
+Details: [docs/simulation.md](docs/simulation.md)
+
 ## Start HeRoClock on system boot
 Service is automatically installd on first use
 ## Vorbereitungen

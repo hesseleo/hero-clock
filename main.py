@@ -20,7 +20,7 @@ from hal.color import Color
 import config.wordclock_config as wordclock_config
 from autoBrightness import AutoBrightness
 from hal import Hardware
-from hal.config import loadSimulatedDevices
+from hal.config import loadSimulatedDevices, stateDir
 from heroEnums import WifiMode, ColorMode
 from hmiMenu import ClockMenu
 from repeatableTimer import RepeatableTimer
@@ -79,7 +79,9 @@ hardware = Hardware(simulatedDevices)
 logging.info("HARDWARE: %s (from %s)", hardware.describe(), simulationSource)
 network = hardware.createNetwork()
 
-wordClock = WordClock(*hardware.createLedStrips())
+STATE_DIR = stateDir(simulatedDevices, os.path.dirname(os.path.abspath(__file__)))
+logging.info("STATE: %s", STATE_DIR)
+wordClock = WordClock(*hardware.createLedStrips(), STATE_DIR)
 
 # WEBSERVER ######################################################################
 app = Flask(__name__)
@@ -309,9 +311,9 @@ def startup():
     threading.Thread(target=lambda: lightSensor.run()).start()
     # start webserver
     if (not DEBUG):
-        threading.Thread(target=lambda: serve(app, host="0.0.0.0", port=5000)).start()
+        threading.Thread(target=lambda: serve(app, host="0.0.0.0", port=wordclock_config.WEBSERVER_PORT)).start()
     else:
-        threading.Thread(target=lambda: app.run(host="0.0.0.0", port=5000, debug=True, use_reloader=False)).start()
+        threading.Thread(target=lambda: app.run(host="0.0.0.0", port=wordclock_config.WEBSERVER_PORT, debug=True, use_reloader=False)).start()
 
 # CONSOLE MENU ###################################################################
 def consoleMenu() -> None:
