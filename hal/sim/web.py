@@ -8,8 +8,8 @@ from flask import Blueprint, abort, jsonify, render_template, request
 
 import config.ledstrip_config as ledstrip_config
 from hal.color import blue, green, red, white
-from hal.sim.front import (BACK_SIDE_LENGTH, COLUMNS, FRONT_LETTERS, ROWS,
-                           backPixelToPosition, frontPixelToCell)
+from hal.sim.front import (BACK_SIDE_LENGTH, COLUMNS, ROWS, backPixelToPosition,
+                           frontPixelToCell)
 from hal.sim.state import FAKE_NETWORKS, state
 
 simBlueprint = Blueprint("sim", __name__, template_folder="templates")
@@ -35,9 +35,8 @@ def _displayColor(color: int, brightness: int):
 
 @simBlueprint.route("/sim")
 def simPage():
-    return render_template("sim.html", letters=FRONT_LETTERS, rows=ROWS, columns=COLUMNS,
-                           backSideLength=BACK_SIDE_LENGTH, simulated=sorted(simulatedDevices),
-                           lightDiv=10000)
+    return render_template("sim.html", backSideLength=BACK_SIDE_LENGTH,
+                           simulated=sorted(simulatedDevices), lightDiv=10000)
 
 
 @simBlueprint.route("/sim/state")

@@ -23,26 +23,21 @@
 
   /* clock ------------------------------------------------------------------- */
   .clock { position: relative; width: var(--panel); height: var(--panel); flex: none; }
-  .panel {
-    position: absolute; inset: 0; background: #0c0c0e; border-radius: calc(var(--panel) * .008);
-    box-shadow: 0 calc(var(--panel) * .01) calc(var(--panel) * .03) rgba(0,0,0,.35);
+  /* front.svg: the real front from CAD (700 x 700 mm), one path per letter */
+  .front {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    filter: drop-shadow(0 calc(var(--panel) * .01) calc(var(--panel) * .02) rgba(0,0,0,.4));
   }
+  .front .panel { fill: #0c0c0e; }
+  .front .letter { fill: #1b1b1e; transition: fill .15s; }
+  .front .letter.on { fill: var(--c); filter: url(#glow); }
+  .front .logo { fill: #26262a; }
   .glow {
     position: absolute; top: 2%; bottom: 2%; width: 14%;
     filter: blur(calc(var(--panel) * .05)); opacity: .95; transition: background .25s;
   }
   .glow.left { left: -7%; }
   .glow.right { right: -7%; }
-  .grid {
-    /* letter field 484 x 479 mm on a 700 x 700 mm front, centred */
-    position: absolute; left: 15.4%; right: 15.4%; top: 15.8%; bottom: 15.8%;
-    display: grid; grid-template-columns: repeat({{ columns }}, 1fr); grid-template-rows: repeat({{ rows }}, 1fr);
-    align-items: center; justify-items: center;
-    font-family: "Stencil", "Stencil Std", "Allerta Stencil", Impact, "Arial Black", sans-serif;
-    font-size: calc(var(--panel) * .042); font-weight: 700;
-  }
-  .grid span { color: #1b1b1e; transition: color .15s, text-shadow .15s; user-select: none; }
-  .grid span.on { text-shadow: 0 0 .25em var(--c), 0 0 .7em var(--c); color: var(--c); }
 
   /* controls ---------------------------------------------------------------- */
   .controls { width: 340px; display: flex; flex-direction: column; gap: 14px; }
@@ -75,10 +70,7 @@
 <div class="clock" aria-label="Simulated front of the clock">
   <div class="glow left" id="glow-left"></div>
   <div class="glow right" id="glow-right"></div>
-  <div class="panel"></div>
-  <div class="grid">
-    {% for row in letters %}{% set r = loop.index0 %}{% for letter in row %}<span id="c{{ r }}-{{ loop.index0 }}">{{ letter }}</span>{% endfor %}{% endfor %}
-  </div>
+  {% include "front.svg" %}
 </div>
 
 <div class="controls">
