@@ -5,6 +5,8 @@ grid, 26 back light LEDs, an ambient light sensor and a rotary encoder, running 
 Raspberry Pi Zero W. The clock is controlled with the encoder on the device and with the
 Android app over a REST API.
 
+![HeRoClock on the wall: "ES IST ZEHN VOR ZEHN", back light in rainbow colours](docs/images/heroclock.jpg)
+
 The firmware runs on the clock as part of a Yocto image built with
 [meta-heroclock](https://github.com/hesseleo/meta-heroclock). Without the clock hardware it
 runs simulated, on a bare Raspberry Pi or on a development machine.
@@ -20,6 +22,8 @@ runs simulated, on a bare Raspberry Pi or on a development machine.
 | Wi-Fi | `wlan0` client, `wlan1` (USB dongle) access point `HeRoClock` |
 
 Pins and timings: `src/heroclock/config/`.
+
+CAD model of the clock (all parts): [Onshape](https://cad.onshape.com/documents/c447c665e2eaf77071d7a30d/w/fa0f040503a86a0733d8b368/e/b9f23a9df2d17928965fc1f4)
 
 ## On the clock
 
