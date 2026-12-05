@@ -26,13 +26,12 @@ class Hardware:
     def describe(self) -> str:
         return " ".join("%s=%s" % (d, "simulated" if d in self.simulated else "real") for d in DEVICES)
 
-    def _checkReal(self, device: str) -> None:
-        if device in self.simulated:
-            raise NotImplementedError("simulation of '%s' is not implemented yet" % device)
-
     def createLedStrips(self) -> tuple[LedStrip, LedStrip]:
         """Return the (front, back) LED strips."""
-        self._checkReal("leds")
+        if "leds" in self.simulated:
+            from hal.sim.devices import SimLedStrip
+            return (SimLedStrip("front", ledstrip_config.LED_FRONT_COUNT),
+                    SimLedStrip("back", ledstrip_config.LED_BACK_COUNT))
         from hal.leds import RealLedStrip
         front = RealLedStrip(ledstrip_config.LED_FRONT_COUNT, ledstrip_config.LED_FRONT_PIN,
                              ledstrip_config.LED_FRONT_PWM_CHANNEL)
@@ -41,16 +40,22 @@ class Hardware:
         return front, back
 
     def createLightSensor(self) -> LightSensor:
-        self._checkReal("light")
+        if "light" in self.simulated:
+            from hal.sim.devices import SimLightSensor
+            return SimLightSensor()
         from hal.light import RealLightSensor
         return RealLightSensor()
 
     def createEncoder(self, rotaryCallback: RotaryCallback, buttonCallback: ButtonCallback) -> Encoder:
-        self._checkReal("encoder")
+        if "encoder" in self.simulated:
+            from hal.sim.devices import SimEncoder
+            return SimEncoder(rotaryCallback, buttonCallback)
         from hal.encoder import RealEncoder
         return RealEncoder(rotaryCallback, buttonCallback)
 
     def createNetwork(self) -> Network:
-        self._checkReal("wifi")
+        if "wifi" in self.simulated:
+            from hal.sim.devices import SimNetwork
+            return SimNetwork()
         from hal.network import RealNetwork
         return RealNetwork()
