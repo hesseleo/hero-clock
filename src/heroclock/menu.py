@@ -19,9 +19,9 @@
 import colorsys
 from enum import Enum
 
-from hal.color import Color
-from heroEnums import ColorMode
-from wordclock import WordClock
+from heroclock.hal.color import Color
+from heroclock.enums import ColorMode
+from heroclock.wordclock import WordClock
 
 
 class ClockMenu():

@@ -20,15 +20,15 @@
 
 from flask import Blueprint, abort, jsonify, render_template, request
 
-import config.ledstrip_config as ledstrip_config
-from hal.color import blue, green, red, white
-from hal.sim.front import (BACK_SIDE_LENGTH, COLUMNS, ROWS, backPixelToPosition,
+from heroclock.config import ledstrip_config
+from heroclock.hal.color import blue, green, red, white
+from heroclock.hal.sim.front import (BACK_SIDE_LENGTH, COLUMNS, ROWS, backPixelToPosition,
                            frontPixelToCell)
-from hal.sim.state import FAKE_NETWORKS, state
+from heroclock.hal.sim.state import FAKE_NETWORKS, state
 
 simBlueprint = Blueprint("sim", __name__, template_folder="templates")
 
-# set by main.py: which devices are simulated
+# set by heroclock.__main__: which devices are simulated
 simulatedDevices: frozenset = frozenset()
 
 

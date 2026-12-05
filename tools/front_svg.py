@@ -18,7 +18,7 @@
 
 """Convert the CAD export of the front into the SVG used by the /sim web view.
 
-    python3 tools/front_svg.py "WordClock - Front.svg" hal/sim/templates/front.svg
+    python3 tools/front_svg.py "WordClock - Front.svg" src/heroclock/hal/sim/templates/front.svg
 
 The CAD export (700 x 700 mm, 1 unit = 1 pt) contains every outline as loose
 line and Bezier segments. This script chains them into closed outlines,
@@ -31,9 +31,10 @@ import collections
 import re
 import sys
 
-sys.path.insert(0, __file__.rsplit("/tools/", 1)[0] if "/tools/" in __file__ else ".")
+# run from the repository: the package is in src/
+sys.path.insert(0, __file__.rsplit("/tools/", 1)[0] + "/src" if "/tools/" in __file__ else "src")
 
-from hal.sim.front import COLUMNS, FRONT_LETTERS, ROWS  # noqa: E402
+from heroclock.hal.sim.front import COLUMNS, FRONT_LETTERS, ROWS  # noqa: E402
 
 Point = tuple
 

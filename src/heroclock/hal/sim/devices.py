@@ -20,7 +20,7 @@
 
 import logging
 
-from hal.sim.state import FAKE_NETWORKS, WIFI_ACCESS_POINT, WIFI_CLIENT, state
+from heroclock.hal.sim.state import FAKE_NETWORKS, WIFI_ACCESS_POINT, WIFI_CLIENT, state
 
 
 class SimLedStrip:

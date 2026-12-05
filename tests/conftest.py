@@ -16,15 +16,10 @@
 # You should have received a copy of the GNU General Public License
 # along with this program; if not, see <https://www.gnu.org/licenses/>.
 
-import os
-import sys
 
 import pytest
 
-# firmware modules are imported as top-level modules (like main.py does)
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-
-from hal.sim.front import COLUMNS, FRONT_LETTERS, ROWS  # noqa: E402
+from heroclock.hal.sim.front import COLUMNS, FRONT_LETTERS, ROWS
 
 
 def frontText(matrix) -> str:
@@ -49,7 +44,7 @@ def bareWordClock():
 
     Tests set the (name mangled) attributes the method under test needs.
     """
-    from wordclock import WordClock
+    from heroclock.wordclock import WordClock
 
     def make(**attributes):
         clock = object.__new__(WordClock)

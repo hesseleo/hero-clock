@@ -21,9 +21,9 @@ import time
 
 import numpy as np
 
-import config.ledstrip_config as ledstrip_config
-from hal.light import LightSensor
-from wordclock import WordClock
+from heroclock.config import ledstrip_config
+from heroclock.hal.light import LightSensor
+from heroclock.wordclock import WordClock
 
 
 class AutoBrightness():

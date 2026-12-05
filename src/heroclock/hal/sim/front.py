@@ -19,7 +19,7 @@
 """Physical layout of the clock: letters of the front and LED wiring.
 
 Single source of truth for the simulator. The letters are those of the real
-front (V3, April 2022); time2Word.py writes the filler letters as '.'.
+front (V3, April 2022); time_words.py writes the filler letters as '.'.
 """
 
 ROWS = 10

@@ -22,7 +22,7 @@ import threading
 import time
 from typing import Callable, Optional
 
-import config.wordclock_config as wordclock_config
+from heroclock.config import wordclock_config
 
 WIFI_CLIENT = "client"
 WIFI_ACCESS_POINT = "ap"

@@ -1,6 +1,0 @@
-# Python packages to run the firmware fully simulated on a development machine:
-#   python3 main.py --sim   (see docs/simulation.md)
-flask
-waitress
-numpy
-zeroconf

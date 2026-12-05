@@ -23,12 +23,12 @@ Hardware libraries are imported lazily by the real implementations, so the
 firmware can run fully simulated without them (see docs/simulation.md).
 """
 
-import config.ledstrip_config as ledstrip_config
-from hal.config import DEVICES
-from hal.encoder import ButtonCallback, Encoder, RotaryCallback
-from hal.leds import LedStrip
-from hal.light import LightSensor
-from hal.network import Network
+from heroclock.config import ledstrip_config
+from heroclock.hal.config import DEVICES
+from heroclock.hal.encoder import ButtonCallback, Encoder, RotaryCallback
+from heroclock.hal.leds import LedStrip
+from heroclock.hal.light import LightSensor
+from heroclock.hal.network import Network
 
 
 class Hardware:
@@ -43,10 +43,10 @@ class Hardware:
     def createLedStrips(self) -> tuple[LedStrip, LedStrip]:
         """Return the (front, back) LED strips."""
         if "leds" in self.simulated:
-            from hal.sim.devices import SimLedStrip
+            from heroclock.hal.sim.devices import SimLedStrip
             return (SimLedStrip("front", ledstrip_config.LED_FRONT_COUNT),
                     SimLedStrip("back", ledstrip_config.LED_BACK_COUNT))
-        from hal.leds import RealLedStrip
+        from heroclock.hal.leds import RealLedStrip
         front = RealLedStrip(ledstrip_config.LED_FRONT_COUNT, ledstrip_config.LED_FRONT_PIN,
                              ledstrip_config.LED_FRONT_PWM_CHANNEL)
         back = RealLedStrip(ledstrip_config.LED_BACK_COUNT, ledstrip_config.LED_BACK_PIN,
@@ -55,21 +55,21 @@ class Hardware:
 
     def createLightSensor(self) -> LightSensor:
         if "light" in self.simulated:
-            from hal.sim.devices import SimLightSensor
+            from heroclock.hal.sim.devices import SimLightSensor
             return SimLightSensor()
-        from hal.light import RealLightSensor
+        from heroclock.hal.light import RealLightSensor
         return RealLightSensor()
 
     def createEncoder(self, rotaryCallback: RotaryCallback, buttonCallback: ButtonCallback) -> Encoder:
         if "encoder" in self.simulated:
-            from hal.sim.devices import SimEncoder
+            from heroclock.hal.sim.devices import SimEncoder
             return SimEncoder(rotaryCallback, buttonCallback)
-        from hal.encoder import RealEncoder
+        from heroclock.hal.encoder import RealEncoder
         return RealEncoder(rotaryCallback, buttonCallback)
 
     def createNetwork(self) -> Network:
         if "wifi" in self.simulated:
-            from hal.sim.devices import SimNetwork
+            from heroclock.hal.sim.devices import SimNetwork
             return SimNetwork()
-        from hal.network import RealNetwork
+        from heroclock.hal.network import RealNetwork
         return RealNetwork()

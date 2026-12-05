@@ -20,25 +20,25 @@ import colorsys
 import logging
 import math
 import os
-import screenWifi
+from heroclock import wifi_screen
 import threading
 import time
-import time2Word
+from heroclock import time_words
 import queue
 
 import numpy as np
-import config.default_user_config as default_user_config
-import config.ledstrip_config as ledstrip_config
-import config.wordclock_config as wordclock_config
+from heroclock.config import default_user_config
+from heroclock.config import ledstrip_config
+from heroclock.config import wordclock_config
 
-from alarmSleepWake import AlarmSleepWake
+from heroclock.alarm import AlarmSleepWake
 from collections import OrderedDict
 from configparser import ConfigParser
 from datetime import datetime, time as dTime
-from heroEnums import WifiMode, ColorMode
-from hal.color import Color
-from hal.leds import LedStrip
-from repeatableTimer import RepeatableTimer
+from heroclock.enums import WifiMode, ColorMode
+from heroclock.hal.color import Color
+from heroclock.hal.leds import LedStrip
+from heroclock.repeatable_timer import RepeatableTimer
 from threading import Lock
 from typing import Callable
 
@@ -94,7 +94,7 @@ class WordClock:
         self.__timerColorParty: RepeatableTimer = NotImplemented
 
         # LED matrix cache
-        self.__curPixelMatrix = time2Word.default
+        self.__curPixelMatrix = time_words.default
         # LED current auto brightness value
         self.__curAutoBrightness: int = 0
 
@@ -224,7 +224,7 @@ class WordClock:
 
     # timer callback for animated wifi screen
     def __timer_updateWifiScreen(self):
-        self.__curPixelMatrix = screenWifi.getNextScreen()
+        self.__curPixelMatrix = wifi_screen.getNextScreen()
         self.updateFront()
 
     # timer callback for animated color mode
@@ -254,28 +254,28 @@ class WordClock:
         if (myMinutes == 12): myMinutes = 0
 
         # set array for minutes
-        timeArrayMinutes: np.ndarray = time2Word.lst_timeMinutes[myMinutes]
+        timeArrayMinutes: np.ndarray = time_words.lst_timeMinutes[myMinutes]
 
         # Front customication
         # twenty past hour -> ten before half hour+
         if (myMinutes == 4 and not self.__customTwenty): 
-            timeArrayMinutes = time2Word.tenBeforeHalfHour
+            timeArrayMinutes = time_words.tenBeforeHalfHour
             myHour = (myHour + 1) % 12
         # tewnty before hour -> ten past half hour+
         if (myMinutes == 8 and not self.__customTwenty): 
-            timeArrayMinutes = time2Word.tenPastHalfHour
+            timeArrayMinutes = time_words.tenPastHalfHour
         # addons "ES IST" and "GENAU"
-        timeArrayAddon: np.ndarray = time2Word.default
-        if (minsExact == 0 and self.__customExact): timeArrayAddon = time2Word.exact
-        elif (self.__customItIs): timeArrayAddon = time2Word.itIs
+        timeArrayAddon: np.ndarray = time_words.default
+        if (minsExact == 0 and self.__customExact): timeArrayAddon = time_words.exact
+        elif (self.__customItIs): timeArrayAddon = time_words.itIs
 
         # set array for hour
-        timeArrayHour: np.ndarray = time2Word.default
+        timeArrayHour: np.ndarray = time_words.default
         # special case "EIN UHR"
-        if (myHour == 1 and myMinutes == 0): timeArrayHour = time2Word.oneOclockFull
-        else: timeArrayHour = time2Word.lst_timeHours[myHour]
+        if (myHour == 1 and myMinutes == 0): timeArrayHour = time_words.oneOclockFull
+        else: timeArrayHour = time_words.lst_timeHours[myHour]
 
-        return time2Word.m_combine(timeArrayHour, timeArrayMinutes, timeArrayAddon)
+        return time_words.m_combine(timeArrayHour, timeArrayMinutes, timeArrayAddon)
     
     def getCurrentWifiMode(self) -> WifiMode:
         return self.__curWifiMode
@@ -372,7 +372,7 @@ class WordClock:
         self.__lock_updateFront.release()
 
     def clearFront(self):
-        self.__curPixelMatrix = time2Word.default
+        self.__curPixelMatrix = time_words.default
         self.updateFront()
 
     def updateBack(self) -> None:
@@ -711,7 +711,7 @@ class WordClock:
         # stop wifi screen
         if (self.__timerWifiScreen is not NotImplemented): self.__timerWifiScreen.cancel()
         # set front to complete wifi symbol
-        self.__curPixelMatrix = screenWifi.wifi3
+        self.__curPixelMatrix = wifi_screen.wifi3
         self.updateFront()
 
     def power(self, part: str, powerOn: bool, storeState: bool = True):

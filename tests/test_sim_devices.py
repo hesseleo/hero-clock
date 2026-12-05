@@ -20,14 +20,14 @@
 
 import pytest
 
-import hal.sim.state as simState
-from hal.sim.devices import SimEncoder, SimLedStrip, SimLightSensor, SimNetwork
+import heroclock.hal.sim.state as simState
+from heroclock.hal.sim.devices import SimEncoder, SimLedStrip, SimLightSensor, SimNetwork
 
 
 @pytest.fixture(autouse=True)
 def freshState(monkeypatch):
     """Each test gets its own simulator state."""
-    import hal.sim.devices as devices
+    import heroclock.hal.sim.devices as devices
     state = simState.SimState()
     monkeypatch.setattr(simState, "state", state)
     monkeypatch.setattr(devices, "state", state)

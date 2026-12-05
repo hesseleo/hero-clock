@@ -77,7 +77,7 @@ wifi3 = np.array([
               [0, 0, 0, 1, 1, 0, 1, 1, 0, 0, 0],
               [0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0]], dtype=np.bool_)
 
-lst_screenWifi = [
+lst_wifiScreens = [
     wifi0,
     wifi1,
     wifi2,
@@ -87,7 +87,7 @@ lst_screenWifi = [
 screenCounter = 0
 def getNextScreen() -> np.ndarray:
     global screenCounter
-    nextScreen: np.ndarray = lst_screenWifi[screenCounter]
+    nextScreen: np.ndarray = lst_wifiScreens[screenCounter]
     if (screenCounter == 3): screenCounter = 0
     else: screenCounter += 1
     return nextScreen

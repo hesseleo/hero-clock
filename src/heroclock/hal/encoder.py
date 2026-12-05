@@ -20,7 +20,7 @@
 
 from typing import Callable, Protocol
 
-import config.wordclock_config as wordclock_config
+from heroclock.config import wordclock_config
 
 RotaryCallback = Callable[[bool], None]   # clockwise: bool
 ButtonCallback = Callable[[bool], None]   # pressed: bool
@@ -32,7 +32,7 @@ class Encoder(Protocol):
 
 
 class RealEncoder:
-    """KY-040 on the GPIOs from config/wordclock_config.py, via hero_ky040 (libgpiod)."""
+    """KY-040 on the GPIOs from heroclock/config/wordclock_config.py, via hero_ky040 (libgpiod)."""
 
     def __init__(self, rotaryCallback: RotaryCallback, buttonCallback: ButtonCallback) -> None:
         from hero_ky040 import Encoder as KY040

@@ -23,7 +23,7 @@ import types
 
 import pytest
 
-import discovery
+from heroclock import discovery
 
 
 class FakeZeroconf:

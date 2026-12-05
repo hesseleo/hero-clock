@@ -71,16 +71,24 @@ def loadSimulatedDevices(cliValue: Optional[str] = None) -> tuple[frozenset, str
     return frozenset(), "default"
 
 
-def stateDir(simulated: frozenset, firmwareDir: str) -> str:
+DEFAULT_STATE_DIR = "/var/lib/heroclock"
+
+
+def stateDir(simulated: frozenset) -> str:
     """Directory for runtime state (saved_user_config.ini).
 
-    HEROCLOCK_STATE_DIR if set. Otherwise config/ of the firmware, as before,
-    unless something is simulated: then ~/.local/state/heroclock, so a
-    simulation never changes the user config of the real clock or a git checkout.
+    1. HEROCLOCK_STATE_DIR if set
+    2. something simulated: ~/.local/state/heroclock, so a simulation never
+       changes the user settings of a real clock
+    3. STATE_DIRECTORY, set by systemd for StateDirectory= (first entry)
+    4. /var/lib/heroclock
     """
     env = os.environ.get("HEROCLOCK_STATE_DIR")
     if env:
         return env
     if simulated:
         return os.path.join(os.path.expanduser("~"), ".local", "state", "heroclock")
-    return os.path.join(firmwareDir, "config")
+    systemdDirs = os.environ.get("STATE_DIRECTORY")
+    if systemdDirs:
+        return systemdDirs.split(":")[0]
+    return DEFAULT_STATE_DIR

@@ -20,7 +20,7 @@
 
 from typing import Protocol
 
-import config.ledstrip_config as ledstrip_config
+from heroclock.config import ledstrip_config
 
 
 class LedStrip(Protocol):

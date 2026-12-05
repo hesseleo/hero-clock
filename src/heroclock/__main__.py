@@ -29,17 +29,17 @@ import time
 from datetime import time as dTime
 from flask import Flask, abort, jsonify, render_template, request
 from waitress import serve
-from hal.color import Color
+from heroclock.hal.color import Color
 
-import config.wordclock_config as wordclock_config
-from autoBrightness import AutoBrightness
-from discovery import Announcer
-from hal import Hardware
-from hal.config import loadSimulatedDevices, stateDir
-from heroEnums import WifiMode, ColorMode
-from hmiMenu import ClockMenu
-from repeatableTimer import RepeatableTimer
-from wordclock import WordClock
+from heroclock.config import wordclock_config
+from heroclock.auto_brightness import AutoBrightness
+from heroclock.discovery import Announcer
+from heroclock.hal import Hardware
+from heroclock.hal.config import loadSimulatedDevices, stateDir
+from heroclock.enums import WifiMode, ColorMode
+from heroclock.menu import ClockMenu
+from heroclock.repeatable_timer import RepeatableTimer
+from heroclock.wordclock import WordClock
 
 
 # LOGGING ########################################################################
@@ -97,7 +97,7 @@ hardware = Hardware(simulatedDevices)
 logging.info("HARDWARE: %s (from %s)", hardware.describe(), simulationSource)
 network = hardware.createNetwork()
 
-STATE_DIR = stateDir(simulatedDevices, os.path.dirname(os.path.abspath(__file__)))
+STATE_DIR = stateDir(simulatedDevices)
 logging.info("STATE: %s", STATE_DIR)
 wordClock = WordClock(*hardware.createLedStrips(), STATE_DIR)
 
@@ -106,7 +106,7 @@ app = Flask(__name__)
 
 # web view of the simulated devices, only when something is simulated
 if simulatedDevices:
-    import hal.sim.web as simWeb
+    import heroclock.hal.sim.web as simWeb
     simWeb.simulatedDevices = simulatedDevices
     app.register_blueprint(simWeb.simBlueprint)
 

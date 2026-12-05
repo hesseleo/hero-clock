@@ -16,14 +16,14 @@
 # You should have received a copy of the GNU General Public License
 # along with this program; if not, see <https://www.gnu.org/licenses/>.
 
-"""Sleep / wake alarm (alarmSleepWake.py) with a fake clock, no timer thread."""
+"""Sleep / wake alarm (heroclock/alarm.py) with a fake clock, no timer thread."""
 
 from datetime import datetime, time
 
 import pytest
 
-import alarmSleepWake
-from heroEnums import WifiMode
+from heroclock import alarm as alarmModule
+from heroclock.enums import WifiMode
 
 
 class FakeWordClock:
@@ -50,9 +50,9 @@ def alarm(monkeypatch):
         def now(cls, tz=None):
             return now["value"]
 
-    monkeypatch.setattr(alarmSleepWake, "datetime", FakeDatetime)
+    monkeypatch.setattr(alarmModule, "datetime", FakeDatetime)
     wordClock = FakeWordClock()
-    instance = alarmSleepWake.AlarmSleepWake(wordClock)
+    instance = alarmModule.AlarmSleepWake(wordClock)
 
     def setNow(*args):
         now["value"] = datetime(*args)

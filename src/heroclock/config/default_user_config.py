@@ -16,8 +16,8 @@
 # You should have received a copy of the GNU General Public License
 # along with this program; if not, see <https://www.gnu.org/licenses/>.
 
-from hal.color import Color
-from heroEnums import ColorMode
+from heroclock.hal.color import Color
+from heroclock.enums import ColorMode
 
 # User Settings
 CONFIG_DEFAULT_FRONT_AUTO_BRIGHTNESS = True

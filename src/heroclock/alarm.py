@@ -17,8 +17,8 @@
 # along with this program; if not, see <https://www.gnu.org/licenses/>.
 
 from datetime import datetime, time
-from heroEnums import WifiMode
-from repeatableTimer import RepeatableTimer
+from heroclock.enums import WifiMode
+from heroclock.repeatable_timer import RepeatableTimer
 
 class AlarmSleepWake():
 
