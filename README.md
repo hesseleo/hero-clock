@@ -1,149 +1,125 @@
-# WordClock_Test
+# HeRoClock
+
+Firmware of the HeRo word clock: a German word clock with 110 front LEDs behind a letter
+grid, 26 back light LEDs, an ambient light sensor and a rotary encoder, running on a
+Raspberry Pi Zero W. The clock is controlled with the encoder on the device and with the
+Android app over a REST API.
+
+The firmware runs on the clock as part of a Yocto image built with
+[meta-heroclock](https://github.com/hesseleo/meta-heroclock). Without the clock hardware it
+runs simulated, on a bare Raspberry Pi or on a development machine.
+
+## Hardware
+
+| Part | Connection |
+|---|---|
+| Front: 110 SK6812 RGBW LEDs (10 × 11 letter grid) | GPIO12, PWM channel 0 |
+| Back light: 26 SK6812 RGBW LEDs | GPIO19, PWM channel 1 |
+| Light sensor TSL2591 | I2C |
+| Rotary encoder KY-040 | CLK GPIO5, DT GPIO6, SW GPIO13 ([hero-ky040](https://github.com/hesseleo/hero-ky040)) |
+| Wi-Fi | `wlan0` client, `wlan1` (USB dongle) access point `HeRoClock` |
+
+Pins and timings: `src/heroclock/config/`.
+
+## On the clock
+
+The image installs the package, the command `/usr/bin/heroclock` and the systemd units
+`heroclock.service` (started at boot) and `herohotspot.service` (started by the firmware).
+
+```sh
+systemctl status heroclock
+journalctl -u heroclock -f           # log, live
+```
+
+- User settings: `/var/lib/heroclock/saved_user_config.ini`
+- Web page and REST API: `http://<clock>:5080/`
+- No known Wi-Fi in range: the clock opens the access point `HeRoClock` and is reachable at
+  `http://10.42.0.1:5080/`
+
+### Debug logging
+
+`HEROCLOCK_DEBUG=1` enables DEBUG logging, including every web API request (client, method,
+path, JSON body, status, duration; Wi-Fi passwords masked):
+
+```sh
+mkdir -p /etc/systemd/system/heroclock.service.d
+printf '[Service]\nEnvironment=HEROCLOCK_DEBUG=1\n' > /etc/systemd/system/heroclock.service.d/debug.conf
+systemctl daemon-reload && systemctl restart heroclock
+# off again: remove debug.conf, daemon-reload, restart
+```
+
+Or in the foreground with the console menu: `systemctl stop heroclock`, then `heroclock -d`
+(`-d` also switches to the Flask development server).
 
 ## Finding the clock
-The clock announces itself via mDNS / DNS-SD as `_heroclock._tcp` (instance `HeRoClock-<MAC suffix>`,
-port 5080), so the app finds it without the DNS of the router. Details for the app:
-[docs/discovery.md](docs/discovery.md)
 
-## Simulation mode
-The firmware can run without the clock hardware, on a bare Raspberry Pi or directly on a
-development machine. Simulated devices are shown and controlled on the web page `/sim`.
+The clock announces itself via mDNS / DNS-SD as `_heroclock._tcp` (instance
+`HeRoClock-<MAC suffix>`, port 5080), so the app finds it without the DNS of the router.
+Details for the app: [docs/discovery.md](docs/discovery.md)
 
-    python3 -m venv .venv && . .venv/bin/activate
-    pip install -r requirements-sim.txt
-    python3 main.py --sim     # open http://localhost:5080/sim
+## Development
 
-- `--sim` simulates everything, `--sim=leds,light,encoder,wifi` only the listed devices
-  (also via `HEROCLOCK_SIM` or `/etc/heroclock/hardware.ini`)
-- `HEROCLOCK_STATE_DIR`: where `saved_user_config.ini` is kept; when simulating the default
-  is `~/.local/state/heroclock`, so the repository stays unchanged
+```sh
+python3 -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+heroclock --sim                  # open http://localhost:5080/sim
+python3 -m pytest                # tests, no hardware needed
+```
 
-Tests (no hardware needed): `pip install pytest && python3 -m pytest`
+`--sim` simulates everything, `--sim=leds,light,encoder,wifi` only the listed devices. The
+page `/sim` shows the front and the back light and has controls for the encoder, the light
+sensor and the Wi-Fi. Details: [docs/simulation.md](docs/simulation.md)
 
-Details: [docs/simulation.md](docs/simulation.md)
+On a Raspberry Pi with the clock hardware, `pip install -e ".[hardware]"` adds the hardware
+libraries.
 
-## Debug logging
-`-d` enables DEBUG logging and runs the Flask development server instead of waitress.
-`HEROCLOCK_DEBUG=1` only enables DEBUG logging, so it suits the systemd service. At DEBUG level
-every web API request is logged (client, method, path, JSON body, status, duration; Wi-Fi
-passwords masked, `/sim/state` left out). On the clock:
+### Options
 
-    mkdir -p /etc/systemd/system/heroclock.service.d
-    printf '[Service]\nEnvironment=HEROCLOCK_DEBUG=1\n' > /etc/systemd/system/heroclock.service.d/debug.conf
-    systemctl daemon-reload && systemctl restart heroclock
-    journalctl -u heroclock -f
-    # off again: rm .../debug.conf, daemon-reload, restart
+| Option / variable | Meaning |
+|---|---|
+| `-d`, `--debug` | DEBUG logging, Flask development server |
+| `--sim[=DEVICES]`, `HEROCLOCK_SIM`, `/etc/heroclock/hardware.ini` | simulated devices (the first one set decides) |
+| `HEROCLOCK_DEBUG=1` | DEBUG logging, keeps waitress |
+| `HEROCLOCK_STATE_DIR` | directory for `saved_user_config.ini`. Default: `~/.local/state/heroclock` when simulating, else `$STATE_DIRECTORY` (systemd) or `/var/lib/heroclock` |
 
-## Start HeRoClock on system boot
-Service is automatically installd on first use
-## Vorbereitungen
-### Raspberry
-```
-sudo apt-get update
-sudo apt-get upgrade
-```
-### Zusammenfassung Installation aller Bibliotheken
-```
-sudo apt-get install git && sudo apt-get install build-essential python3-dev python3-pip unzip wget scons swig && wget https://github.com/jgarff/rpi_ws281x/archive/master.zip && unzip master.zip && cd rpi_ws281x-master && sudo scons && sudo pip install rpi_ws281x && sudo pip install flask && sudo apt-get install python3-numpy && sudo pip install datetime && sudo pip3 install adafruit-circuitpython-tsl2591 && sudo pip install git+https://github.com/hesseleo/hero-ky040.git && sudo apt-get install hostapd && sudo apt-get install dnsmasq && sudo systemctl unmask hostapd && sudo systemctl disable hostapd && sudo systemctl disable dnsmasq
-```
-### Installation git
-```
-sudo apt-get install git
-```
-### Bibliothek für Ansteuerung der LEDs
-#### Installation notwendiger Packages
-```
-sudo apt-get install build-essential python3-dev python3-pip unzip wget scons swig
-```
-#### Download und Erstellung der ws281 Bibliothek
-```
-wget https://github.com/jgarff/rpi_ws281x/archive/master.zip && unzip master.zip && cd rpi_ws281x-master && sudo scons && sudo pip install rpi_ws281x
-```
-### Bibliothek für Webserver
-```
-sudo pip install flask
-sudo pip install waitress
-```
-### Bibliothek für n-Dimensinale Arrays
-```
-sudo apt-get install python3-numpy
-```
-### Bibliothek für Helligkeitssensor
-```
-sudo pip3 install adafruit-circuitpython-tsl2591
-```
-Enable I2C using raspi-config
-## Programstart (WIP)
-```
-sudo python3 main.py 
-```
-## Wifi Ap <-> Wifi Client
-1. Installation hostapd
-```
-sudo apt-get install hostapd
-```
-2. Installation dnsmasq
-```
-sudo apt-get install dnsmasq
-```
-3. Unmask hotapd and disable autostart
-```
-sudo systemctl unmask hostapd
-sudo systemctl disable hostapd
-sudo systemctl disable dnsmasq
-```
-4. Hotspot Konfiguration erstellen
-```
-sudo nano /etc/hostapd/hostapd.conf
-```
-```
-#2.4GHz setup wifi 80211 b,g,n
-interface=wlan0
-driver=nl80211
-ssid=HeRoClock
-hw_mode=g
-channel=8
-wmm_enabled=0
-macaddr_acl=0
-auth_algs=1
-ignore_broadcast_ssid=0
+### Layout
 
-#80211n - WiFi country code
-country_code=DE
-ieee80211n=1
-ieee80211d=1
 ```
-5. Set hostapd default config file
+src/heroclock/
+  __main__.py       entry point (heroclock command): command line, startup, encoder, autohotspot
+  web.py            REST API and web pages (Flask)
+  wordclock.py      LEDs, brightness, colours, colour modes, power, user settings
+  time_words.py     time -> letter mask of the front
+  menu.py           menu on the clock, operated with the encoder
+  alarm.py, auto_brightness.py, discovery.py, wifi_screen.py, ...
+  config/           LED strips, pins, timings, defaults of the user settings
+  hal/              hardware access, real or simulated (hal/sim/: simulation and /sim page)
+  templates/        web pages
+systemd/            heroclock.service, herohotspot.service
+scripts/herohotspot switches between a known Wi-Fi and the access point
+tests/  tools/  docs/
 ```
-sudo nano /etc/default/hostapd
-```
-Change:
-#DAEMON_CONF=""
-to
-DAEMON_CONF="/etc/hostapd/hostapd.conf"
 
-6. DNSmasq Konfiguration
-```
-sudo nano /etc/dnsmasq.conf
-```
-Am Ende hinzufügen:
-```
-#AutoHotspot Config
-#stop DNSmasq from using resolv.conf
-no-resolv
-#Interface to use
-interface=wlan0
-bind-interfaces
-dhcp-range=10.0.0.50,10.0.0.150,12h
-```
-7. Raspberry network config prüfen.
-Datei darf nur source-directory /etc/network/interfaces.d enthalten
-```
-sudo nano /etc/network/interfaces
-```
+## REST API
+
+| Method | Path | Body / result |
+|---|---|---|
+| GET | `/` | web page (client or access point mode) |
+| GET | `/getCurConfig` | current settings (JSON) |
+| GET | `/getWifiList` | Wi-Fi networks in range |
+| POST | `/setSettings` | `setting`, `value` |
+| POST | `/setBrightness` | `part`, `value` |
+| POST | `/setColor` | `part`, `value` (hue 0–360) |
+| POST | `/setColorMode` | `part`, `colorMode` |
+| POST | `/setAlarm` | `status`, `part`, `wakeHour`, `wakeMin`, `sleepHour`, `sleepMin` |
+| POST | `/addWifi` | `ssid`, `password` |
+
+The old installation on Raspberry Pi OS (hostapd / dnsmasq) is described in the README of the
+tag `raspbian-final`.
 
 ## License
 
 Copyright (c) 2022-2026 HeRo Developers, Leonhard Hesse
 
-GPL-2.0-or-later, see [LICENSE](LICENSE). Versions up to and including `v0.1.0` were released under the MIT license.
+GPL-2.0-or-later, see [LICENSE](LICENSE). Versions up to and including `v0.1.0` were released
+under the MIT license.

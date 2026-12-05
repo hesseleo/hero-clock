@@ -1,6 +1,6 @@
 # Simulation mode
 
-Status: **implemented on branch `scarthgap`**; Yocto integration (step 7) open
+Status: **implemented** (steps 1–8). Paths below are relative to the package `src/heroclock/`.
 
 ## Goal
 
@@ -8,7 +8,7 @@ Develop and test the firmware without the clock hardware:
 
 - on a **bare Raspberry Pi Zero W** running the normal Yocto image (no LEDs, no light
   sensor, no encoder, no second Wi-Fi interface `wlan1`)
-- directly on a **development machine** (Mac/Linux): `python3 main.py --sim` and a browser,
+- directly on a **development machine** (Mac/Linux): `heroclock --sim` and a browser,
   for changes to display logic, menu and web API in seconds instead of a Yocto build + flash
 
 Each device can be simulated on its own, so real parts can be added step by step
@@ -17,7 +17,9 @@ Each device can be simulated on its own, so real parts can be added step by step
 Non-goals: emulating the Pi itself (QEMU), timing-accurate LED signals, changing the
 behaviour of the clock.
 
-## Hardware touch points today
+## Hardware touch points before the HAL
+
+File names as they were before the HAL and the package layout.
 
 | Device | Library / tool | Used in |
 |---|---|---|
@@ -104,7 +106,7 @@ The existing functions in `connectWifi.py` and `hotspotIsActive()` in `main.py` 
 |---|---|
 | LEDs | `SimLedStrip` keeps a pixel buffer and the brightness. `show()` copies a snapshot into the simulator state, which is exactly what a real strip would display. The web view maps the 110 front pixels back to the 10 × 11 letter grid **using the inverse of the serpentine wiring** from `WordClock.updateFront()` (column by column, even columns bottom-up, odd columns top-down), so wiring bugs show up in the simulation too. RGBW is rendered as RGB plus the white channel. |
 | Light sensor | `SimLightSensor.visible` returns the value set in the simulator state (slider on the web page, default: medium room light). |
-| Encoder | `SimEncoder` stores the callbacks. The web page sends *rotate left/right*, *press*, *release*; *long press* is press + release after `BUTTON_HOLD_DELAY_S`, so the hold detection in `main.py` stays in use. |
+| Encoder | `SimEncoder` stores the callbacks. The web page sends *rotate left/right*, *press*, *release*; *long press* is press + release after `BUTTON_HOLD_DELAY_S`, so the hold detection in `__main__.py` (`Firmware.onEncoderButton`) stays in use. |
 | Network | `SimNetwork` keeps the mode (client / access point), a fixed list of fake SSIDs and the "known" networks. Connect succeeds for a fake SSID and a password of at least 8 characters (error 99 otherwise, like nmcli). Without a known network in range the hotspot check switches to the access point, like `herohotspot`. The mode can be switched on the web page to test the AP and client screens. |
 
 ### Web view `/sim`
@@ -124,7 +126,7 @@ Back light layout: two strips behind the panel, one on the left and one on the r
 chained on one data line, 13 pixels each. Pixels 0–12 are the left strip from the bottom up,
 13–25 the right strip from the top down. The mapping is in `hal/sim/front.py`.
 
-Letters of the real front (V3, April 2022, matches the clock on the wall; `time2Word.py`
+Letters of the real front (V3, April 2022, matches the clock on the wall; `time_words.py`
 writes the filler letters as `.`):
 
 ```
@@ -141,7 +143,7 @@ V S E C H S F N U H R
 ```
 
 They live in one place in the code (`hal/sim/front.py`) and are checked by a test against
-the word masks in `time2Word.py` (every lit pixel of every time must be a letter of the
+the word masks in `time_words.py` (every lit pixel of every time must be a letter of the
 expected word). The page has no external dependencies (no CDN, no web fonts from the
 internet), because the clock may run as an access point without internet access.
 
@@ -152,13 +154,13 @@ a letter and equal letters have the same outlines, and writes `hal/sim/templates
 with one path per letter (`id="c<row>-<column>"`). After a change of the front in CAD:
 
 ```sh
-python3 tools/front_svg.py "WordClock - Front.svg" hal/sim/templates/front.svg
+python3 tools/front_svg.py "WordClock - Front.svg" src/heroclock/hal/sim/templates/front.svg
 ```
 
 
 A Flask blueprint registered on the existing web server (port 5080) **only in sim mode**:
 
-- `GET /sim`: page showing the front as the real letter grid (letters from `time2Word.py`),
+- `GET /sim`: page showing the front as the real letter grid (letters from `time_words.py`),
   lit letters in their colour and brightness, the back light as a strip of 26 pixels,
   plus controls: encoder buttons, light slider, Wi-Fi mode switch
 - `GET /sim/state`: JSON snapshot (pixels, brightness, lux, Wi-Fi mode), polled by the page
@@ -190,10 +192,14 @@ and which are simulated.
 
 ### Runtime state
 
-`config/saved_user_config.ini` is tracked in git and written at runtime. The directory for
-it is `HEROCLOCK_STATE_DIR` if set. Otherwise it is `config/` of the firmware as before, unless
-any device is simulated: then it is `~/.local/state/heroclock`, so a simulation run never
-modifies the repository or the user config of the real clock.
+`saved_user_config.ini` holds the user settings and is written at runtime (not in git). Its
+directory (`hal/config.py`, `stateDir()`):
+
+1. `HEROCLOCK_STATE_DIR` if set
+2. any device simulated: `~/.local/state/heroclock`, so a simulation never modifies the user
+   settings of the real clock
+3. `$STATE_DIRECTORY`, set by systemd (`StateDirectory=heroclock` in `heroclock.service`)
+4. `/var/lib/heroclock`
 
 ## Running it
 
@@ -201,8 +207,8 @@ modifies the repository or the user config of the real clock.
 
 ```sh
 python3 -m venv .venv && . .venv/bin/activate
-pip install -r requirements-sim.txt
-python3 main.py --sim     # then open http://localhost:5080/sim
+pip install -e ".[dev]"
+heroclock --sim           # then open http://localhost:5080/sim
 ```
 
 The web server listens on port 5080 (`WEBSERVER_PORT` in `config/wordclock_config.py`), not on
@@ -210,9 +216,9 @@ The web server listens on port 5080 (`WEBSERVER_PORT` in `config/wordclock_confi
 
 **Bare Pi with the Yocto image**
 
-- ad hoc: `systemctl edit heroclock` → `[Service]` / `Environment=HEROCLOCK_SIM=leds,light,wifi`
+- ad hoc: `systemctl edit heroclock` → `[Service]` / `Environment=HEROCLOCK_SIM=all`
 - built in: the recipe gets a package `heroclock-sim` that only installs the systemd drop-in
-  `/etc/systemd/system/heroclock.service.d/simulation.conf`; a kas variant
+  `/etc/systemd/system/heroclock.service.d/simulation.conf` (`HEROCLOCK_SIM=all`); a kas variant
   `kas/heroclock-sim.yml` adds it to the image. Same firmware, same image otherwise.
 
 Then open `http://heroclock:5080/sim`.
@@ -221,7 +227,7 @@ Then open `http://heroclock:5080/sim`.
 
 The HAL makes the firmware testable without hardware:
 
-- unit tests (pytest) for `time2Word` / the pixel mapping (time → expected lit letters via
+- unit tests (pytest) for `time_words` / the pixel mapping (time → expected lit letters via
   `SimLedStrip`), the encoder → menu flow (`SimEncoder`) and auto brightness (`SimLightSensor`)
 - run on the development machine (`python3 -m pytest`), later in CI
 - tests that need a `WordClock` create it without `__init__` (no timers, threads or config
@@ -236,7 +242,7 @@ Each step is one commit and keeps the real clock working:
 3. `hal/config.py`: selection via CLI / env / file, remove `-t/--Test`, startup log
 4. `SimLedStrip`, `SimLightSensor`, `SimEncoder`, `SimNetwork` + simulator state
 5. `/sim` web view
-6. `HEROCLOCK_STATE_DIR`, web server port 5080, `requirements-sim.txt`, README section
+6. `HEROCLOCK_STATE_DIR`, web server port 5080, simulation dependencies, README section
 7. layer: `heroclock-sim` package + `kas/heroclock-sim.yml`
 8. first unit tests
 

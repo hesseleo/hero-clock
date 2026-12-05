@@ -3,7 +3,7 @@
 The clock announces itself via **mDNS / DNS-SD** (Zeroconf, RFC 6762/6763). The app finds it
 without depending on the DNS of the router (`heroclock`, `heroclock.hero.home`, ...).
 
-Implemented in `discovery.py` (python-zeroconf), started together with the web server.
+Implemented in `src/heroclock/discovery.py` (python-zeroconf), started together with the web server.
 
 ## What the clock announces
 
@@ -21,7 +21,7 @@ TXT record:
 |---|---|
 | `api` | version of the REST API, currently `1`. Changes only on incompatible API changes. |
 | `id` | MAC address of `wlan0`, 12 lower case hex digits. Stable ID of the clock: use it to recognise a clock again after its IP or name changed. |
-| `sim` | `1` if the firmware runs (partly) simulated, e.g. on a development machine (`python3 main.py --sim`) or a bare Raspberry Pi; `0` on a real clock. |
+| `sim` | `1` if the firmware runs (partly) simulated, e.g. on a development machine (`heroclock --sim`) or a bare Raspberry Pi; `0` on a real clock. |
 
 If two devices claim the same instance name (two clocks with the same MAC suffix), the second
 one gets a number appended (`HeRoClock-3F2A (2)`). Identify clocks by `id`, not by name.
@@ -68,8 +68,8 @@ supports Android 10 (minSdk 29), so service discovery is the way to go.
 Run the simulation on a development machine in the same Wi-Fi as the phone:
 
 ```sh
-pip install -r requirements-sim.txt
-python3 main.py --sim
+pip install -e .
+heroclock --sim
 ```
 
 It announces itself like a real clock (with `sim=1`). On macOS check the announcement with:
