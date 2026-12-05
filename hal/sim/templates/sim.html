@@ -6,7 +6,7 @@
 <title>HeRoClock simulation</title>
 <style>
   :root {
-    --panel: min(74vh, 56vw);
+    --panel: min(74vh, 48vw);
     --wall: #cfcac3;
     --ink: #2b2a28;
     --card: #f4f2ee;
@@ -22,7 +22,8 @@
   }
 
   /* clock ------------------------------------------------------------------- */
-  .clock { position: relative; width: var(--panel); height: var(--panel); flex: none; }
+  /* side margins keep room for the back light glow, which reaches .16 panel beyond the edge */
+  .clock { position: relative; width: var(--panel); height: var(--panel); flex: none; margin: 0 calc(var(--panel) * .18); }
   /* front.svg: the real front from CAD (700 x 700 mm), one path per letter */
   .front {
     position: absolute; inset: 0; width: 100%; height: 100%;
@@ -32,15 +33,21 @@
   .front .letter { fill: #1b1b1e; transition: fill .15s; }
   .front .letter.on { fill: var(--c); filter: url(#glow); }
   .front .logo { fill: #26262a; }
-  .glow {
-    position: absolute; top: 2%; bottom: 2%; width: 14%;
-    filter: blur(calc(var(--panel) * .05)); opacity: .95; transition: background .25s;
+  /* back light: one soft light spot per back pixel on the wall behind the panel edge.
+     No blur filter (stale repaints); the colour is a registered property, so it fades. */
+  @property --c { syntax: "<color>"; inherits: false; initial-value: transparent; }
+  .glow { position: absolute; top: 0; bottom: 0; width: 0; }
+  .glow.left { left: 0; }
+  .glow.right { right: 0; }
+  .glow i {
+    position: absolute; left: calc(var(--panel) * -.16); width: calc(var(--panel) * .32);
+    height: calc(var(--panel) * .42); transform: translateY(-50%); opacity: .8;
+    background: radial-gradient(closest-side, var(--c), transparent);
+    transition: --c .4s;
   }
-  .glow.left { left: -7%; }
-  .glow.right { right: -7%; }
 
   /* controls ---------------------------------------------------------------- */
-  .controls { width: 340px; display: flex; flex-direction: column; gap: 14px; }
+  .controls { width: 340px; display: flex; flex-direction: column; gap: 14px; position: relative; z-index: 1; }
   h1 { font-size: 18px; margin: 0 0 4px; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
   .card h2 { font-size: 13px; margin: 0 0 8px; text-transform: uppercase; letter-spacing: .06em; opacity: .7; }
@@ -138,6 +145,19 @@ document.querySelectorAll(".card[data-device]").forEach(card => {
   }
 });
 
+// light spots of the back pixels, position 0 = bottom of the panel
+const glows = {};
+for (const side of ["left", "right"]) {
+  const container = document.getElementById("glow-" + side);
+  glows[side] = [];
+  for (let p = 0; p < {{ backSideLength }}; p++) {
+    const spot = document.createElement("i");
+    spot.style.top = (95 - p * 90 / ({{ backSideLength }} - 1)) + "%";
+    container.appendChild(spot);
+    glows[side].push(spot);
+  }
+}
+
 const strip = document.getElementById("back-strip");
 for (let i = 0; i < {{ backSideLength * 2 }}; i++) strip.appendChild(document.createElement("i"));
 
@@ -178,21 +198,15 @@ document.querySelectorAll("[data-wifi]").forEach(b => b.onclick = () => post("/s
 
 document.getElementById("night").onclick = () => document.body.classList.toggle("night");
 
-function gradient(colors) {
-  // colors[0] is the bottom pixel
-  if (colors.every(c => !c)) return "transparent";
-  const stops = colors.map(c => c || "rgba(0,0,0,0)");
-  return "linear-gradient(to top, " + stops.join(", ") + ")";
-}
-
 function render(s) {
   s.front.forEach((row, r) => row.forEach((color, c) => {
     const el = document.getElementById("c" + r + "-" + c);
     if (color) { el.classList.add("on"); el.style.setProperty("--c", color); }
     else { el.classList.remove("on"); }
   }));
-  document.getElementById("glow-left").style.background = gradient(s.back.left);
-  document.getElementById("glow-right").style.background = gradient(s.back.right);
+  for (const side of ["left", "right"]) {
+    s.back[side].forEach((color, p) => glows[side][p].style.setProperty("--c", color || "transparent"));
+  }
   strip.querySelectorAll("i").forEach((el, i) => el.style.background = s.backPixels[i] || "#111");
 
   document.getElementById("front-brightness").textContent = s.frontBrightness;
