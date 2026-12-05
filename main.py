@@ -17,7 +17,7 @@ from datetime import time as dTime
 from flask import Flask, abort, jsonify, render_template, request
 from waitress import serve
 from HeRo.KY040 import Encoder
-from rpi_ws281x import Color
+from hal.color import Color
 
 from connectWifi import connectNewWifi, getAvailableWifiNetworks
 import config.wordclock_config as wordclock_config

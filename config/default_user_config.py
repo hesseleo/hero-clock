@@ -2,7 +2,7 @@
 # Author: Leonhard Hesse
 # Created: September 2022
 
-from rpi_ws281x import Color
+from hal.color import Color
 from heroEnums import ColorMode
 
 # User Settings

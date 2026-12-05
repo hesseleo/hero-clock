@@ -22,7 +22,8 @@ from collections import OrderedDict
 from configparser import ConfigParser
 from datetime import datetime, time as dTime
 from heroEnums import WifiMode, ColorMode
-from rpi_ws281x import Color, PixelStrip
+from hal.color import Color
+from rpi_ws281x import PixelStrip
 from repeatableTimer import RepeatableTimer
 from threading import Lock
 from typing import Callable
