@@ -18,10 +18,10 @@ class Encoder(Protocol):
 
 
 class RealEncoder:
-    """KY-040 on the GPIOs from config/wordclock_config.py, via HeRo.KY040 (libgpiod)."""
+    """KY-040 on the GPIOs from config/wordclock_config.py, via hero_ky040 (libgpiod)."""
 
     def __init__(self, rotaryCallback: RotaryCallback, buttonCallback: ButtonCallback) -> None:
-        from HeRo.KY040 import Encoder as KY040
+        from hero_ky040 import Encoder as KY040
 
         self._encoder = KY040(wordclock_config.PIN_CLK, wordclock_config.PIN_DT,
                               wordclock_config.PIN_BUTTON, rotaryCallback, buttonCallback, "BCM")

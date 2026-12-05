@@ -23,7 +23,7 @@ behaviour of the clock.
 |---|---|---|
 | LED strips (front 110, back 26, SK6812 RGBW) | `rpi_ws281x` (`PixelStrip`, `Color`, `ws`) | `wordclock.py`, `hmiMenu.py`, `main.py`, `config/ledstrip_config.py`, `config/default_user_config.py` |
 | Light sensor TSL2591 (I2C) | `board`, `adafruit_tsl2591` | `autoBrightness.py` |
-| Rotary encoder KY-040 | `HeRo.KY040` (libgpiod) | `main.py` |
+| Rotary encoder KY-040 | `hero_ky040` (libgpiod) | `main.py` |
 | Wi-Fi client `wlan0` / hotspot `wlan1` | `nmcli`, `systemctl` via `subprocess` | `connectWifi.py`, `main.py` (`hotspotIsActive`, `runAutohotspotService`) |
 
 The firmware only uses a small part of each API:
@@ -46,7 +46,7 @@ hal/
   color.py         Color(), color helpers; replaces the rpi_ws281x import of Color
   leds.py          LedStrip interface, RealLedStrip (rpi_ws281x)
   light.py         LightSensor interface, RealLightSensor (TSL2591)
-  encoder.py       Encoder interface, RealEncoder (HeRo.KY040)
+  encoder.py       Encoder interface, RealEncoder (hero_ky040)
   network.py       Network interface, RealNetwork (nmcli)
   sim/
     state.py       shared simulator state (pixels, lux, Wi-Fi mode), thread safe
