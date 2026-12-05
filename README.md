@@ -1,5 +1,10 @@
 # WordClock_Test
 
+## Finding the clock
+The clock announces itself via mDNS / DNS-SD as `_heroclock._tcp` (instance `HeRoClock-<MAC suffix>`,
+port 5080), so the app finds it without the DNS of the router. Details for the app:
+[docs/discovery.md](docs/discovery.md)
+
 ## Simulation mode
 The firmware can run without the clock hardware, on a bare Raspberry Pi or directly on a
 development machine. Simulated devices are shown and controlled on the web page `/sim`.

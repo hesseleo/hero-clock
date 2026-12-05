@@ -19,6 +19,7 @@ from hal.color import Color
 
 import config.wordclock_config as wordclock_config
 from autoBrightness import AutoBrightness
+from discovery import Announcer
 from hal import Hardware
 from hal.config import loadSimulatedDevices, stateDir
 from heroEnums import WifiMode, ColorMode
@@ -314,6 +315,8 @@ def startup():
         threading.Thread(target=lambda: serve(app, host="0.0.0.0", port=wordclock_config.WEBSERVER_PORT)).start()
     else:
         threading.Thread(target=lambda: app.run(host="0.0.0.0", port=wordclock_config.WEBSERVER_PORT, debug=True, use_reloader=False)).start()
+    # announce the clock in the local network (mDNS / DNS-SD), see docs/discovery.md
+    Announcer(wordclock_config.WEBSERVER_PORT, simulated=bool(simulatedDevices)).start()
 
 # CONSOLE MENU ###################################################################
 def consoleMenu() -> None:
