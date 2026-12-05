@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HeRoClock simulation</title>
+<style>
+  :root {
+    --panel: min(74vh, 56vw);
+    --wall: #cfcac3;
+    --ink: #2b2a28;
+    --card: #f4f2ee;
+    --line: #d9d5ce;
+  }
+  body.night { --wall: #24221f; --ink: #e9e6e1; --card: #2f2d2a; --line: #44413c; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; background: var(--wall); color: var(--ink);
+    font: 14px/1.4 -apple-system, "Segoe UI", Roboto, sans-serif;
+    display: flex; flex-wrap: wrap; gap: 48px; align-items: center; justify-content: center;
+    padding: 32px; transition: background .4s;
+  }
+
+  /* clock ------------------------------------------------------------------- */
+  .clock { position: relative; width: var(--panel); height: var(--panel); flex: none; }
+  .panel {
+    position: absolute; inset: 0; background: #0c0c0e; border-radius: calc(var(--panel) * .008);
+    box-shadow: 0 calc(var(--panel) * .01) calc(var(--panel) * .03) rgba(0,0,0,.35);
+  }
+  .glow {
+    position: absolute; top: 2%; bottom: 2%; width: 14%;
+    filter: blur(calc(var(--panel) * .05)); opacity: .95; transition: background .25s;
+  }
+  .glow.left { left: -7%; }
+  .glow.right { right: -7%; }
+  .grid {
+    /* letter field 484 x 479 mm on a 700 x 700 mm front, centred */
+    position: absolute; left: 15.4%; right: 15.4%; top: 15.8%; bottom: 15.8%;
+    display: grid; grid-template-columns: repeat({{ columns }}, 1fr); grid-template-rows: repeat({{ rows }}, 1fr);
+    align-items: center; justify-items: center;
+    font-family: "Stencil", "Stencil Std", "Allerta Stencil", Impact, "Arial Black", sans-serif;
+    font-size: calc(var(--panel) * .042); font-weight: 700;
+  }
+  .grid span { color: #1b1b1e; transition: color .15s, text-shadow .15s; user-select: none; }
+  .grid span.on { text-shadow: 0 0 .25em var(--c), 0 0 .7em var(--c); color: var(--c); }
+
+  /* controls ---------------------------------------------------------------- */
+  .controls { width: 340px; display: flex; flex-direction: column; gap: 14px; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .card h2 { font-size: 13px; margin: 0 0 8px; text-transform: uppercase; letter-spacing: .06em; opacity: .7; }
+  .card.real { opacity: .45; }
+  .card.real .hint { display: block; }
+  .hint { display: none; font-size: 12px; margin-top: 6px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  button {
+    font: inherit; padding: 6px 12px; border-radius: 7px; border: 1px solid var(--line);
+    background: var(--wall); color: var(--ink); cursor: pointer;
+  }
+  button:hover { filter: brightness(1.05); }
+  button.active { outline: 2px solid #4b7bd8; }
+  button:disabled { cursor: default; }
+  input[type=range] { width: 100%; }
+  .small { font-size: 12px; opacity: .75; }
+  .strip { display: grid; grid-template-columns: repeat({{ backSideLength }}, 1fr); gap: 3px; margin-top: 4px; }
+  .strip i { height: 12px; border-radius: 2px; background: #111; border: 1px solid var(--line); }
+  table { border-collapse: collapse; width: 100%; }
+  td { padding: 2px 0; }
+  td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  kbd { font-size: 11px; border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
+</style>
+</head>
+<body>
+
+<div class="clock" aria-label="Simulated front of the clock">
+  <div class="glow left" id="glow-left"></div>
+  <div class="glow right" id="glow-right"></div>
+  <div class="panel"></div>
+  <div class="grid">
+    {% for row in letters %}{% set r = loop.index0 %}{% for letter in row %}<span id="c{{ r }}-{{ loop.index0 }}">{{ letter }}</span>{% endfor %}{% endfor %}
+  </div>
+</div>
+
+<div class="controls">
+  <div>
+    <h1>HeRoClock simulation</h1>
+    <div class="small">Simulated: <span id="simulated">{{ simulated|join(", ") or "nothing" }}</span></div>
+  </div>
+
+  <div class="card" data-device="encoder">
+    <h2>Encoder</h2>
+    <div class="row">
+      <button data-encoder="ccw" title="Arrow left">⟲ left</button>
+      <button data-encoder="cw" title="Arrow right">right ⟳</button>
+      <button data-encoder="click" title="Enter">press</button>
+      <button data-encoder="hold" title="H">hold</button>
+    </div>
+    <div class="small" style="margin-top:6px"><kbd>←</kbd> <kbd>→</kbd> rotate, <kbd>Enter</kbd> press, <kbd>H</kbd> hold</div>
+    <div class="hint">Real encoder in use.</div>
+  </div>
+
+  <div class="card" data-device="light">
+    <h2>Light sensor</h2>
+    <input type="range" id="light" min="0" max="1000" step="1">
+    <div class="row small"><span>dark</span><span style="flex:1"></span><span id="light-value"></span><span style="flex:1"></span><span>bright</span></div>
+    <div class="hint">Real TSL2591 in use.</div>
+  </div>
+
+  <div class="card" data-device="wifi">
+    <h2>Wi-Fi</h2>
+    <div class="row">
+      <button data-wifi="client">client</button>
+      <button data-wifi="ap">access point</button>
+    </div>
+    <div class="small" style="margin-top:6px">Known networks: <span id="known"></span></div>
+    <div class="hint">Real NetworkManager in use.</div>
+  </div>
+
+  <div class="card" data-device="leds">
+    <h2>LEDs</h2>
+    <table>
+      <tr><td>Front brightness</td><td id="front-brightness"></td></tr>
+      <tr><td>Back brightness</td><td id="back-brightness"></td></tr>
+    </table>
+    <div class="small" style="margin-top:8px">Back pixels 0–{{ backSideLength * 2 - 1 }} (left strip, then right strip)</div>
+    <div class="strip" id="back-strip"></div>
+    <div class="hint">Real LED strips in use, nothing to show here.</div>
+  </div>
+
+  <div class="row small">
+    <button id="night">night / day</button>
+    <span id="status"></span>
+  </div>
+</div>
+
+<script>
+"use strict";
+const simulated = new Set({{ simulated|tojson }});
+const LIGHT_MIN_EXP = 3, LIGHT_MAX_EXP = 8, LIGHT_DIV = {{ lightDiv }};
+let lastVersion = -1, lightDragging = false, failures = 0;
+
+document.querySelectorAll(".card[data-device]").forEach(card => {
+  if (!simulated.has(card.dataset.device)) {
+    card.classList.add("real");
+    card.querySelectorAll("button, input").forEach(el => el.disabled = true);
+  }
+});
+
+const strip = document.getElementById("back-strip");
+for (let i = 0; i < {{ backSideLength * 2 }}; i++) strip.appendChild(document.createElement("i"));
+
+function post(path, body) {
+  return fetch(path, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+}
+
+// encoder
+function encoder(action) {
+  if (!simulated.has("encoder")) return;
+  if (action === "click") {
+    post("/sim/encoder", {action: "press"}).then(() => setTimeout(() => post("/sim/encoder", {action: "release"}), 120));
+  } else {
+    post("/sim/encoder", {action});
+  }
+}
+document.querySelectorAll("[data-encoder]").forEach(b => b.onclick = () => encoder(b.dataset.encoder));
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT") return;
+  const map = {ArrowLeft: "ccw", ArrowRight: "cw", Enter: "click", h: "hold", H: "hold"};
+  if (map[e.key]) { e.preventDefault(); encoder(map[e.key]); }
+});
+
+// light sensor, logarithmic slider
+const light = document.getElementById("light");
+const sliderToVisible = v => Math.round(10 ** (LIGHT_MIN_EXP + v / 1000 * (LIGHT_MAX_EXP - LIGHT_MIN_EXP)));
+const visibleToSlider = v => Math.round((Math.log10(Math.max(v, 10 ** LIGHT_MIN_EXP)) - LIGHT_MIN_EXP) / (LIGHT_MAX_EXP - LIGHT_MIN_EXP) * 1000);
+light.oninput = () => {
+  lightDragging = true;
+  const v = sliderToVisible(light.value);
+  document.getElementById("light-value").textContent = Math.round(v / LIGHT_DIV);
+  post("/sim/light", {visible: v});
+};
+light.onchange = () => lightDragging = false;
+
+// wi-fi
+document.querySelectorAll("[data-wifi]").forEach(b => b.onclick = () => post("/sim/wifi", {mode: b.dataset.wifi}));
+
+document.getElementById("night").onclick = () => document.body.classList.toggle("night");
+
+function gradient(colors) {
+  // colors[0] is the bottom pixel
+  if (colors.every(c => !c)) return "transparent";
+  const stops = colors.map(c => c || "rgba(0,0,0,0)");
+  return "linear-gradient(to top, " + stops.join(", ") + ")";
+}
+
+function render(s) {
+  s.front.forEach((row, r) => row.forEach((color, c) => {
+    const el = document.getElementById("c" + r + "-" + c);
+    if (color) { el.classList.add("on"); el.style.setProperty("--c", color); }
+    else { el.classList.remove("on"); }
+  }));
+  document.getElementById("glow-left").style.background = gradient(s.back.left);
+  document.getElementById("glow-right").style.background = gradient(s.back.right);
+  strip.querySelectorAll("i").forEach((el, i) => el.style.background = s.backPixels[i] || "#111");
+
+  document.getElementById("front-brightness").textContent = s.frontBrightness;
+  document.getElementById("back-brightness").textContent = s.backBrightness;
+  document.getElementById("known").textContent = s.knownNetworks.join(", ") || "none";
+  document.querySelectorAll("[data-wifi]").forEach(b => b.classList.toggle("active", b.dataset.wifi === s.wifiMode));
+  if (!lightDragging) {
+    light.value = visibleToSlider(s.visible);
+    document.getElementById("light-value").textContent = Math.round(s.visible / LIGHT_DIV);
+  }
+}
+
+async function poll() {
+  try {
+    const response = await fetch("/sim/state", {cache: "no-store"});
+    const s = await response.json();
+    if (s.version !== lastVersion) { lastVersion = s.version; render(s); }
+    failures = 0;
+    document.getElementById("status").textContent = "connected";
+  } catch (e) {
+    failures++;
+    document.getElementById("status").textContent = "firmware not reachable";
+  }
+  setTimeout(poll, failures ? 1000 : 200);
+}
+poll();
+</script>
+</body>
+</html>

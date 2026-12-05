@@ -84,6 +84,12 @@ wordClock = WordClock(*hardware.createLedStrips())
 # WEBSERVER ######################################################################
 app = Flask(__name__)
 
+# web view of the simulated devices, only when something is simulated
+if simulatedDevices:
+    import hal.sim.web as simWeb
+    simWeb.simulatedDevices = simulatedDevices
+    app.register_blueprint(simWeb.simBlueprint)
+
 @app.route('/')
 def render_mainPage():
     curWifiMode = wordClock.getWifiMode()
