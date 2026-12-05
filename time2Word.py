@@ -26,7 +26,7 @@ default = np.array([
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-              [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dtype=np.bool8)
+              [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dtype=np.bool_)
 
 ## MINUTEN 
 # genau STUNDE uhr [0]
@@ -40,7 +40,7 @@ fullHour = np.array([
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-              [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1]], dtype=np.bool8)
+              [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1]], dtype=np.bool_)
 
 # fünf nach STUNDE [1]
 fivePastHour = np.array([
@@ -53,7 +53,7 @@ fivePastHour = np.array([
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-              [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dtype=np.bool8)
+              [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dtype=np.bool_)
 
 # zehn nach STUNDE [2]
 tenPastHour = np.array([
@@ -66,7 +66,7 @@ tenPastHour = np.array([
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-              [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dtype=np.bool8)
+              [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dtype=np.bool_)
 
 # viertel nach STUNDE [3]
 quaterPastHour = np.array([
@@ -79,7 +79,7 @@ quaterPastHour = np.array([
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-              [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dtype=np.bool8)
+              [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dtype=np.bool_)
 
 # zwanzig nach STUNDE [4]
 twentyPastHour = np.array([
@@ -92,7 +92,7 @@ twentyPastHour = np.array([
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-              [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dtype=np.bool8)
+              [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dtype=np.bool_)
 
 # fünf vor halb STUNDE+ [5]
 fiveBeforeHalfHour = np.array([
@@ -105,7 +105,7 @@ fiveBeforeHalfHour = np.array([
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-              [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dtype=np.bool8)
+              [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dtype=np.bool_)
 
 # halb STUNDE+ [6]
 halfHour = np.array([
@@ -118,7 +118,7 @@ halfHour = np.array([
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-              [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dtype=np.bool8)
+              [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dtype=np.bool_)
 
 # fünf nach halb STUNDE+ [7]
 fivePastHalfHour = np.array([
@@ -131,7 +131,7 @@ fivePastHalfHour = np.array([
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-              [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dtype=np.bool8)
+              [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dtype=np.bool_)
 
 # zwanzig vor STUNDE+ [8]
 twentyBeforeHour = np.array([
@@ -144,7 +144,7 @@ twentyBeforeHour = np.array([
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-              [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dtype=np.bool8)
+              [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dtype=np.bool_)
 
 # dreiviertel STUNDE+ [9]
 quaterBeforeHour = np.array([
@@ -157,7 +157,7 @@ quaterBeforeHour = np.array([
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-              [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dtype=np.bool8)
+              [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dtype=np.bool_)
 
 # zehn vor STUNDE+ [10]
 tenBeforeHour = np.array([
@@ -170,7 +170,7 @@ tenBeforeHour = np.array([
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-              [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dtype=np.bool8)
+              [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dtype=np.bool_)
 
 # fünf vor STUNDE+ [11]
 fiveBeforeHour = np.array([
@@ -183,7 +183,7 @@ fiveBeforeHour = np.array([
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-              [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dtype=np.bool8)
+              [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dtype=np.bool_)
 
 # itarable list of minutes [0 - 11]
 lst_timeMinutes = [
@@ -213,7 +213,7 @@ twelveOclock = np.array([
               [0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0],
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-              [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dtype=np.bool8)
+              [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dtype=np.bool_)
 
 # eins [1]
 oneOclock = np.array([
@@ -226,7 +226,7 @@ oneOclock = np.array([
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-              [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dtype=np.bool8)
+              [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dtype=np.bool_)
 
 # zwei [2]
 twoOclock = np.array([
@@ -239,7 +239,7 @@ twoOclock = np.array([
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-              [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dtype=np.bool8)
+              [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dtype=np.bool_)
 
 # drei [3]
 threeOclock = np.array([
@@ -252,7 +252,7 @@ threeOclock = np.array([
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
               [0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0],
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-              [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dtype=np.bool8)
+              [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dtype=np.bool_)
 
 # vier [4]
 fourOclock = np.array([
@@ -265,7 +265,7 @@ fourOclock = np.array([
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
               [1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0],
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-              [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dtype=np.bool8)
+              [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dtype=np.bool_)
 
 # fünf [5]
 fiveOclock = np.array([
@@ -278,7 +278,7 @@ fiveOclock = np.array([
               [0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1],
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-              [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dtype=np.bool8)
+              [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dtype=np.bool_)
 
 # sechs [6]
 sixOclock = np.array([
@@ -291,7 +291,7 @@ sixOclock = np.array([
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-              [0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0]], dtype=np.bool8)
+              [0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0]], dtype=np.bool_)
 
 # sieben [7]
 sevenOclock = np.array([
@@ -304,7 +304,7 @@ sevenOclock = np.array([
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-              [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dtype=np.bool8)
+              [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dtype=np.bool_)
 
 # acht [8]
 eightOclock = np.array([
@@ -317,7 +317,7 @@ eightOclock = np.array([
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
               [0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1],
-              [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dtype=np.bool8)
+              [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dtype=np.bool_)
 
 # neun [9]
 nineOclock = np.array([
@@ -330,7 +330,7 @@ nineOclock = np.array([
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
               [0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0],
-              [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dtype=np.bool8)
+              [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dtype=np.bool_)
 
 # zehn [10]
 tenOclock = np.array([
@@ -343,7 +343,7 @@ tenOclock = np.array([
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
               [1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0],
-              [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dtype=np.bool8)
+              [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dtype=np.bool_)
 
 # elf [11]
 elevenOclock = np.array([
@@ -356,7 +356,7 @@ elevenOclock = np.array([
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
               [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1],
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-              [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dtype=np.bool8)
+              [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dtype=np.bool_)
 
 # itarable list of hours [0 - 11]
 lst_timeHours = [
@@ -386,7 +386,7 @@ itIs = np.array([
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-              [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dtype=np.bool8)
+              [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dtype=np.bool_)
 
 # genau
 exact = np.array([
@@ -399,7 +399,7 @@ exact = np.array([
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-              [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dtype=np.bool8)
+              [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dtype=np.bool_)
 
 # ein
 oneOclockFull = np.array([
@@ -412,7 +412,7 @@ oneOclockFull = np.array([
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-              [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dtype=np.bool8)
+              [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dtype=np.bool_)
 
 # zehn vor halb STUNDE+
 tenBeforeHalfHour = np.array([
@@ -425,7 +425,7 @@ tenBeforeHalfHour = np.array([
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-              [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dtype=np.bool8)
+              [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dtype=np.bool_)
 
 # zehn nach halb STUNDE+
 tenPastHalfHour = np.array([
@@ -438,7 +438,7 @@ tenPastHalfHour = np.array([
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
               [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-              [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dtype=np.bool8)
+              [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], dtype=np.bool_)
 
 def m_combine(m_minutes, m_hour, m_other=default) -> np.ndarray: 
        temp = np.logical_or(m_minutes, m_hour)
