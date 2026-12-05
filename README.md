@@ -141,3 +141,9 @@ Datei darf nur source-directory /etc/network/interfaces.d enthalten
 ```
 sudo nano /etc/network/interfaces
 ```
+
+## License
+
+Copyright (c) 2022-2026 HeRo Developers, Leonhard Hesse
+
+GPL-2.0-or-later, see [LICENSE](LICENSE). Versions up to and including `v0.1.0` were released under the MIT license.
