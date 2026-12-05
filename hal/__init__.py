@@ -8,3 +8,34 @@ The rest of the firmware talks to the hardware only through this package.
 Hardware libraries are imported lazily by the real implementations, so the
 firmware can run fully simulated without them (see docs/simulation.md).
 """
+
+import config.ledstrip_config as ledstrip_config
+from hal.encoder import ButtonCallback, Encoder, RotaryCallback
+from hal.leds import LedStrip
+from hal.light import LightSensor
+from hal.network import Network
+
+
+class Hardware:
+    """Creates the devices of the clock."""
+
+    def createLedStrips(self) -> tuple[LedStrip, LedStrip]:
+        """Return the (front, back) LED strips."""
+        from hal.leds import RealLedStrip
+        front = RealLedStrip(ledstrip_config.LED_FRONT_COUNT, ledstrip_config.LED_FRONT_PIN,
+                             ledstrip_config.LED_FRONT_PWM_CHANNEL)
+        back = RealLedStrip(ledstrip_config.LED_BACK_COUNT, ledstrip_config.LED_BACK_PIN,
+                            ledstrip_config.LED_BACK_PWM_CHANNEL)
+        return front, back
+
+    def createLightSensor(self) -> LightSensor:
+        from hal.light import RealLightSensor
+        return RealLightSensor()
+
+    def createEncoder(self, rotaryCallback: RotaryCallback, buttonCallback: ButtonCallback) -> Encoder:
+        from hal.encoder import RealEncoder
+        return RealEncoder(rotaryCallback, buttonCallback)
+
+    def createNetwork(self) -> Network:
+        from hal.network import RealNetwork
+        return RealNetwork()

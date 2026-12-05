@@ -8,7 +8,6 @@ import json
 import logging
 import os
 import signal
-import subprocess
 import sys
 import threading
 import time
@@ -16,12 +15,11 @@ import time
 from datetime import time as dTime
 from flask import Flask, abort, jsonify, render_template, request
 from waitress import serve
-from HeRo.KY040 import Encoder
 from hal.color import Color
 
-from connectWifi import connectNewWifi, getAvailableWifiNetworks
 import config.wordclock_config as wordclock_config
 from autoBrightness import AutoBrightness
+from hal import Hardware
 from heroEnums import WifiMode, ColorMode
 from hmiMenu import ClockMenu
 from repeatableTimer import RepeatableTimer
@@ -64,7 +62,11 @@ def handler(signum, frame):
  
 signal.signal(signal.SIGINT, handler)
 
-wordClock = WordClock()
+# HARDWARE #######################################################################
+hardware = Hardware()
+network = hardware.createNetwork()
+
+wordClock = WordClock(*hardware.createLedStrips())
 
 # WEBSERVER ######################################################################
 app = Flask(__name__)
@@ -179,7 +181,7 @@ def getData():
 def getWifiList():
     # get available networks
     availableWifiNetwork_list: list = list()
-    error: bool = getAvailableWifiNetworks(availableWifiNetwork_list)
+    error: bool = network.getAvailableWifiNetworks(availableWifiNetwork_list)
 
     if (error): abort(400)
     else: return jsonify(json.dumps(availableWifiNetwork_list)), 200
@@ -199,7 +201,7 @@ def addWifi():
 
     # add the new wifi ond reboot the system delayd 
     # to give time for api response and setting the front led
-    errCode = connectNewWifi(ssid, password)
+    errCode = network.connectNewWifi(ssid, password)
 
     print("send response")
 
@@ -240,32 +242,18 @@ def encoderButtonPressedCallback(pressed: bool):
 def encoderButtonOnHold():
     userMenu.handleButtonOnHold()
         
-encoder = Encoder(  wordclock_config.PIN_CLK, wordclock_config.PIN_DT, wordclock_config.PIN_BUTTON, 
-                    encoderRotationCallback, encoderButtonPressedCallback, "BCM" )
+encoder = hardware.createEncoder(encoderRotationCallback, encoderButtonPressedCallback)
 
 # HEROHOTSPOT ########################################################################
-NAME_HOTSPOT = "herohotspot"
-NAME_HOTSPOT_SERVICE = NAME_HOTSPOT + ".service"
-
-# check if hotspot is active
-def hotspotIsActive() -> bool:
-    nmcli = subprocess.run(["nmcli", "-g", "general.state", "device", "show", "wlan1"], capture_output=True, text=True)
-    output: str = nmcli.stdout
-    curConState = (int(output.split(" ", 2)[0]) == 100)
-    # DEBUG
-    logging.debug("AUTOHOTSPOT: curConState=" + str(curConState))
-
-    return curConState
-
 def runAutohotspotService():
     # start autohotspot service
-    subprocess.run(["systemctl", "restart", NAME_HOTSPOT_SERVICE])
+    network.restartHotspotService()
 
     # wait for autohotspot to finish
     time.sleep(wordclock_config.AUTOHOTSPOT_STARTUP_DELAY_S)
 
     # switch either we have a hotspot or wifi connection
-    hotspotState = hotspotIsActive()
+    hotspotState = network.hotspotIsActive()
     # DEBUG
     logging.debug("AUTOHOTSPOT: active=" + str(hotspotState))
 
@@ -297,7 +285,7 @@ def startup():
     timer_autohotspot.start()
     
     # LIGHTSENSOR ################################################################
-    if (not TEST): lightSensor = AutoBrightness(wordClock)
+    if (not TEST): lightSensor = AutoBrightness(wordClock, hardware.createLightSensor())
     # start auto brightness
     if (not TEST): threading.Thread(target=lambda: lightSensor.run()).start()
     # start webserver
@@ -338,7 +326,7 @@ def consoleMenu() -> None:
                 w = int(rgbw.split('-')[3])
                 wordClock.setColor("BACK", Color(r,g,b,w), False)
             elif (inputStr.split(' ')[0]== 'cw'):
-                connectNewWifi(inputStr.split(' ')[1], inputStr.split(' ')[2])
+                network.connectNewWifi(inputStr.split(' ')[1], inputStr.split(' ')[2])
             elif (inputStr.split(' ')[0]== 'exit'):
                 os.system('kill %d' % os.getpid())
             else:

@@ -5,11 +5,10 @@
 import logging
 import time
 
-import adafruit_tsl2591
-import board
 import numpy as np
 
 import config.ledstrip_config as ledstrip_config
+from hal.light import LightSensor
 from wordclock import WordClock
 
 
@@ -25,9 +24,8 @@ class AutoBrightness():
 
     FILTER_SIZE = 15
 
-    def __init__(self, wordClock: WordClock) -> None:
-        self._i2c = board.I2C()
-        self._sensor = adafruit_tsl2591.TSL2591(self._i2c)
+    def __init__(self, wordClock: WordClock, sensor: LightSensor) -> None:
+        self._sensor = sensor
         self._curLux = 0
         self._curVisibleLightFilter = np.array([0]*self.FILTER_SIZE)
         self._curFilterIndex = 0

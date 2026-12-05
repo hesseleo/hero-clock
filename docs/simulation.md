@@ -82,15 +82,18 @@ class Encoder(Protocol):                    # constructed with (rotaryCallback, 
 
 class Network(Protocol):
     def hotspotIsActive(self) -> bool: ...
-    def runHotspotService(self) -> None: ...                     # systemctl restart herohotspot
-    def getAvailableWifiNetworks(self) -> list[tuple[str, int]]: ...   # (ssid, signal bars)
-    def connectNewWifi(self, ssid: str, password: str) -> int: ...     # error code as today
+    def restartHotspotService(self) -> None: ...                 # systemctl restart herohotspot
+    def getAvailableWifiNetworks(self, wifiList: list) -> bool: ...    # appends ssid, bars, ...; True = error
+    def connectNewWifi(self, ssid: str, password: str) -> int: ...     # 0 = ok, error code otherwise
     def setToDefault(self) -> None: ...
 ```
 
-The existing functions in `connectWifi.py` and `hotspotIsActive()` / `runAutohotspotService()`
-in `main.py` move into `RealNetwork` unchanged (apart from error handling for a missing
-interface, which is a real-hardware concern as well).
+`hal.Hardware` creates the devices: `createLedStrips()` returns (front, back),
+`createLightSensor()`, `createEncoder(rotaryCallback, buttonCallback)`, `createNetwork()`.
+The signatures keep those of the old code, so step 2 is a pure refactoring.
+
+The existing functions in `connectWifi.py` and `hotspotIsActive()` in `main.py` move into
+`RealNetwork` unchanged.
 
 ## Simulated devices
 
@@ -188,8 +191,11 @@ simulation run never modifies the repository.
 ```sh
 python3 -m venv .venv && . .venv/bin/activate
 pip install flask waitress numpy
-python3 main.py --sim          # then open http://localhost:5000/sim
+HEROCLOCK_PORT=5055 python3 main.py --sim     # then open http://localhost:5055/sim
 ```
+
+The web server port is configurable via `HEROCLOCK_PORT` (default 5000), because port 5000
+is taken by the AirPlay receiver on macOS.
 
 `requirements-sim.txt` lists exactly these packages.
 
@@ -219,7 +225,7 @@ Each step is one commit and keeps the real clock working:
 3. `hal/config.py`: selection via CLI / env / file, remove `-t/--Test`, startup log
 4. `SimLedStrip`, `SimLightSensor`, `SimEncoder`, `SimNetwork` + simulator state
 5. `/sim` web view
-6. `HEROCLOCK_STATE_DIR`, `requirements-sim.txt`, README section
+6. `HEROCLOCK_STATE_DIR`, `HEROCLOCK_PORT`, `requirements-sim.txt`, README section
 7. layer: `heroclock-sim` package + `kas/heroclock-sim.yml`
 8. first unit tests
 

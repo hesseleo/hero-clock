@@ -23,7 +23,7 @@ from configparser import ConfigParser
 from datetime import datetime, time as dTime
 from heroEnums import WifiMode, ColorMode
 from hal.color import Color
-from rpi_ws281x import PixelStrip
+from hal.leds import LedStrip
 from repeatableTimer import RepeatableTimer
 from threading import Lock
 from typing import Callable
@@ -45,7 +45,7 @@ def roundTimeUp(x, base=5):
     return base * int(math.ceil(x/base))
 
 class WordClock:
-    def __init__(self) -> None:
+    def __init__(self, frontStrip: LedStrip, backStrip: LedStrip) -> None:
         # create thread synchronization locks
         self.__lock_brightness = Lock()
         self.__lock_updateFront = Lock()
@@ -119,14 +119,11 @@ class WordClock:
         # LED front customization "ZWANZIG NACH" oder "ZEHN VOR"
         self.__customTwenty: bool = self.__saved_userConfig.getboolean('CUSTOM', 'Twenty')
 
-        # Create NeoPixel object with appropriate configuration
-        self.__frontStrip = PixelStrip (   ledstrip_config.LED_FRONT_COUNT, ledstrip_config.LED_FRONT_PIN, ledstrip_config.LED_FREQ_HZ, 
-                                            ledstrip_config.LED_DMA, ledstrip_config.LED_INVERT, self.__curFrontBrightness, 
-                                            ledstrip_config.LED_FRONT_PWM_CHANNEL, ledstrip_config.LED_STRIP )
-        
-        self.__backStrip = PixelStrip (   ledstrip_config.LED_BACK_COUNT, ledstrip_config.LED_BACK_PIN, ledstrip_config.LED_FREQ_HZ, 
-                                            ledstrip_config.LED_DMA, ledstrip_config.LED_INVERT, self.__curBackBrightness, 
-                                            ledstrip_config.LED_BACK_PWM_CHANNEL, ledstrip_config.LED_STRIP )
+        # LED strips (real or simulated, see hal/)
+        self.__frontStrip = frontStrip
+        self.__backStrip = backStrip
+        self.__frontStrip.setBrightness(self.__curFrontBrightness)
+        self.__backStrip.setBrightness(self.__curBackBrightness)
         self.__frontStrip.begin()
         self.__backStrip.begin()
 

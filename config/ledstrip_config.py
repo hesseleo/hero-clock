@@ -2,8 +2,6 @@
 # Author: Leonhard Hesse
 # Created: September 2022
 
-from rpi_ws281x import ws
-
 # LED strip settings
 GAMMA = [
     0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,
@@ -27,7 +25,7 @@ GAMMA = [
 LED_FREQ_HZ = 800000    # LED signal frequency in herz (usually 800khz)
 LED_DMA = 10            # DMA channel to use for generating signal (try 10)
 LED_INVERT = False      # True to invert the signal (when using NPN transistor level shift)
-LED_STRIP = ws.SK6812_STRIP_RGBW
+LED_STRIP_TYPE = "SK6812_STRIP_RGBW"  # name of the rpi_ws281x strip type constant (ws.*)
 LED_BRIGHTNESS_MIN = 5
 LED_BRIGHTNESS_MAX = 255
 
