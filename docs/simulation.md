@@ -159,11 +159,11 @@ The page also works from the phone, next to the Android app talking to the same 
 
 ## Selecting the simulation
 
-Per device, the first match wins:
+The first source that is set decides the whole selection (no merging between sources):
 
 1. command line: `--sim` (everything) or `--sim=leds,light,wifi`
 2. environment: `HEROCLOCK_SIM=all` or `HEROCLOCK_SIM=leds,light,wifi`
-3. config file: `/etc/heroclock/hardware.ini`, e.g.
+3. config file: `/etc/heroclock/hardware.ini` (path overridable via `HEROCLOCK_HARDWARE_CONFIG`), e.g.
    ```ini
    [simulate]
    leds = yes

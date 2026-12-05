@@ -3,7 +3,7 @@
 # Created: September 2022
 
 import colorsys
-import getopt
+import argparse
 import json
 import logging
 import os
@@ -20,6 +20,7 @@ from hal.color import Color
 import config.wordclock_config as wordclock_config
 from autoBrightness import AutoBrightness
 from hal import Hardware
+from hal.config import loadSimulatedDevices
 from heroEnums import WifiMode, ColorMode
 from hmiMenu import ClockMenu
 from repeatableTimer import RepeatableTimer
@@ -28,7 +29,7 @@ from wordclock import WordClock
 
 # LOGGING ########################################################################
 # log to stderr: under systemd this ends up in the journal (journalctl -u heroclock),
-# which adds timestamps and takes care of rotation. -d/--Debug enables DEBUG.
+# which adds timestamps and takes care of rotation. -d/--debug enables DEBUG.
 logging.basicConfig(
         level = logging.INFO,
         format = "%(levelname)s %(name)s: %(message)s")
@@ -52,9 +53,19 @@ def threadExceptHook(args) -> None:
 sys.excepthook = fatalError
 threading.excepthook = threadExceptHook
 
+# COMMAND LINE ###################################################################
+argParser = argparse.ArgumentParser(description="HeRoClock word clock firmware")
+argParser.add_argument("-d", "--debug", "--Debug", action="store_true",
+                       help="debug logging, Flask development server")
+argParser.add_argument("--sim", nargs="?", const="all", metavar="DEVICES",
+                       help="simulate devices: all (default) or a list of leds,light,encoder,wifi "
+                            "(see docs/simulation.md)")
+args = argParser.parse_args()
+
+DEBUG: bool = args.debug
+if DEBUG: logging.getLogger().setLevel(logging.DEBUG)
+
 # WORDCLOCK ######################################################################
-DEBUG = False
-TEST = False
 
 # handler for caching Ctrl-c to terminate program
 def handler(signum, frame):
@@ -63,7 +74,9 @@ def handler(signum, frame):
 signal.signal(signal.SIGINT, handler)
 
 # HARDWARE #######################################################################
-hardware = Hardware()
+simulatedDevices, simulationSource = loadSimulatedDevices(args.sim)
+hardware = Hardware(simulatedDevices)
+logging.info("HARDWARE: %s (from %s)", hardware.describe(), simulationSource)
 network = hardware.createNetwork()
 
 wordClock = WordClock(*hardware.createLedStrips())
@@ -285,9 +298,9 @@ def startup():
     timer_autohotspot.start()
     
     # LIGHTSENSOR ################################################################
-    if (not TEST): lightSensor = AutoBrightness(wordClock, hardware.createLightSensor())
+    lightSensor = AutoBrightness(wordClock, hardware.createLightSensor())
     # start auto brightness
-    if (not TEST): threading.Thread(target=lambda: lightSensor.run()).start()
+    threading.Thread(target=lambda: lightSensor.run()).start()
     # start webserver
     if (not DEBUG):
         threading.Thread(target=lambda: serve(app, host="0.0.0.0", port=5000)).start()
@@ -338,30 +351,6 @@ def consoleMenu() -> None:
 
 # MAIN PROGRAM ########################################################################
 if __name__ == '__main__':
-
-    # Remove 1st argument from the
-    # list of command line arguments
-    argumentList = sys.argv[1:]
-
-    # Options
-    options = "hdt:"
-    # Long options
-    long_options = ["Help", "Debug", "Test"]
-
-    # Parsing argument
-    arguments, values = getopt.getopt(argumentList, options, long_options)
-    # # checking each argument
-    for currentArgument, currentValue in arguments:
-        if currentArgument in ("-h", "--Help"):
-            # TODO
-            pass
-
-        elif currentArgument in ("-d", "--Debug"):
-            DEBUG = True
-            logging.getLogger().setLevel(logging.DEBUG)
-
-        elif currentArgument in ("-t", "--Test"):
-            TEST = True
 
     # log application start
     logging.info("HEROCLOCK APPLICATION: STARTUP")
