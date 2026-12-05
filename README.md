@@ -13,6 +13,8 @@ development machine. Simulated devices are shown and controlled on the web page 
 - `HEROCLOCK_STATE_DIR`: where `saved_user_config.ini` is kept; when simulating the default
   is `~/.local/state/heroclock`, so the repository stays unchanged
 
+Tests (no hardware needed): `pip install pytest && python3 -m pytest`
+
 Details: [docs/simulation.md](docs/simulation.md)
 
 ## Start HeRoClock on system boot

@@ -1,0 +1,69 @@
+# Copyright (c) 2026 HeRo Developers
+# Author: Leonhard Hesse
+# Created: December 2026
+
+"""Selection of simulated devices and the state directory."""
+
+import pytest
+
+from hal import Hardware
+from hal.config import DEVICES, loadSimulatedDevices, parseDeviceList, stateDir
+
+
+@pytest.fixture(autouse=True)
+def cleanEnvironment(monkeypatch, tmp_path):
+    monkeypatch.delenv("HEROCLOCK_SIM", raising=False)
+    monkeypatch.delenv("HEROCLOCK_STATE_DIR", raising=False)
+    monkeypatch.setenv("HEROCLOCK_HARDWARE_CONFIG", str(tmp_path / "missing.ini"))
+
+
+def test_default_is_real_hardware():
+    assert loadSimulatedDevices() == (frozenset(), "default")
+
+
+@pytest.mark.parametrize("value, expected", [
+    ("all", set(DEVICES)), ("", set()), ("none", set()),
+    ("leds", {"leds"}), (" leds , WIFI ", {"leds", "wifi"}),
+])
+def test_parse_device_list(value, expected):
+    assert parseDeviceList(value) == expected
+
+
+def test_unknown_device_is_an_error():
+    with pytest.raises(ValueError, match="display"):
+        parseDeviceList("leds,display")
+
+
+def test_command_line_wins_over_environment(monkeypatch):
+    monkeypatch.setenv("HEROCLOCK_SIM", "light")
+    assert loadSimulatedDevices() == ({"light"}, "HEROCLOCK_SIM")
+    assert loadSimulatedDevices("encoder") == ({"encoder"}, "command line")
+
+
+def test_config_file(monkeypatch, tmp_path):
+    ini = tmp_path / "hardware.ini"
+    ini.write_text("[simulate]\nleds = yes\nlight = no\nwifi = true\n")
+    monkeypatch.setenv("HEROCLOCK_HARDWARE_CONFIG", str(ini))
+    assert loadSimulatedDevices() == ({"leds", "wifi"}, str(ini))
+
+
+def test_state_dir(monkeypatch, tmp_path):
+    assert stateDir(frozenset(), "/fw") == "/fw/config"
+    assert stateDir(frozenset({"leds"}), "/fw").endswith("/.local/state/heroclock")
+    monkeypatch.setenv("HEROCLOCK_STATE_DIR", str(tmp_path))
+    assert stateDir(frozenset({"leds"}), "/fw") == str(tmp_path)
+
+
+def test_hardware_creates_simulated_devices():
+    from hal.sim.devices import SimEncoder, SimLedStrip, SimLightSensor, SimNetwork
+
+    hardware = Hardware(frozenset(DEVICES))
+    front, back = hardware.createLedStrips()
+    assert isinstance(front, SimLedStrip) and front.numPixels() == 110
+    assert isinstance(back, SimLedStrip) and back.numPixels() == 26
+    assert isinstance(hardware.createLightSensor(), SimLightSensor)
+    encoder = hardware.createEncoder(lambda cw: None, lambda pressed: None)
+    assert isinstance(encoder, SimEncoder)
+    encoder.close()
+    assert isinstance(hardware.createNetwork(), SimNetwork)
+    assert "leds=simulated" in hardware.describe()

@@ -1,6 +1,6 @@
 # Simulation mode
 
-Status: **implemented on branch `scarthgap`**; Yocto integration (step 7) and tests (step 8) open
+Status: **implemented on branch `scarthgap`**; Yocto integration (step 7) open
 
 ## Goal
 
@@ -214,7 +214,9 @@ The HAL makes the firmware testable without hardware:
 
 - unit tests (pytest) for `time2Word` / the pixel mapping (time → expected lit letters via
   `SimLedStrip`), the encoder → menu flow (`SimEncoder`) and auto brightness (`SimLightSensor`)
-- run on the development machine, later in CI
+- run on the development machine (`python3 -m pytest`), later in CI
+- tests that need a `WordClock` create it without `__init__` (no timers, threads or config
+  file) and set only the attributes the method under test uses
 
 ## Implementation steps
 
