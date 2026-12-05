@@ -22,6 +22,18 @@ Tests (no hardware needed): `pip install pytest && python3 -m pytest`
 
 Details: [docs/simulation.md](docs/simulation.md)
 
+## Debug logging
+`-d` enables DEBUG logging and runs the Flask development server instead of waitress.
+`HEROCLOCK_DEBUG=1` only enables DEBUG logging, so it suits the systemd service. At DEBUG level
+every web API request is logged (client, method, path, JSON body, status, duration; Wi-Fi
+passwords masked, `/sim/state` left out). On the clock:
+
+    mkdir -p /etc/systemd/system/heroclock.service.d
+    printf '[Service]\nEnvironment=HEROCLOCK_DEBUG=1\n' > /etc/systemd/system/heroclock.service.d/debug.conf
+    systemctl daemon-reload && systemctl restart heroclock
+    journalctl -u heroclock -f
+    # off again: rm .../debug.conf, daemon-reload, restart
+
 ## Start HeRoClock on system boot
 Service is automatically installd on first use
 ## Vorbereitungen

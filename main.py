@@ -64,7 +64,10 @@ argParser.add_argument("--sim", nargs="?", const="all", metavar="DEVICES",
 args = argParser.parse_args()
 
 DEBUG: bool = args.debug
-if DEBUG: logging.getLogger().setLevel(logging.DEBUG)
+# HEROCLOCK_DEBUG=1 only enables DEBUG logging (incl. web API requests) and keeps
+# waitress, so it can be set for the systemd service with a drop-in
+if DEBUG or os.environ.get("HEROCLOCK_DEBUG", "") not in ("", "0"):
+    logging.getLogger().setLevel(logging.DEBUG)
 
 # WORDCLOCK ######################################################################
 
@@ -92,6 +95,28 @@ if simulatedDevices:
     import hal.sim.web as simWeb
     simWeb.simulatedDevices = simulatedDevices
     app.register_blueprint(simWeb.simBlueprint)
+
+# log every API request at DEBUG level: client, method, path, body, status, duration
+QUIET_PATHS = {"/sim/state"}            # polled every 200 ms by the /sim page
+SECRET_KEYS = {"password"}
+
+@app.before_request
+def logRequestStart():
+    request.startTime = time.monotonic()
+
+@app.after_request
+def logRequest(response):
+    if logging.getLogger().isEnabledFor(logging.DEBUG) and request.path not in QUIET_PATHS:
+        body = request.get_json(silent=True)
+        if isinstance(body, dict):
+            body = {k: ("***" if k in SECRET_KEYS else v) for k, v in body.items()}
+        elif body is None and request.content_length:
+            body = request.get_data(as_text=True)[:200]
+        durationMs = (time.monotonic() - getattr(request, "startTime", time.monotonic())) * 1000
+        logging.debug("WEBSERVER: %s %s %s%s -> %d (%.0f ms)", request.remote_addr, request.method,
+                      request.full_path.rstrip("?"), " " + json.dumps(body) if body is not None else "",
+                      response.status_code, durationMs)
+    return response
 
 @app.route('/')
 def render_mainPage():
@@ -174,11 +199,6 @@ def setAlarm():
     sleepHour = int(request.json['sleepHour']) 
     sleepMin = int(request.json['sleepMin']) 
 
-    # DEBUG
-    print("WEBSERVER: SetAlarm was called")
-    print("Status:", status, "part:", part, \
-        "wakeHour:", wakeHour, "wakeMin", wakeMin, \
-        "sleepHour", sleepHour, "sleepMin", sleepMin)
 
     # alarm will be activated
     if(status):
@@ -206,12 +226,8 @@ def getWifiList():
     error: bool = network.getAvailableWifiNetworks(availableWifiNetwork_list)
 
     if (error): abort(400)
-    else: return jsonify(json.dumps(availableWifiNetwork_list)), 200
-    
-    # DEBUG print SSID and signal quality
-    print("reachable wifi networks:")
-    for i in range(0, len(availableWifiNetwork_list)-1, 2):
-        print(availableWifiNetwork_list[i], availableWifiNetwork_list[i+1])
+    logging.debug("WEBSERVER: reachable wifi networks: %s", availableWifiNetwork_list)
+    return jsonify(json.dumps(availableWifiNetwork_list)), 200
 
 @app.route('/addWifi', methods=['POST'])
 def addWifi():
@@ -225,7 +241,7 @@ def addWifi():
     # to give time for api response and setting the front led
     errCode = network.connectNewWifi(ssid, password)
 
-    print("send response")
+    logging.debug("WEBSERVER: addWifi %s -> error code %d", ssid, errCode)
 
     if (errCode == 0):
         # wifi connected successfull
