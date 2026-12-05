@@ -1,0 +1,21 @@
+# Copyright (c) 2022 HeRo Developers
+# Author: Leonhard Hesse
+# Created: September 2022
+
+[Unit]
+Description=HeRoClock word clock firmware
+Wants=NetworkManager.service
+After=NetworkManager.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /home/root/HeRoClock/main.py
+WorkingDirectory=/home/root/HeRoClock
+# higher priority for smooth LED updates
+Nice=-10
+# restart the clock if the firmware crashes
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
