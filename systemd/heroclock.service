@@ -23,8 +23,9 @@ After=NetworkManager.service
 
 [Service]
 Type=simple
-ExecStart=/usr/bin/python3 /home/root/HeRoClock/main.py
-WorkingDirectory=/home/root/HeRoClock
+ExecStart=/usr/bin/heroclock
+# user settings (saved_user_config.ini) in /var/lib/heroclock, passed as $STATE_DIRECTORY
+StateDirectory=heroclock
 # higher priority for smooth LED updates
 Nice=-10
 # restart the clock if the firmware crashes
