@@ -31,7 +31,7 @@ dev = ["pytest"]
 heroclock = "heroclock.__main__:main"
 
 [project.urls]
-Homepage = "https://github.com/hesseleo/HeRoClock"
+Homepage = "https://github.com/hesseleo/hero-clock"
 
 [tool.hatch.version]
 path = "src/heroclock/__init__.py"
